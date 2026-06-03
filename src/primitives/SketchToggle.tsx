@@ -1,0 +1,173 @@
+import { useCallback, useEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
+import { motion } from "motion/react";
+import rough from "roughjs";
+import { colors, fills, strokes } from "../tokens";
+import { sketchSpring } from "../animations";
+
+export interface SketchToggleProps {
+  checked?: boolean;
+  disabled?: boolean;
+  onChange?: (checked: boolean) => void;
+  className?: string;
+  style?: React.CSSProperties;
+  /** When set, text appears after the track; the whole row is one click target and tab stop. */
+  label?: ReactNode;
+  id?: string;
+  /** Use when `label` is omitted (otherwise the visible label names the control). */
+  "aria-label"?: string;
+}
+
+const W = 52;
+const H = 26;
+const KNOB_R = 9;
+const PAD = 3;
+
+export const SketchToggle = ({
+  checked = false,
+  disabled,
+  onChange,
+  className,
+  style,
+  label,
+  id,
+  "aria-label": ariaLabel,
+}: SketchToggleProps) => {
+  const trackRef = useRef<SVGGElement>(null);
+  const knobSvgRef = useRef<SVGSVGElement>(null);
+
+  const knobX0 = PAD + KNOB_R + 1;
+  const knobX1 = W - PAD - KNOB_R - 1;
+  const knobTravel = knobX1 - knobX0;
+  const knobY = H / 2;
+  /** Mini-SVG width for the knob; extra room so Rough.js stroke isn’t clipped. */
+  const knobSvgW = KNOB_R * 2 + 8;
+  const knobSvgCx = knobSvgW / 2;
+
+  useEffect(() => {
+    const trackG = trackRef.current;
+    const knobSvg = knobSvgRef.current;
+    if (!trackG || !knobSvg) return;
+
+    trackG.replaceChildren();
+    const trackSvg = trackG.ownerSVGElement;
+    if (!trackSvg) return;
+    const rcTrack = rough.svg(trackSvg);
+
+    // Pill / stadium path — R = (H-4)/2 = 11, inset 2px from each edge.
+    // M(R+2,2) top-left start → top edge → right arc → bottom arc → bottom edge → left arc → Z
+    const R = (H - 4) / 2;
+    const pillPath = [
+      `M ${2 + R},2`,
+      `h ${W - 4 - R * 2}`,
+      `a ${R},${R} 0 0,1 ${R},${R}`,
+      `a ${R},${R} 0 0,1 -${R},${R}`,
+      `h -${W - 4 - R * 2}`,
+      `a ${R},${R} 0 0,1 -${R},-${R}`,
+      `a ${R},${R} 0 0,1 ${R},-${R}`,
+      "Z",
+    ].join(" ");
+    const track = rcTrack.path(pillPath, {
+      roughness: 1.15,
+      fill: checked ? fills.strong : fills.ghost,
+      fillStyle: "solid",
+      stroke: colors.fg,
+      strokeWidth: strokes.interactive,
+    });
+    trackG.appendChild(track);
+
+    knobSvg.replaceChildren();
+    const rcKnob = rough.svg(knobSvg);
+    const knob = rcKnob.circle(knobSvgCx, knobY, KNOB_R * 2, {
+      roughness: 1.15,
+      fill: colors.bg,
+      fillStyle: "solid",
+      stroke: colors.fg,
+      strokeWidth: strokes.interactive,
+    });
+    knobSvg.appendChild(knob);
+  }, [checked, knobSvgCx, knobY]);
+
+  const flip = useCallback(() => {
+    if (disabled || !onChange) return;
+    onChange(!checked);
+  }, [disabled, onChange, checked]);
+
+  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (disabled) return;
+    if (e.key === " " || e.key === "Enter") {
+      e.preventDefault();
+      flip();
+    }
+  };
+
+  const hasLabel = label != null && label !== "";
+
+  return (
+    <div
+      id={id}
+      role="switch"
+      aria-checked={checked}
+      aria-disabled={disabled || undefined}
+      aria-label={hasLabel ? undefined : ariaLabel}
+      tabIndex={disabled ? -1 : 0}
+      onClick={() => flip()}
+      onKeyDown={onKeyDown}
+      className={`sketch-interactive${className ? ` ${className}` : ""}`}
+      style={{
+        display: "inline-flex",
+        alignItems: "center",
+        gap: hasLabel ? 10 : 0,
+        cursor: disabled ? "default" : "pointer",
+        ...(disabled ? { opacity: 0.45 } : {}),
+        maxWidth: "100%",
+        ...style,
+      }}
+    >
+      <div
+        className="sketch-toggle-track"
+        style={{
+          position: "relative",
+          width: W,
+          height: H,
+          flexShrink: 0,
+        }}
+        aria-hidden
+      >
+        <svg
+          width={W}
+          height={H}
+          style={{ display: "block" }}
+          focusable="false"
+        >
+          <g ref={trackRef} />
+        </svg>
+        {/* Let Motion own `x` only. Mixing manual `transform` with Motion leaves internal x at 0;
+            motion-dom then skips tweens when target is also 0 (first click from checked=true → off). */}
+        <motion.div
+          initial={false}
+          animate={{ x: checked ? knobTravel : 0 }}
+          transition={sketchSpring}
+          style={{
+            position: "absolute",
+            top: 0,
+            left: knobX0 - knobSvgCx,
+            width: knobSvgW,
+            height: H,
+            pointerEvents: "none",
+          }}
+        >
+          <svg
+            ref={knobSvgRef}
+            width={knobSvgW}
+            height={H}
+            style={{ display: "block" }}
+            focusable="false"
+          />
+        </motion.div>
+      </div>
+      {hasLabel ? (
+        <span style={{ fontSize: "inherit", color: "inherit", lineHeight: 1.25, userSelect: "none" }}>{label}</span>
+      ) : null}
+    </div>
+  );
+};

@@ -1,0 +1,81 @@
+import { useRef, useEffect } from "react";
+import rough from "roughjs";
+import { colors, fills, strokes } from "../tokens";
+
+interface SketchPieChartProps {
+  data: { label: string; value: number }[];
+  size?: number;
+}
+
+export const SketchPieChart = ({
+  data,
+  size = 200,
+}: SketchPieChartProps) => {
+  const svgRef = useRef<SVGSVGElement>(null);
+
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg || data.length === 0) return;
+
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+
+    const rc = rough.svg(svg);
+
+    const total = data.reduce((sum, d) => sum + d.value, 0);
+    if (total === 0) return;
+
+    const cx = size / 2;
+    const cy = size / 2;
+    const radius = size / 2 - 30;
+
+    let currentAngle = -Math.PI / 2; // Start at top
+
+    // Differentiate slices via fill level + roughness variation (no colour, no hachure)
+    const sliceFills = [fills.strong, fills.mid, fills.light, fills.faint, fills.ghost];
+    const sliceRoughness = [1.0, 1.4, 1.8, 1.2, 1.6, 1.0, 1.5, 1.3];
+
+    data.forEach((d, i) => {
+      const sliceAngle = (d.value / total) * Math.PI * 2;
+      const startAngle = currentAngle;
+      const endAngle = currentAngle + sliceAngle;
+
+      svg.appendChild(
+        rc.arc(cx, cy, radius * 2, radius * 2, startAngle, endAngle, true, {
+          roughness: sliceRoughness[i % sliceRoughness.length],
+          fill: sliceFills[i % sliceFills.length],
+          fillStyle: "solid",
+          stroke: colors.fg,
+          strokeWidth: strokes.interactive,
+        })
+      );
+
+      // Label position at midpoint of arc, pushed outward
+      const midAngle = startAngle + sliceAngle / 2;
+      const labelRadius = radius + 20;
+      const lx = cx + Math.cos(midAngle) * labelRadius;
+      const ly = cy + Math.sin(midAngle) * labelRadius;
+
+      const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      label.setAttribute("x", String(lx));
+      label.setAttribute("y", String(ly));
+      label.setAttribute("text-anchor", "middle");
+      label.setAttribute("dominant-baseline", "middle");
+      label.setAttribute("font-size", "14");
+      label.setAttribute("fill", colors.fg);
+      label.setAttribute("font-family", "inherit");
+      label.textContent = d.label;
+      svg.appendChild(label);
+
+      currentAngle = endAngle;
+    });
+  }, [data, size]);
+
+  return (
+    <svg
+      ref={svgRef}
+      width={size}
+      height={size}
+      style={{ fontFamily: "inherit" }}
+    />
+  );
+};

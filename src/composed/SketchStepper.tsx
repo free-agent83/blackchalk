@@ -1,0 +1,267 @@
+import { useEffect, useRef, useState } from "react";
+import rough from "roughjs";
+import { colors, fills, strokes } from "../tokens";
+
+export interface SketchStepperStep {
+  label: string;
+  sublabel?: string;
+}
+
+interface SketchStepperProps {
+  steps: SketchStepperStep[];
+  currentStep?: number;
+  orientation?: "horizontal" | "vertical";
+  nodeContent?: "dot" | "number";
+  style?: React.CSSProperties;
+}
+
+const NODE_R = 14;
+
+function useContainerSize(ref: React.RefObject<HTMLDivElement | null>) {
+  const [size, setSize] = useState({ width: 0, height: 0 });
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([entry]) => {
+      setSize({
+        width: Math.round(entry.contentRect.width),
+        height: Math.round(entry.contentRect.height),
+      });
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return size;
+}
+
+function nodeFill(index: number, currentStep: number) {
+  if (index < currentStep) return { fill: fills.strong, stroke: colors.fg };
+  if (index === currentStep) return { fill: fills.mid, stroke: colors.fg };
+  return { fill: colors.bg, stroke: colors.border };
+}
+
+export const SketchStepper = ({
+  steps,
+  currentStep = 0,
+  orientation = "horizontal",
+  nodeContent = "number",
+  style,
+}: SketchStepperProps) => {
+  return orientation === "vertical" ? (
+    <SketchStepperVertical
+      steps={steps}
+      currentStep={currentStep}
+      nodeContent={nodeContent}
+      style={style}
+    />
+  ) : (
+    <SketchStepperHorizontal
+      steps={steps}
+      currentStep={currentStep}
+      nodeContent={nodeContent}
+      style={style}
+    />
+  );
+};
+
+// ─── Horizontal ──────────────────────────────────────────────────────────────
+
+function SketchStepperHorizontal({
+  steps,
+  currentStep,
+  nodeContent,
+  style,
+}: Required<Omit<SketchStepperProps, "orientation" | "style">> & { style?: React.CSSProperties }) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const svgRef = useRef<SVGSVGElement>(null);
+  const { width: containerWidth } = useContainerSize(containerRef);
+
+  const svgHeight = 56;
+  const cy = NODE_R + 4;
+  const stepSpacing = containerWidth > 0
+    ? (containerWidth - NODE_R * 2 - 20) / (steps.length - 1)
+    : 120;
+  const svgWidth = containerWidth > 0
+    ? containerWidth
+    : (steps.length - 1) * 120 + NODE_R * 2 + 20;
+
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg || containerWidth === 0) return;
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    const rc = rough.svg(svg);
+
+    steps.forEach((_, i) => {
+      const cx = NODE_R + 10 + i * stepSpacing;
+
+      if (i < steps.length - 1) {
+        const nextCx = NODE_R + 10 + (i + 1) * stepSpacing;
+        svg.appendChild(rc.line(
+          cx + NODE_R + 4, cy,
+          nextCx - NODE_R - 4, cy,
+          { stroke: colors.border, strokeWidth: strokes.surface, roughness: 1.2 }
+        ));
+      }
+
+      const { fill, stroke } = nodeFill(i, currentStep);
+      svg.appendChild(rc.circle(cx, cy, NODE_R * 2, {
+        stroke, strokeWidth: strokes.interactive,
+        fill, fillStyle: "solid", roughness: 1.5,
+      }));
+
+      if (nodeContent === "number") {
+        const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        text.setAttribute("x", String(cx));
+        text.setAttribute("y", String(cy + 5));
+        text.setAttribute("text-anchor", "middle");
+        text.setAttribute("font-size", "11");
+        // SVG attribute values don't resolve CSS vars — set via style so
+        // --sketch-font cascades through. Falls back to inherited body font.
+        text.style.fontFamily = "var(--sketch-font)";
+        text.setAttribute("fill", i < currentStep ? colors.bg : colors.fg);
+        text.textContent = String(i + 1);
+        svg.appendChild(text);
+      } else {
+        const dotR = 5;
+        svg.appendChild(rc.circle(cx, cy, dotR * 2, {
+          stroke: i < currentStep ? colors.bg : stroke,
+          strokeWidth: 1,
+          fill: i < currentStep ? colors.bg : stroke,
+          fillStyle: "solid",
+          roughness: 0.5,
+        }));
+      }
+    });
+  }, [steps, currentStep, containerWidth, stepSpacing, nodeContent]);
+
+  return (
+    <div ref={containerRef} style={{ fontFamily: "inherit", width: "100%", ...style }}>
+      <svg ref={svgRef} width={svgWidth} height={svgHeight} />
+      <div style={{ display: "flex" }}>
+        {steps.map((step, i) => (
+          <div
+            key={i}
+            style={{
+              position: "relative",
+              flexShrink: 0,
+              width: stepSpacing,
+              textAlign: "center",
+              left: NODE_R + 10 - stepSpacing / 2,
+            }}
+          >
+            <div style={{
+              fontSize: "0.75rem",
+              color: i <= currentStep ? colors.fg : colors.muted,
+              fontWeight: i === currentStep ? 700 : 400,
+            }}>
+              {step.label}
+            </div>
+            {step.sublabel && (
+              <div style={{ fontSize: "0.65rem", color: colors.muted, marginTop: 2 }}>
+                {step.sublabel}
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ─── Vertical ────────────────────────────────────────────────────────────────
+
+const ROW_HEIGHT = 56;
+
+function SketchStepperVertical({
+  steps,
+  currentStep,
+  nodeContent,
+  style,
+}: Required<Omit<SketchStepperProps, "orientation" | "style">> & { style?: React.CSSProperties }) {
+  const svgRef = useRef<SVGSVGElement>(null);
+  const svgWidth = NODE_R * 2 + 8;
+  const svgHeight = steps.length * ROW_HEIGHT;
+
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg) return;
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    const rc = rough.svg(svg);
+    const cx = NODE_R + 4;
+
+    steps.forEach((_, i) => {
+      const cy = i * ROW_HEIGHT + NODE_R + 8;
+
+      if (i < steps.length - 1) {
+        const nextCy = (i + 1) * ROW_HEIGHT + NODE_R + 8;
+        svg.appendChild(rc.line(
+          cx, cy + NODE_R + 4,
+          cx, nextCy - NODE_R - 4,
+          { stroke: colors.border, strokeWidth: strokes.surface, roughness: 1.2 }
+        ));
+      }
+
+      const { fill, stroke } = nodeFill(i, currentStep);
+      svg.appendChild(rc.circle(cx, cy, NODE_R * 2, {
+        stroke, strokeWidth: strokes.interactive,
+        fill, fillStyle: "solid", roughness: 1.5,
+      }));
+
+      if (nodeContent === "number") {
+        const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        text.setAttribute("x", String(cx));
+        text.setAttribute("y", String(cy + 5));
+        text.setAttribute("text-anchor", "middle");
+        text.setAttribute("font-size", "11");
+        // SVG attribute values don't resolve CSS vars — set via style so
+        // --sketch-font cascades through. Falls back to inherited body font.
+        text.style.fontFamily = "var(--sketch-font)";
+        text.setAttribute("fill", i < currentStep ? colors.bg : colors.fg);
+        text.textContent = String(i + 1);
+        svg.appendChild(text);
+      } else {
+        const dotR = 5;
+        svg.appendChild(rc.circle(cx, cy, dotR * 2, {
+          stroke: i < currentStep ? colors.bg : stroke,
+          strokeWidth: 1,
+          fill: i < currentStep ? colors.bg : stroke,
+          fillStyle: "solid",
+          roughness: 0.5,
+        }));
+      }
+    });
+  }, [steps, currentStep, nodeContent]);
+
+  return (
+    <div style={{ display: "flex", fontFamily: "inherit", ...style }}>
+      <svg ref={svgRef} width={svgWidth} height={svgHeight} style={{ flexShrink: 0 }} />
+      <div style={{ display: "flex", flexDirection: "column" }}>
+        {steps.map((step, i) => (
+          <div
+            key={i}
+            style={{
+              height: ROW_HEIGHT,
+              display: "flex",
+              flexDirection: "column",
+              justifyContent: "center",
+              paddingLeft: 12,
+            }}
+          >
+            <div style={{
+              fontSize: "0.85rem",
+              fontWeight: i === currentStep ? 700 : 400,
+              color: i <= currentStep ? colors.fg : colors.muted,
+            }}>
+              {step.label}
+            </div>
+            {step.sublabel && (
+              <div style={{ fontSize: "0.75rem", color: colors.muted, marginTop: 2 }}>
+                {step.sublabel}
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}

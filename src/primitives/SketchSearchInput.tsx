@@ -1,0 +1,94 @@
+import { useRef, useEffect, useState } from "react";
+import rough from "roughjs";
+import { colors, fills, strokes } from "../tokens";
+import { SketchIcon } from "./SketchIcon";
+
+interface SketchSearchInputProps {
+  value?: string;
+  placeholder?: string;
+  disabled?: boolean;
+  onChange?: (value: string) => void;
+  className?: string;
+  style?: React.CSSProperties;
+}
+
+export const SketchSearchInput = ({ value, placeholder, disabled, onChange, className, style }: SketchSearchInputProps) => {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const svgRef = useRef<SVGSVGElement>(null);
+  const [size, setSize] = useState({ w: 0, h: 0 });
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([entry]) => {
+      setSize({ w: Math.round(entry.contentRect.width), h: Math.round(entry.contentRect.height) });
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg || size.w === 0 || size.h === 0) return;
+    svg.innerHTML = "";
+    const rc = rough.svg(svg);
+    svg.appendChild(
+      rc.rectangle(2, 2, size.w - 4, size.h - 4, {
+        roughness: 1.5,
+        fill: fills.ghost,
+        fillStyle: "solid",
+        stroke: disabled ? colors.border : colors.fg,
+        strokeWidth: strokes.interactive,
+      })
+    );
+  }, [size.w, size.h, disabled]);
+
+  return (
+    <div
+      ref={containerRef}
+      className={`sketch-field${className ? ` ${className}` : ""}`}
+      style={{
+        position: "relative",
+        width: "100%",
+        ...(disabled ? { opacity: 0.5, cursor: "not-allowed" } : {}),
+        ...style,
+      }}
+    >
+      <svg
+        ref={svgRef}
+        width={size.w}
+        height={size.h}
+        style={{ position: "absolute", top: 0, left: 0, pointerEvents: "none" }}
+      />
+      <div
+        style={{
+          position: "relative",
+          display: "flex",
+          alignItems: "center",
+          padding: "8px 12px",
+          gap: 8,
+        }}
+      >
+        <SketchIcon name="search" size={14} />
+        <input
+          value={value}
+          placeholder={placeholder ?? "Search…"}
+          disabled={disabled}
+          type="search"
+          onChange={(e) => onChange?.(e.target.value)}
+          style={{
+            flex: 1,
+            fontFamily: "inherit",
+            fontSize: 14,
+            color: colors.fg,
+            background: "transparent",
+            border: "none",
+            outline: "none",
+            caretColor: colors.fg,
+            cursor: disabled ? "not-allowed" : "text",
+          }}
+        />
+      </div>
+    </div>
+  );
+};

@@ -1,0 +1,58 @@
+import { useState, type ReactNode } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { SketchTab, SketchDivider } from "../primitives";
+import { sketchPanelSpring } from "../animations";
+
+interface SketchTabItem {
+  label: string;
+  content: ReactNode;
+}
+
+interface SketchTabsProps {
+  tabs: SketchTabItem[];
+  activeIndex?: number;
+  onChange?: (index: number) => void;
+}
+
+export const SketchTabs = ({ tabs, activeIndex, onChange }: SketchTabsProps) => {
+  const [internalIndex, setInternalIndex] = useState(0);
+  const current = activeIndex ?? internalIndex;
+
+  const handleChange = (index: number) => {
+    if (onChange) {
+      onChange(index);
+    } else {
+      setInternalIndex(index);
+    }
+  };
+
+  return (
+    <div style={{ fontFamily: "inherit" }}>
+      <div style={{ display: "flex" }}>
+        {tabs.map((tab, i) => (
+          <SketchTab
+            key={i}
+            active={current === i}
+            onClick={() => handleChange(i)}
+          >
+            {tab.label}
+          </SketchTab>
+        ))}
+      </div>
+      <SketchDivider />
+      <div style={{ padding: "16px 0", overflow: "hidden" }}>
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={current}
+            initial={{ opacity: 0, y: 8, scale: 0.99 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -6, scale: 0.995 }}
+            transition={sketchPanelSpring}
+          >
+            {tabs[current]?.content}
+          </motion.div>
+        </AnimatePresence>
+      </div>
+    </div>
+  );
+};

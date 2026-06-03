@@ -1,0 +1,39 @@
+{
+  "name": "crayo",
+  "version": "0.0.0",
+  "description": "Hand-drawn, monochrome React UI components built on rough.js.",
+  "type": "module",
+  "license": "MIT",
+  "sideEffects": ["*.css"],
+  "files": ["dist"],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./styles.css": "./dist/sketch.css"
+  },
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "postinstall": "patch-package"
+  },
+  "peerDependencies": {
+    "react": ">=18",
+    "react-dom": ">=18"
+  },
+  "dependencies": {
+    "motion": "^12.38.0",
+    "roughjs": "^4.6.6",
+    "wired-elements": "3.0.0-rc.6"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "patch-package": "^8.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "tsup": "^8.3.0",
+    "typescript": "^5.6.0"
+  }
+}

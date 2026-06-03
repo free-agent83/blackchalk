@@ -1,0 +1,41 @@
+import { useRef, type ReactNode } from "react";
+import { SketchCard } from "../primitives";
+import { FrameContainerContext } from "./FrameContainerContext";
+
+interface SketchFrameProps {
+  children: ReactNode;
+  maxWidth?: number;
+}
+
+export const SketchFrame = ({ children, maxWidth = 1280 }: SketchFrameProps) => {
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  return (
+    <div
+      style={{
+        display: "flex",
+        justifyContent: "center",
+        alignItems: "center",
+        height: "100dvh",
+        padding: 16,
+        boxSizing: "border-box",
+      }}
+    >
+      <SketchCard
+        style={{
+          width: "100%",
+          maxWidth,
+          height: "95dvh",
+          overflow: "hidden",
+          background: "var(--sketch-bg)",
+        }}
+      >
+        <div ref={containerRef} style={{ height: "calc(95dvh - 16px)", overflow: "hidden", display: "flex", flexDirection: "column" }}>
+          <FrameContainerContext.Provider value={containerRef.current}>
+            {children}
+          </FrameContainerContext.Provider>
+        </div>
+      </SketchCard>
+    </div>
+  );
+};

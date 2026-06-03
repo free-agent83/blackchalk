@@ -1,0 +1,87 @@
+import { useRef, useEffect, useState } from "react";
+import rough from "roughjs";
+import { colors, fills, strokes } from "../tokens";
+
+interface SketchInputProps {
+  value?: string;
+  placeholder?: string;
+  disabled?: boolean;
+  type?: string;
+  onChange?: (value: string) => void;
+  className?: string;
+  style?: React.CSSProperties;
+}
+
+export const SketchInput = ({ value, placeholder, disabled, type, onChange, className, style }: SketchInputProps) => {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const svgRef = useRef<SVGSVGElement>(null);
+  const [size, setSize] = useState({ w: 0, h: 0 });
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([entry]) => {
+      setSize({ w: Math.round(entry.contentRect.width), h: Math.round(entry.contentRect.height) });
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg || size.w === 0 || size.h === 0) return;
+    svg.innerHTML = "";
+    const rc = rough.svg(svg);
+    svg.appendChild(
+      rc.rectangle(2, 2, size.w - 4, size.h - 4, {
+        roughness: 1.5,
+        fill: fills.ghost,
+        fillStyle: "solid",
+        stroke: disabled ? colors.border : colors.fg,
+        strokeWidth: strokes.interactive,
+      })
+    );
+  }, [size.w, size.h, disabled]);
+
+  return (
+    <div
+      ref={containerRef}
+      className={`sketch-field${className ? ` ${className}` : ""}`}
+      style={{
+        position: "relative",
+        width: "100%",
+        ...(disabled ? { opacity: 0.5, cursor: "not-allowed" } : {}),
+        ...style,
+      }}
+    >
+      <svg
+        ref={svgRef}
+        width={size.w}
+        height={size.h}
+        style={{ position: "absolute", top: 0, left: 0, pointerEvents: "none" }}
+      />
+      <input
+        value={value}
+        placeholder={placeholder}
+        disabled={disabled}
+        type={type}
+        onChange={(e) => onChange?.(e.target.value)}
+        style={{
+          position: "relative",
+          display: "block",
+          width: "100%",
+          boxSizing: "border-box",
+          padding: "8px 12px",
+          fontFamily: "inherit",
+          fontSize: 14,
+          color: colors.fg,
+          background: "transparent",
+          border: "none",
+          outline: "none",
+          caretColor: colors.fg,
+          cursor: disabled ? "not-allowed" : "text",
+        }}
+      />
+    </div>
+  );
+};
