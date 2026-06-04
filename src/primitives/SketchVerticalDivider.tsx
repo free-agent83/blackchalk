@@ -1,58 +1,52 @@
-import { useRef, useEffect } from "react";
+import { useRef, useEffect, useState } from "react";
+import rough from "roughjs";
+import { colors, strokes } from "../tokens";
 
 interface SketchVerticalDividerProps {
   style?: React.CSSProperties;
 }
 
+// Horizontal room for the rough line's wobble; the line sits at the centre.
+const DRAW_W = 8;
+
 export const SketchVerticalDivider = ({ style }: SketchVerticalDividerProps) => {
-  const ref = useRef<HTMLElement>(null);
+  const ref = useRef<HTMLDivElement>(null);
+  const svgRef = useRef<SVGSVGElement>(null);
+  const [h, setH] = useState(0);
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const inject = () => {
-      if (el.shadowRoot) {
-        if (el.shadowRoot.querySelector("style[data-sketch-cleanup]")) return;
-        const s = document.createElement("style");
-        s.setAttribute("data-sketch-cleanup", "");
-        s.textContent = [
-          ":host { background: transparent !important; background-color: transparent !important; }",
-          ":host > * { background: transparent !important; background-color: transparent !important; }",
-          "svg { background: transparent !important; }",
-          "path, line { stroke: var(--sketch-border) !important; }",
-        ].join(" ");
-        el.shadowRoot.appendChild(s);
-      } else {
-        setTimeout(inject, 50);
-      }
-    };
-    inject();
+    const ro = new ResizeObserver(([entry]) => setH(Math.round(entry.contentRect.height)));
+    ro.observe(el);
+    return () => ro.disconnect();
   }, []);
+
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg || h === 0) return;
+    svg.innerHTML = "";
+    const rc = rough.svg(svg);
+    svg.appendChild(
+      rc.line(DRAW_W / 2, 2, DRAW_W / 2, h - 2, {
+        roughness: 1,
+        stroke: colors.border,
+        strokeWidth: strokes.surface,
+      }),
+    );
+  }, [h]);
 
   return (
     <div
-      style={{
-        alignSelf: "stretch",
-        flexShrink: 0,
-        width: 8,
-        margin: "0 0.25rem",
-        position: "relative",
-        overflow: "hidden",
-        ...style,
-      }}
+      ref={ref}
+      style={{ alignSelf: "stretch", flexShrink: 0, width: DRAW_W, margin: "0 0.25rem", position: "relative", ...style }}
     >
-      <div
-        style={{
-          position: "absolute",
-          top: "50%",
-          left: "50%",
-          width: "200%",
-          transform: "translate(-50%, -50%) rotate(90deg)",
-          transformOrigin: "center",
-        }}
-      >
-        <wired-divider ref={ref} />
-      </div>
+      <svg
+        ref={svgRef}
+        width={DRAW_W}
+        height={h || 0}
+        style={{ position: "absolute", top: 0, left: 0, pointerEvents: "none", overflow: "visible" }}
+      />
     </div>
   );
 };

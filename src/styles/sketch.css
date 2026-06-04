@@ -79,13 +79,3 @@
 .sketch-field {
   cursor: text;
 }
-
-/* ---------------------------------------------------------------------------
- * TEMPORARY: wired-elements shadow-DOM colour/font bridge.
- * Remove once SketchCard/Divider/VerticalDivider/FilterBar are de-wired.
- * ------------------------------------------------------------------------- */
-wired-button,
-wired-card,
-wired-divider {
-  color: var(--sketch-fg);
-}

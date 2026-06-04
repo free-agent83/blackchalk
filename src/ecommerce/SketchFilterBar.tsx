@@ -1,4 +1,6 @@
-import { useRef, useEffect } from "react";
+import { useRef, useEffect, useState } from "react";
+import rough from "roughjs";
+import { colors, strokes } from "../tokens";
 
 interface FilterChip {
   label: string;
@@ -10,46 +12,66 @@ interface SketchFilterBarProps {
   filters: FilterChip[];
 }
 
-/** A wired-button chip — active state gets thicker stroke + bold */
-function ChipButton({ label, active, onClick }: { label: string; active?: boolean; onClick?: () => void }) {
-  const ref = useRef<HTMLElement>(null);
+/** A hand-drawn chip on a real <button>. Active = bold label + thicker stroke. */
+function ChipButton({ label, active, onClick }: FilterChip) {
+  const ref = useRef<HTMLButtonElement>(null);
+  const svgRef = useRef<SVGSVGElement>(null);
+  const [size, setSize] = useState({ w: 0, h: 0 });
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    el.classList.add("sketch-interactive");
-    const inject = () => {
-      if (el.shadowRoot) {
-        const existing = el.shadowRoot.querySelector("style[data-chip]");
-        if (!existing) {
-          const s = document.createElement("style");
-          s.setAttribute("data-chip", "");
-          s.textContent = [
-            `:host { display: flex !important; width: auto !important; }`,
-            `button { display: flex !important; align-items: center !important; justify-content: center !important; white-space: nowrap !important; font-weight: ${active ? "700" : "400"} !important; }`,
-            active ? `path { stroke-width: 2 !important; }` : "",
-          ].join(" ");
-          el.shadowRoot.appendChild(s);
-        }
-      } else {
-        setTimeout(inject, 50);
-      }
-    };
-    inject();
-  }, [active]);
+    const ro = new ResizeObserver(([entry]) => {
+      const { width, height } = entry.contentRect;
+      setSize({ w: Math.round(width), h: Math.round(height) });
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   useEffect(() => {
-    const el = ref.current;
-    if (!el || !onClick) return;
-    const handler = (e: Event) => onClick();
-    el.addEventListener("click", handler);
-    return () => el.removeEventListener("click", handler);
-  }, [onClick]);
+    const svg = svgRef.current;
+    if (!svg || size.w === 0 || size.h === 0) return;
+    svg.innerHTML = "";
+    const rc = rough.svg(svg);
+    svg.appendChild(
+      rc.rectangle(2, 2, size.w - 4, size.h - 4, {
+        roughness: 1.5,
+        fill: "none",
+        stroke: colors.fg,
+        strokeWidth: active ? strokes.interactive : strokes.surface,
+      }),
+    );
+  }, [size.w, size.h, active]);
 
   return (
-    <wired-button ref={ref} style={{ fontSize: "0.85rem" }}>
-      {label}
-    </wired-button>
+    // eslint-disable-next-line no-restricted-syntax
+    <button
+      ref={ref}
+      onClick={onClick}
+      className="sketch-interactive"
+      style={{
+        position: "relative",
+        border: "none",
+        background: "none",
+        cursor: "pointer",
+        padding: 0,
+        fontFamily: "inherit",
+        fontSize: "0.85rem",
+        color: colors.fg,
+        whiteSpace: "nowrap",
+      }}
+    >
+      <svg
+        ref={svgRef}
+        width={size.w || 0}
+        height={size.h || 0}
+        style={{ position: "absolute", top: 0, left: 0, pointerEvents: "none" }}
+      />
+      <span style={{ position: "relative", display: "inline-block", padding: "6px 14px", fontWeight: active ? 700 : 400 }}>
+        {label}
+      </span>
+    </button>
   );
 }
 
@@ -65,9 +87,7 @@ export const SketchFilterBar = ({ filters }: SketchFilterBarProps) => {
       }}
     >
       {filters.map((filter) => (
-        <div key={filter.label} style={{ display: "inline-flex" }}>
-          <ChipButton label={filter.label} active={filter.active} onClick={filter.onClick} />
-        </div>
+        <ChipButton key={filter.label} label={filter.label} active={filter.active} onClick={filter.onClick} />
       ))}
     </div>
   );
