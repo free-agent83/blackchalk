@@ -17,4 +17,5 @@ export { SketchShape } from "./SketchShape";
 export { SketchTab } from "./SketchTab";
 export { SketchIcon } from "./SketchIcon";
 export type { IconName } from "./SketchIcon";
+export { ICON_NAMES, ICON_PATHS } from "./icon-paths";
 export { SketchPaper } from "./SketchPaper";
