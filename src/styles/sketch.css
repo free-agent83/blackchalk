@@ -1,0 +1,91 @@
+/* crayo — base token contract + default theme.
+ *
+ * This file ships the DEFAULT theme (a neutral pen-and-paper / greyscale look)
+ * as CSS-variable defaults. A host overrides any of these `--sketch-*` vars on a
+ * scope to apply its own theme (see the theming guide). Components read ONLY these
+ * variables — never hard-coded colour — so a single-hue override re-skins everything.
+ *
+ * Font is a host concern: this file references `var(--sketch-font)` but does not
+ * load the font file. Load your handwriting font and set `--sketch-font` in the host.
+ */
+
+:root {
+  --sketch-bg: hsl(0, 0%, 97%);
+  --sketch-fg: hsl(0, 0%, 13%);
+  --sketch-muted: rgba(0, 0, 0, 0.4);
+  --sketch-border: rgba(0, 0, 0, 0.2);
+  --sketch-light: rgba(0, 0, 0, 0.07);
+  --sketch-accent: hsl(0, 0%, 35%);
+  --sketch-overlay: hsla(0, 0%, 0%, 0.42);
+  --sketch-grid-dot: rgba(0, 0, 0, 0.05);
+  --sketch-grid-size: 16px;
+
+  /* Hand-drawn font — single knob for all components. */
+  --sketch-font: "Gloria Hallelujah", cursive;
+
+  /* Fill tokens — the only permitted opacity levels for rough.js solid fills. */
+  --sketch-fill-strong: rgba(0, 0, 0, 0.8); /* interactive: buttons, toggle-on, checkbox-checked */
+  --sketch-fill-mid: rgba(0, 0, 0, 0.5); /* card accent / highlighted regions */
+  --sketch-fill-light: rgba(0, 0, 0, 0.25); /* data indicators: progress, chart bars */
+  --sketch-fill-faint: rgba(0, 0, 0, 0.1); /* subtle tints: inactive tracks, dimmed states */
+  --sketch-fill-ghost: rgba(0, 0, 0, 0.05); /* barely-there tints: toggle-off track */
+}
+
+/* Dark mode — monochrome, white-based opacity so fills lift off the dark bg.
+ * Toggle by setting [data-theme="dark"] on any ancestor (or <html>). */
+[data-theme="dark"] {
+  --sketch-bg: hsl(0, 0%, 10%);
+  --sketch-fg: hsl(0, 0%, 93%);
+  --sketch-muted: rgba(255, 255, 255, 0.45);
+  --sketch-border: rgba(255, 255, 255, 0.3);
+  --sketch-light: rgba(255, 255, 255, 0.08);
+  --sketch-accent: hsl(0, 0%, 78%);
+  --sketch-overlay: hsla(0, 0%, 0%, 0.65);
+  --sketch-grid-dot: rgba(255, 255, 255, 0.06);
+  --sketch-fill-strong: rgba(255, 255, 255, 0.8);
+  --sketch-fill-mid: rgba(255, 255, 255, 0.5);
+  --sketch-fill-light: rgba(255, 255, 255, 0.25);
+  --sketch-fill-faint: rgba(255, 255, 255, 0.1);
+  --sketch-fill-ghost: rgba(255, 255, 255, 0.05);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+/* Dotted-grid paper texture + base typography. Apply `.sketch-paper` to the
+ * wrapper that holds sketch content. background-attachment: local so the dots
+ * scroll with content. Does NOT impose height/overflow — that's host layout. */
+.sketch-paper {
+  background-color: var(--sketch-bg);
+  background-image: radial-gradient(circle at center, var(--sketch-grid-dot) 1px, transparent 1.5px);
+  background-size: var(--sketch-grid-size) var(--sketch-grid-size);
+  background-position: 0 0;
+  background-attachment: local;
+  color: var(--sketch-fg);
+  font-family: var(--sketch-font);
+}
+
+/* Hover affordance — raw opacity dim, no transition. */
+.sketch-interactive:not([disabled]):hover {
+  opacity: 0.75;
+}
+
+/* Primary button has a dark fill — a gentler dim so the shift isn't jarring. */
+.sketch-btn-primary:not([disabled]):hover {
+  opacity: 0.88;
+}
+
+.sketch-field {
+  cursor: text;
+}
+
+/* ---------------------------------------------------------------------------
+ * TEMPORARY: wired-elements shadow-DOM colour/font bridge.
+ * Remove once SketchCard/Divider/VerticalDivider/FilterBar are de-wired.
+ * ------------------------------------------------------------------------- */
+wired-button,
+wired-card,
+wired-divider {
+  color: var(--sketch-fg);
+}

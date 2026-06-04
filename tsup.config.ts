@@ -8,4 +8,5 @@ export default defineConfig({
   treeshake: true,
   sourcemap: true,
   external: ["react", "react-dom", "react/jsx-runtime"],
+  publicDir: "src/styles", // copies sketch.css -> dist/sketch.css (the ./styles.css export)
 });
