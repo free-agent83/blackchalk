@@ -5,4 +5,5 @@ export * from "./charts";
 export * from "./layout";
 export * from "./feedback";
 export * from "./patterns";
-export { colors, fills, strokes } from "./tokens";
+export { colors, fills, strokes, typography } from "./tokens";
+export * from "./theme";
