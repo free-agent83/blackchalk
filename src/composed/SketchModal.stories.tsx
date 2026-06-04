@@ -1,0 +1,52 @@
+import type { Meta, StoryObj } from "@storybook/react";
+import { useState } from "react";
+import { SketchModal } from "./SketchModal";
+import { SketchButton } from "../primitives";
+
+const meta: Meta<typeof SketchModal> = {
+  title: "Composed/SketchModal",
+  component: SketchModal,
+};
+export default meta;
+
+type Story = StoryObj<typeof SketchModal>;
+
+export const Default: Story = {
+  render: () => {
+    const Wrapper = () => {
+      const [open, setOpen] = useState(true);
+      return (
+        <div>
+          <SketchButton onClick={() => setOpen(true)}>Open modal</SketchButton>
+          <SketchModal open={open} onClose={() => setOpen(false)} title="Confirm action">
+            <p style={{ marginTop: 0 }}>Are you sure you want to continue?</p>
+            <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
+              <SketchButton onClick={() => setOpen(false)}>Cancel</SketchButton>
+              <SketchButton variant="primary" onClick={() => setOpen(false)}>
+                Confirm
+              </SketchButton>
+            </div>
+          </SketchModal>
+        </div>
+      );
+    };
+    return <Wrapper />;
+  },
+};
+
+export const NoTitle: Story = {
+  render: () => {
+    const Wrapper = () => {
+      const [open, setOpen] = useState(true);
+      return (
+        <div>
+          <SketchButton onClick={() => setOpen(true)}>Open modal</SketchButton>
+          <SketchModal open={open} onClose={() => setOpen(false)}>
+            <p style={{ margin: 0 }}>A bare modal with no header.</p>
+          </SketchModal>
+        </div>
+      );
+    };
+    return <Wrapper />;
+  },
+};

@@ -1,0 +1,30 @@
+import type { Meta, StoryObj } from "@storybook/react";
+import { SketchBreadcrumb } from "./SketchBreadcrumb";
+
+const meta: Meta<typeof SketchBreadcrumb> = {
+  title: "Composed/SketchBreadcrumb",
+  component: SketchBreadcrumb,
+};
+export default meta;
+
+type Story = StoryObj<typeof SketchBreadcrumb>;
+
+export const Default: Story = {
+  render: () => (
+    <SketchBreadcrumb
+      items={[
+        { label: "Home", onClick: () => {} },
+        { label: "Projects", onClick: () => {} },
+        { label: "Crayo" },
+      ]}
+    />
+  ),
+};
+
+export const PlainLabels: Story = {
+  render: () => (
+    <SketchBreadcrumb
+      items={[{ label: "Docs" }, { label: "Components" }, { label: "Breadcrumb" }]}
+    />
+  ),
+};
