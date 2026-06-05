@@ -38,7 +38,7 @@ export const SketchDialog = ({ open, children, className, style }: SketchDialogP
             className={className}
             style={{ pointerEvents: "auto", ...style }}
           >
-            <SketchCard padding={0}>
+            <SketchCard surface padding={0}>
               {children}
             </SketchCard>
           </motion.div>

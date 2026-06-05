@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
 import { SketchButton, SketchCard } from "../primitives";
-import { colors } from "../tokens";
 
 interface SketchToastProps {
   message: string;
@@ -36,12 +35,11 @@ export const SketchToast = ({
       }}
     >
       <SketchCard
+        surface
         style={{
           padding: "14px 40px 14px 18px",
           fontFamily: "inherit",
           fontSize: "0.95rem",
-          color: colors.fg,
-          backgroundColor: colors.bg,
         }}
       >
         <span>{message}</span>

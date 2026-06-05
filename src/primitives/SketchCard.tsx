@@ -22,6 +22,15 @@ interface SketchCardProps {
    * dark "selected"/feature card — content authored with `colors.*` just works.
    */
   inverted?: boolean;
+  /**
+   * Render as a self-contained solid panel: paints `var(--sketch-bg)` behind the
+   * content and sets `var(--sketch-fg)` as the text colour, both from the card's
+   * own token scope. Use for surfaces that float OUTSIDE a `.sketch-paper`
+   * ancestor — modals, dialogs, toasts, dropdowns rendered via a portal — where
+   * the transparent default would leave text with no readable backing. Unlike
+   * `inverted`, it does not flip the theme; it matches the ambient one.
+   */
+  surface?: boolean;
   onClick?: MouseEventHandler<HTMLElement>;
   onKeyDown?: KeyboardEventHandler<HTMLElement>;
   role?: string;
@@ -41,6 +50,7 @@ export const SketchCard = ({
   elevation: _elevation,
   fill,
   inverted,
+  surface,
   block,
   padding,
   className,
@@ -131,7 +141,14 @@ export const SketchCard = ({
         // value — and the light (inverted) content always sits on solid dark,
         // never on the page's light background bleeding through. (A rough.js
         // fill can't guarantee this — it draws late, is inset, and can have gaps.)
-        background: inverted ? colors.bg : undefined,
+        //
+        // `surface`: a solid themed backing for panels that float outside any
+        // `.sketch-paper` ancestor (portalled modals/dialogs/toasts). Paints the
+        // ambient `--sketch-bg` and sets `--sketch-fg` as the text colour so the
+        // content is always legible on its own surface, not transparent over
+        // whatever sits behind the portal.
+        background: inverted || surface ? colors.bg : undefined,
+        color: surface ? colors.fg : undefined,
         ...hostStyle,
       }}
       onClick={onClick}

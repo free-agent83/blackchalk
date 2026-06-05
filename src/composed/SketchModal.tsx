@@ -50,6 +50,7 @@ export const SketchModal = ({ open, onClose, title, children }: SketchModalProps
             transition={sketchPanelSpring}
           >
             <SketchCard
+              surface
               style={{
                 minWidth: 320,
                 maxWidth: "90vw",

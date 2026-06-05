@@ -3,3 +3,6 @@ dist
 *.log
 .DS_Store
 .claude-dev
+
+# Generated visual-sweep aggregator story (regenerate via scripts/gen-sweep.mjs)
+src/_sweep/
