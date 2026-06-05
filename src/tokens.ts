@@ -1,4 +1,4 @@
-/** Design tokens for the Nivoda Sketch design system. Greyscale only — no color.
+/** Design tokens for the crayo design system. Monochrome only — no color.
  *
  * Tokens are bound to CSS variables defined in `src/index.css` so that the
  * light/dark theme switcher (which toggles `data-theme` on <html>) flows
