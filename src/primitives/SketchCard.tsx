@@ -84,9 +84,21 @@ export const SketchCard = ({
     );
   }, [size.w, size.h, fill]);
 
-  // Inner padding: explicit `padding` prop wins, else a `padding` on the legacy
-  // `style` prop, else 16. Strip it out of the forwarded host style.
-  const { padding: stylePadding, ...hostStyle } = (style ?? {}) as React.CSSProperties;
+  // Strip from the forwarded host style:
+  //  - `padding` — applied to the inner content wrapper instead (see below).
+  //  - `background` / `backgroundColor` — cards are always paper-transparent so
+  //    the dotted grid shows through (matches the original <wired-card>, which
+  //    force-set its host background transparent). A CSS background here would
+  //    otherwise render an opaque/dark panel with un-inverted text on top. To
+  //    fill a card intentionally, use the rough `fill` prop.
+  const {
+    padding: stylePadding,
+    background: _bgShorthand,
+    backgroundColor: _bgColor,
+    ...hostStyle
+  } = (style ?? {}) as React.CSSProperties;
+  void _bgShorthand;
+  void _bgColor;
   const innerPadding = padding ?? stylePadding ?? 16;
   const interactive = !!onClick;
   const cls = `${interactive ? "sketch-interactive " : ""}${className ?? ""}`.trim();
