@@ -15,6 +15,13 @@ interface SketchCardProps {
   elevation?: number;
   /** Optional solid fill drawn behind content (e.g. a highlighted card). */
   fill?: string;
+  /**
+   * Render as a highlighted / inverted surface: a dark rough fill with the theme
+   * flipped (`data-theme="dark"`) inside, so token-based content (text, icons,
+   * the rough border) automatically inverts to light. The correct way to make a
+   * dark "selected"/feature card — content authored with `colors.*` just works.
+   */
+  inverted?: boolean;
   onClick?: MouseEventHandler<HTMLElement>;
   onKeyDown?: KeyboardEventHandler<HTMLElement>;
   role?: string;
@@ -33,6 +40,7 @@ export const SketchCard = ({
   children,
   elevation: _elevation,
   fill,
+  inverted,
   block,
   padding,
   className,
@@ -107,6 +115,7 @@ export const SketchCard = ({
     <div
       ref={ref}
       className={cls || undefined}
+      data-theme={inverted ? "dark" : undefined}
       style={{
         position: "relative",
         display: block ? "block" : "inline-block",
@@ -117,6 +126,12 @@ export const SketchCard = ({
         maxWidth: "100%",
         boxSizing: "border-box",
         cursor: interactive ? "pointer" : undefined,
+        // `inverted`: a GUARANTEED solid dark backing. The card also carries
+        // data-theme="dark", so `var(--sketch-bg)` here resolves to the dark
+        // value — and the light (inverted) content always sits on solid dark,
+        // never on the page's light background bleeding through. (A rough.js
+        // fill can't guarantee this — it draws late, is inset, and can have gaps.)
+        background: inverted ? colors.bg : undefined,
         ...hostStyle,
       }}
       onClick={onClick}
