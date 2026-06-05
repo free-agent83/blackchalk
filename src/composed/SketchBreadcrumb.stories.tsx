@@ -15,7 +15,7 @@ export const Default: Story = {
       items={[
         { label: "Home", onClick: () => {} },
         { label: "Projects", onClick: () => {} },
-        { label: "Crayo" },
+        { label: "Blackchalk" },
       ]}
     />
   ),

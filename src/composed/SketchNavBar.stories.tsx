@@ -11,12 +11,12 @@ export default meta;
 type Story = StoryObj<typeof SketchNavBar>;
 
 export const Default: Story = {
-  render: () => <SketchNavBar title="Crayo" />,
+  render: () => <SketchNavBar title="Blackchalk" />,
 };
 
 export const WithActions: Story = {
   render: () => (
-    <SketchNavBar title="Crayo">
+    <SketchNavBar title="Blackchalk">
       <SketchButton>Log in</SketchButton>
       <SketchButton variant="primary">Sign up</SketchButton>
     </SketchNavBar>

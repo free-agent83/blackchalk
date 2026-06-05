@@ -1,4 +1,4 @@
-# crayo
+# blackchalk
 
 Hand-drawn, monochrome React UI components built on [rough.js](https://roughjs.com/).
 
@@ -12,12 +12,12 @@ light/dark), SSR-friendly, no runtime CSS-in-JS.
 ## Install
 
 ```bash
-npm install crayo
+npm install blackchalk
 ```
 
 ```tsx
-import { SketchButton, SketchCard } from "crayo";
-import "crayo/styles.css";
+import { SketchButton, SketchCard } from "blackchalk";
+import "blackchalk/styles.css";
 ```
 
 ## License

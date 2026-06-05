@@ -1,6 +1,6 @@
 import puppeteer from "/Users/chrislearey/Documents/Projects/delible/webapp/node_modules/puppeteer-core/lib/puppeteer/puppeteer-core.js";
 const CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
-const OUT = "/Users/chrislearey/Documents/Projects/crayo/.claude-dev";
+const OUT = "/Users/chrislearey/Documents/Projects/blackchalk/.claude-dev";
 const stories = [
   ["modal", "composed-sketchmodal--default"],
   ["toast", "feedback-sketchtoast--triggered"],

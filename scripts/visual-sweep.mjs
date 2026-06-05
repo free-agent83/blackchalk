@@ -107,7 +107,7 @@ const result = await page.evaluate(() => {
   return findings;
 });
 
-await page.screenshot({ path: "/Users/chrislearey/Documents/Projects/crayo/.claude-dev/sweep-full.png", fullPage: true });
+await page.screenshot({ path: "/Users/chrislearey/Documents/Projects/blackchalk/.claude-dev/sweep-full.png", fullPage: true });
 await browser.close();
 
 // Report: flag contrast < 3.0 (likely invisible/very low) and any overflow.

@@ -5,7 +5,7 @@ import puppeteer from "/Users/chrislearey/Documents/Projects/delible/webapp/node
 
 const CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const URL = "http://localhost:6007/iframe.html?id=sweep-all-components--light-and-dark&viewMode=story";
-const OUT = "/Users/chrislearey/Documents/Projects/crayo/.claude-dev";
+const OUT = "/Users/chrislearey/Documents/Projects/blackchalk/.claude-dev";
 
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ["--no-sandbox", "--force-color-profile=srgb"] });
 const page = await browser.newPage();
