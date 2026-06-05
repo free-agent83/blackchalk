@@ -99,6 +99,10 @@ export const SketchCard = ({
         position: "relative",
         display: block ? "block" : "inline-block",
         width: block ? "100%" : undefined,
+        // Never let content (e.g. a wide horizontal Stepper, or a width:100%
+        // textarea) blow the card past its container. inline-block shrink-to-fit
+        // would otherwise grow to the content's intrinsic width and overflow.
+        maxWidth: "100%",
         boxSizing: "border-box",
         cursor: interactive ? "pointer" : undefined,
         ...hostStyle,
