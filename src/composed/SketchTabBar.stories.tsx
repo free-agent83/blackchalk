@@ -1,0 +1,31 @@
+import type { Meta, StoryObj } from "@storybook/react";
+import { useState } from "react";
+import { SketchTabBar } from "./SketchTabBar";
+
+const meta: Meta<typeof SketchTabBar> = {
+  title: "Composed/SketchTabBar",
+  component: SketchTabBar,
+};
+export default meta;
+type Story = StoryObj<typeof SketchTabBar>;
+
+const items = [
+  { icon: "home" as const, label: "Home" },
+  { icon: "search" as const, label: "Search" },
+  { icon: "bell" as const, label: "Alerts" },
+  { icon: "user" as const, label: "Profile" },
+];
+
+export const Default: Story = {
+  render: () => {
+    const Demo = () => {
+      const [active, setActive] = useState(0);
+      return (
+        <div style={{ width: 360, margin: "0 auto" }}>
+          <SketchTabBar items={items} activeIndex={active} onChange={setActive} />
+        </div>
+      );
+    };
+    return <Demo />;
+  },
+};

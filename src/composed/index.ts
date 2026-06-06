@@ -25,3 +25,6 @@ export { SketchAccordion } from "./SketchAccordion";
 export type { SketchAccordionItem } from "./SketchAccordion";
 export { SketchRadioGroup } from "./SketchRadioGroup";
 export type { SketchRadioOption } from "./SketchRadioGroup";
+export { SketchDrawer } from "./SketchDrawer";
+export { SketchTabBar } from "./SketchTabBar";
+export type { SketchTabBarItem } from "./SketchTabBar";
