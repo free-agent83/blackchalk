@@ -2,6 +2,12 @@
 
 **Method:** diff the current 70-component inventory against the component sets of established systems (shadcn/ui, Radix, Material, Ant, Carbon) and conventional UI patterns, then weight by *how often a wireframe/sketch prompt actually needs it*. User-requested items are tagged ★.
 
+> **Status (unreleased, on `main`):** ✅ **All of Tier 1 is built** — Accordion,
+> Alert, EmptyState, Skeleton, Drawer, TabBar (mobile nav), Combobox, RadioGroup,
+> DatePicker, and chart types (Area, Donut, Stacked bar). Remaining work is Tier 2
+> (Popover, Timeline, Tag/Chip input, File upload, Quantity stepper, Menu) and
+> Tier 3.
+
 **Current coverage (good):** forms (Input, Textarea, Select, Checkbox, Toggle, Slider, RangeInput, IconRadio, Form/FormField/FormRow), nav (NavBar, Sidebar, Tabs, Breadcrumb, Pagination, Dropdown, ScrollRow, Stepper), data (Table, List, Avatar, Badge, MetricTile, CompareTable, 4 charts), overlays (Modal, Dialog, Tooltip), feedback (Toast, Progress, Spinner), layout/patterns (AppShell, Grid, Panel, PageContainer/Header, Section, Split/SettingsLayout, CardGrid), ecommerce set.
 
 ---
