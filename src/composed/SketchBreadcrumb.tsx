@@ -14,6 +14,7 @@ export const SketchBreadcrumb = ({ items }: SketchBreadcrumbProps) => {
     <nav
       style={{
         display: "flex",
+        flexWrap: "wrap",
         alignItems: "center",
         gap: 6,
         fontFamily: "inherit",

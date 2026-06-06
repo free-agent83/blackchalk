@@ -28,16 +28,20 @@ export const SketchTabs = ({ tabs, activeIndex, onChange }: SketchTabsProps) => 
 
   return (
     <div style={{ fontFamily: "inherit" }}>
-      <div style={{ display: "flex" }}>
-        {tabs.map((tab, i) => (
-          <SketchTab
-            key={i}
-            active={current === i}
-            onClick={() => handleChange(i)}
-          >
-            {tab.label}
-          </SketchTab>
-        ))}
+      {/* Horizontally scroll the tab strip when it can't fit (mobile pattern):
+          inner row is `max-content` so tabs keep their size, outer scrolls. */}
+      <div style={{ overflowX: "auto", scrollbarWidth: "none" }}>
+        <div style={{ display: "flex", width: "max-content" }}>
+          {tabs.map((tab, i) => (
+            <SketchTab
+              key={i}
+              active={current === i}
+              onClick={() => handleChange(i)}
+            >
+              {tab.label}
+            </SketchTab>
+          ))}
+        </div>
       </div>
       <SketchDivider />
       <div style={{ padding: "16px 0", overflow: "hidden" }}>

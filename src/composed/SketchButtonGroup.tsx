@@ -18,6 +18,7 @@ export const SketchButtonGroup = ({
     <div
       style={{
         display: "flex",
+        flexWrap: "wrap",
         width: "100%",
         maxWidth,
         gap,

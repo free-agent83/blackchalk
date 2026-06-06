@@ -134,25 +134,31 @@ function SketchStepperHorizontal({
     });
   }, [steps, currentStep, containerWidth, stepSpacing, nodeContent]);
 
+  // Labels: equal flex cells that sum to width:100% (so they can NEVER overflow,
+  // regardless of step count — the old `width:stepSpacing` row summed to
+  // n×stepSpacing and blew past the container). End labels align to their edges
+  // to track the end nodes; middle labels center. maxWidth:100% on the SVG keeps
+  // it from overflowing before the ResizeObserver settles its width.
   return (
-    <div ref={containerRef} style={{ fontFamily: "inherit", width: "100%", ...style }}>
-      <svg ref={svgRef} width={svgWidth} height={svgHeight} />
-      <div style={{ display: "flex" }}>
+    <div ref={containerRef} style={{ fontFamily: "inherit", width: "100%", maxWidth: "100%", ...style }}>
+      <svg ref={svgRef} width={svgWidth} height={svgHeight} style={{ display: "block", maxWidth: "100%" }} />
+      <div style={{ display: "flex", width: "100%" }}>
         {steps.map((step, i) => (
           <div
             key={i}
             style={{
-              position: "relative",
-              flexShrink: 0,
-              width: stepSpacing,
-              textAlign: "center",
-              left: NODE_R + 10 - stepSpacing / 2,
+              flex: "1 1 0",
+              minWidth: 0,
+              textAlign: i === 0 ? "left" : i === steps.length - 1 ? "right" : "center",
             }}
           >
             <div style={{
               fontSize: "0.75rem",
               color: i <= currentStep ? colors.fg : colors.muted,
               fontWeight: i === currentStep ? 700 : 400,
+              whiteSpace: "nowrap",
+              overflow: "hidden",
+              textOverflow: "ellipsis",
             }}>
               {step.label}
             </div>
