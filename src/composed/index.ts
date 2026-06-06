@@ -21,3 +21,7 @@ export { SketchRangeInput } from "./SketchRangeInput";
 export { SketchStepper } from "./SketchStepper";
 export type { SketchStepperStep } from "./SketchStepper";
 export { SketchMetricTile } from "./SketchMetricTile";
+export { SketchAccordion } from "./SketchAccordion";
+export type { SketchAccordionItem } from "./SketchAccordion";
+export { SketchRadioGroup } from "./SketchRadioGroup";
+export type { SketchRadioOption } from "./SketchRadioGroup";

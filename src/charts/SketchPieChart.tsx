@@ -5,11 +5,14 @@ import { colors, fills, strokes } from "../tokens";
 interface SketchPieChartProps {
   data: { label: string; value: number }[];
   size?: number;
+  /** Cut a hole in the centre — turns the pie into a donut chart. */
+  donut?: boolean;
 }
 
 export const SketchPieChart = ({
   data,
   size = 200,
+  donut = false,
 }: SketchPieChartProps) => {
   const svgRef = useRef<SVGSVGElement>(null);
 
@@ -68,7 +71,20 @@ export const SketchPieChart = ({
 
       currentAngle = endAngle;
     });
-  }, [data, size]);
+
+    // Donut: punch a paper-coloured hole in the centre, ringed with a rough stroke.
+    if (donut) {
+      svg.appendChild(
+        rc.circle(cx, cy, radius * 1.1, {
+          roughness: 1.3,
+          fill: colors.bg,
+          fillStyle: "solid",
+          stroke: colors.fg,
+          strokeWidth: strokes.interactive,
+        })
+      );
+    }
+  }, [data, size, donut]);
 
   // Fluid: fills container width and stays square via viewBox.
   return (

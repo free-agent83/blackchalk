@@ -1,17 +1,20 @@
 import { useRef, useEffect } from "react";
 import rough from "roughjs";
-import { colors, strokes } from "../tokens";
+import { colors, fills, strokes } from "../tokens";
 
 interface SketchLineChartProps {
   data: { label: string; value: number }[];
   width?: number;
   height?: number;
+  /** Fill the region under the line — turns this into an area chart. */
+  area?: boolean;
 }
 
 export const SketchLineChart = ({
   data,
   width = 400,
   height = 250,
+  area = false,
 }: SketchLineChartProps) => {
   const svgRef = useRef<SVGSVGElement>(null);
 
@@ -79,6 +82,24 @@ export const SketchLineChart = ({
       return [x, y];
     });
 
+    // Area fill under the line (drawn first so the line + points sit on top).
+    if (area && points.length > 0) {
+      const baseY = padding.top + chartH;
+      const areaPoints: [number, number][] = [
+        [points[0][0], baseY],
+        ...points,
+        [points[points.length - 1][0], baseY],
+      ];
+      svg.appendChild(
+        rc.polygon(areaPoints, {
+          roughness: 1.4,
+          fill: fills.light,
+          fillStyle: "solid",
+          stroke: "none",
+        })
+      );
+    }
+
     // Line
     svg.appendChild(
       rc.linearPath(points, {
@@ -114,7 +135,7 @@ export const SketchLineChart = ({
       label.textContent = d.label;
       svg.appendChild(label);
     });
-  }, [data, width, height]);
+  }, [data, width, height, area]);
 
   // Fluid: fills container width, scales via viewBox (see SketchBarChart).
   return (
