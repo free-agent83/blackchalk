@@ -6,3 +6,6 @@ dist
 
 # Generated visual-sweep aggregator story (regenerate via scripts/gen-sweep.mjs)
 src/_sweep/
+
+# Generated responsive-probe story (regenerate via scripts/gen-responsive.mjs); CountStress is hand-authored and kept
+src/_responsive/Responsive.stories.tsx
