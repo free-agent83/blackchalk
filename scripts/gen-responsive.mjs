@@ -37,8 +37,8 @@ ${imports.join("\n")}
 
 const MODULES: Record<string, any>[] = [${entries.join(", ")}];
 
-class B extends React.Component<{ children: React.ReactNode }, { e: any }> {
-  state = { e: null };
+class B extends React.Component<{ children: React.ReactNode }, { e: Error | null }> {
+  state: { e: Error | null } = { e: null };
   static getDerivedStateFromError(e: any) { return { e }; }
   render() { return this.state.e ? <span style={{ color: "red", fontSize: 11 }}>⚠ {String(this.state.e.message).slice(0,80)}</span> : (this.props.children as any); }
 }
