@@ -1,4 +1,4 @@
-import { useEffect, useRef, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import rough from "roughjs";
 import { colors, fills, strokes } from "../tokens";
@@ -15,7 +15,15 @@ interface SketchCheckboxProps {
 export const SketchCheckbox = ({ checked, disabled, onChange, className, style }: SketchCheckboxProps) => {
   const boxRef = useRef<SVGSVGElement>(null);
   const checkRef = useRef<SVGSVGElement>(null);
-  const isChecked = !!checked;
+  // Controlled only when both `checked` and `onChange` are supplied; otherwise
+  // the checkbox manages its own state so it stays clickable in a static sketch.
+  const [internalChecked, setInternalChecked] = useState(!!checked);
+  const isControlled = checked !== undefined && onChange !== undefined;
+  const isChecked = isControlled ? !!checked : internalChecked;
+
+  useEffect(() => {
+    if (isControlled) setInternalChecked(!!checked);
+  }, [checked, isControlled]);
 
   useEffect(() => {
     const svg = boxRef.current;
@@ -56,7 +64,9 @@ export const SketchCheckbox = ({ checked, disabled, onChange, className, style }
 
   const toggle = () => {
     if (disabled) return;
-    onChange?.(!isChecked);
+    const next = !isChecked;
+    if (!isControlled) setInternalChecked(next);
+    onChange?.(next);
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {

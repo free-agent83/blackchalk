@@ -26,14 +26,18 @@ export const SketchSlider = ({ value, min, max, onChange, className, style }: Sk
 
   const minValue = min ?? 0;
   const maxValue = max ?? 100;
-  const currentValue = value ?? internalValue;
+  // Controlled only when BOTH value and onChange are supplied. A `value` with no
+  // onChange (how a static sketch sets a position) stays interactive — seeded
+  // from value, then driven by internal state.
+  const isControlled = value !== undefined && onChange !== undefined;
+  const currentValue = isControlled ? value! : internalValue;
   const range = Math.max(maxValue - minValue, 1);
   const clamped = Math.min(maxValue, Math.max(minValue, currentValue));
   const percent = ((clamped - minValue) / range) * 100;
 
   useEffect(() => {
-    if (value !== undefined) setInternalValue(value);
-  }, [value]);
+    if (isControlled) setInternalValue(value!);
+  }, [value, isControlled]);
 
   useEffect(() => {
     const el = rootRef.current;
@@ -97,9 +101,9 @@ export const SketchSlider = ({ value, min, max, onChange, className, style }: Sk
 
   const commitValue = useCallback((next: number) => {
     const rounded = Math.round(Math.min(maxValue, Math.max(minValue, next)));
-    if (value === undefined) setInternalValue(rounded);
+    if (!isControlled) setInternalValue(rounded);
     onChange?.(rounded);
-  }, [maxValue, minValue, onChange, value]);
+  }, [maxValue, minValue, onChange, isControlled]);
 
   const valueFromClientX = useCallback((clientX: number) => {
     const el = rootRef.current;

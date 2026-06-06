@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { motion } from "motion/react";
 import rough from "roughjs";
 import { colors, fills, strokes } from "../tokens";
@@ -34,6 +34,16 @@ export const SketchToggle = ({
 }: SketchToggleProps) => {
   const trackRef = useRef<SVGGElement>(null);
   const knobSvgRef = useRef<SVGSVGElement>(null);
+  // `checked` is defaulted, so we treat the toggle as controlled only when an
+  // onChange is supplied; otherwise it flips its own internal state (stays live
+  // in a static sketch). Seeded from the initial `checked`.
+  const [internalChecked, setInternalChecked] = useState(checked);
+  const isControlled = onChange !== undefined;
+  const isChecked = isControlled ? checked : internalChecked;
+
+  useEffect(() => {
+    if (isControlled) setInternalChecked(checked);
+  }, [checked, isControlled]);
 
   const knobX0 = PAD + KNOB_R + 1;
   const knobX1 = W - PAD - KNOB_R - 1;
@@ -68,7 +78,7 @@ export const SketchToggle = ({
     ].join(" ");
     const track = rcTrack.path(pillPath, {
       roughness: 1.15,
-      fill: checked ? fills.strong : fills.ghost,
+      fill: isChecked ? fills.strong : fills.ghost,
       fillStyle: "solid",
       stroke: colors.fg,
       strokeWidth: strokes.interactive,
@@ -85,12 +95,14 @@ export const SketchToggle = ({
       strokeWidth: strokes.interactive,
     });
     knobSvg.appendChild(knob);
-  }, [checked, knobSvgCx, knobY]);
+  }, [isChecked, knobSvgCx, knobY]);
 
   const flip = useCallback(() => {
-    if (disabled || !onChange) return;
-    onChange(!checked);
-  }, [disabled, onChange, checked]);
+    if (disabled) return;
+    const next = !isChecked;
+    if (!isControlled) setInternalChecked(next);
+    onChange?.(next);
+  }, [disabled, onChange, isControlled, isChecked]);
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (disabled) return;
@@ -106,7 +118,7 @@ export const SketchToggle = ({
     <div
       id={id}
       role="switch"
-      aria-checked={checked}
+      aria-checked={isChecked}
       aria-disabled={disabled || undefined}
       aria-label={hasLabel ? undefined : ariaLabel}
       tabIndex={disabled ? -1 : 0}
@@ -145,7 +157,7 @@ export const SketchToggle = ({
             motion-dom then skips tweens when target is also 0 (first click from checked=true → off). */}
         <motion.div
           initial={false}
-          animate={{ x: checked ? knobTravel : 0 }}
+          animate={{ x: isChecked ? knobTravel : 0 }}
           transition={sketchSpring}
           style={{
             position: "absolute",
