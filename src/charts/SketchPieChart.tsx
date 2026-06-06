@@ -70,12 +70,13 @@ export const SketchPieChart = ({
     });
   }, [data, size]);
 
+  // Fluid: fills container width and stays square via viewBox.
   return (
     <svg
       ref={svgRef}
-      width={size}
-      height={size}
-      style={{ fontFamily: "inherit" }}
+      viewBox={`0 0 ${size} ${size}`}
+      preserveAspectRatio="xMidYMid meet"
+      style={{ fontFamily: "inherit", display: "block", width: "100%", height: "auto" }}
     />
   );
 };

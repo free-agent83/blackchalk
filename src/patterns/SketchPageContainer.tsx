@@ -20,6 +20,9 @@ export const SketchPageContainer = ({
         marginRight: "auto",
         padding,
         paddingBottom: 80,
+        // border-box so horizontal padding doesn't add to the 100% width
+        // (was overflowing its parent by 2×padding on narrow screens).
+        boxSizing: "border-box",
       }}
     >
       {children}

@@ -13,17 +13,20 @@ export const SketchSplitLayout = ({
   ratio = [1, 1],
   gap = 32,
 }: SketchSplitLayoutProps) => {
+  // flex-wrap so the two panes sit side-by-side (respecting `ratio` via
+  // flex-grow) on wide screens and STACK on narrow ones — the ~280px flex-basis
+  // means they wrap once the container can't fit both.
   return (
     <div
       style={{
-        display: "grid",
-        gridTemplateColumns: `${ratio[0]}fr ${ratio[1]}fr`,
+        display: "flex",
+        flexWrap: "wrap",
         gap,
         alignItems: "flex-start",
       }}
     >
-      <div style={{ minWidth: 0 }}>{left}</div>
-      <div style={{ minWidth: 0 }}>{right}</div>
+      <div style={{ flex: `${ratio[0]} 1 280px`, minWidth: 0 }}>{left}</div>
+      <div style={{ flex: `${ratio[1]} 1 280px`, minWidth: 0 }}>{right}</div>
     </div>
   );
 };

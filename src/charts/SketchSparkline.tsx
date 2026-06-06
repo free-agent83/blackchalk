@@ -43,12 +43,15 @@ export const SketchSparkline = ({
     );
   }, [data, width, height]);
 
+  // Fluid width, fixed short height: a sparkline should span its container but
+  // stay short, so we stretch the viewBox horizontally (preserveAspectRatio none)
+  // instead of locking the aspect ratio (which would make it tall when wide).
   return (
     <svg
       ref={svgRef}
-      width={width}
-      height={height}
-      style={{ display: "inline-block", verticalAlign: "middle", fontFamily: "inherit" }}
+      viewBox={`0 0 ${width} ${height}`}
+      preserveAspectRatio="none"
+      style={{ display: "block", width: "100%", height, fontFamily: "inherit" }}
     />
   );
 };

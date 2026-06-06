@@ -116,12 +116,13 @@ export const SketchLineChart = ({
     });
   }, [data, width, height]);
 
+  // Fluid: fills container width, scales via viewBox (see SketchBarChart).
   return (
     <svg
       ref={svgRef}
-      width={width}
-      height={height}
-      style={{ fontFamily: "inherit" }}
+      viewBox={`0 0 ${width} ${height}`}
+      preserveAspectRatio="xMidYMid meet"
+      style={{ fontFamily: "inherit", display: "block", width: "100%", height: "auto" }}
     />
   );
 };

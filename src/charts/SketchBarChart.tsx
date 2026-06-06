@@ -102,12 +102,15 @@ export const SketchBarChart = ({
     });
   }, [data, width, height]);
 
+  // Fluid: the SVG fills its container's width and scales the (width × height)
+  // coordinate space via viewBox, so the rough.js drawing never overflows and
+  // adapts from mobile to desktop. `width`/`height` props set the aspect ratio.
   return (
     <svg
       ref={svgRef}
-      width={width}
-      height={height}
-      style={{ fontFamily: "inherit" }}
+      viewBox={`0 0 ${width} ${height}`}
+      preserveAspectRatio="xMidYMid meet"
+      style={{ fontFamily: "inherit", display: "block", width: "100%", height: "auto" }}
     />
   );
 };

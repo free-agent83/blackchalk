@@ -17,9 +17,11 @@ export const SketchAppShell = ({ sidebar, topBar, children }: SketchAppShellProp
       }}
     >
       {topBar && <div style={{ flexShrink: 0 }}>{topBar}</div>}
-      <div style={{ display: "flex", alignItems: "stretch" }}>
-        {sidebar && <div style={{ flexShrink: 0 }}>{sidebar}</div>}
-        <main style={{ flex: 1, minWidth: 0 }}>{children}</main>
+      {/* flex-wrap: sidebar + content side-by-side on wide screens, stacked on
+          narrow ones (content wraps below the sidebar once they can't both fit). */}
+      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "stretch" }}>
+        {sidebar && <div style={{ flex: "1 1 220px", minWidth: 0 }}>{sidebar}</div>}
+        <main style={{ flex: "999 1 320px", minWidth: 0 }}>{children}</main>
       </div>
     </div>
   );

@@ -63,7 +63,7 @@ export const SketchIconRadioGroup = ({ name, options, value, onChange, grid }: S
       aria-label={name}
       style={{
         display: grid ? "grid" : "flex",
-        gridTemplateColumns: grid ? "repeat(auto-fill, minmax(100px, 1fr))" : undefined,
+        gridTemplateColumns: grid ? "repeat(auto-fill, minmax(min(100%, 100px), 1fr))" : undefined,
         gap: 8,
         flexWrap: grid ? undefined : "wrap",
         fontFamily: "inherit",
