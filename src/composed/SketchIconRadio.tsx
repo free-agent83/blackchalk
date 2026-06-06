@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useState, useEffect, type ReactNode } from "react";
 import { SketchCard } from "../primitives";
 import { colors } from "../tokens";
 
@@ -51,12 +51,24 @@ interface SketchIconRadioGroupOption {
 interface SketchIconRadioGroupProps {
   name: string;
   options: SketchIconRadioGroupOption[];
-  value: string;
-  onChange: (value: string) => void;
+  value?: string;
+  onChange?: (value: string) => void;
   grid?: boolean;
 }
 
 export const SketchIconRadioGroup = ({ name, options, value, onChange, grid }: SketchIconRadioGroupProps) => {
+  // Controlled only when both value and onChange are supplied; otherwise the
+  // group tracks its own selection so it responds in a static sketch.
+  const isControlled = value !== undefined && onChange !== undefined;
+  const [internal, setInternal] = useState(value);
+  const current = isControlled ? value : internal;
+  useEffect(() => {
+    if (isControlled) setInternal(value);
+  }, [value, isControlled]);
+  const select = (v: string) => {
+    if (!isControlled) setInternal(v);
+    onChange?.(v);
+  };
   return (
     <div
       role="radiogroup"
@@ -75,8 +87,8 @@ export const SketchIconRadioGroup = ({ name, options, value, onChange, grid }: S
           icon={opt.icon ?? <span />}
           label={opt.label}
           value={opt.value}
-          checked={value === opt.value}
-          onChange={onChange}
+          checked={current === opt.value}
+          onChange={select}
         />
       ))}
     </div>

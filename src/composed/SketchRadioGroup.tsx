@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import rough from "roughjs";
 import { colors, fills, strokes } from "../tokens";
 
@@ -43,30 +43,43 @@ export interface SketchRadioOption {
 interface SketchRadioGroupProps {
   name: string;
   options: SketchRadioOption[];
-  value: string;
-  onChange: (value: string) => void;
+  value?: string;
+  onChange?: (value: string) => void;
   orientation?: "vertical" | "horizontal";
   style?: React.CSSProperties;
 }
 
 /** Text radio buttons with a hand-drawn indicator. A visually-hidden native
- *  <input type="radio"> backs each option for keyboard + screen-reader support. */
-export const SketchRadioGroup = ({ name, options, value, onChange, orientation = "vertical", style }: SketchRadioGroupProps) => (
-  <div
-    role="radiogroup"
-    aria-label={name}
-    style={{
-      display: "flex",
-      flexDirection: orientation === "vertical" ? "column" : "row",
-      flexWrap: orientation === "horizontal" ? "wrap" : undefined,
-      gap: orientation === "vertical" ? 10 : 16,
-      fontFamily: "inherit",
-      ...style,
-    }}
-  >
-    {options.map((opt) => {
-      const checked = opt.value === value;
-      return (
+ *  <input type="radio"> backs each option for keyboard + screen-reader support.
+ *  Uncontrolled (selects on its own) unless both value and onChange are supplied. */
+export const SketchRadioGroup = ({ name, options, value, onChange, orientation = "vertical", style }: SketchRadioGroupProps) => {
+  const [internal, setInternal] = useState(value);
+  const isControlled = value !== undefined && onChange !== undefined;
+  const current = isControlled ? value : internal;
+  useEffect(() => {
+    if (isControlled) setInternal(value);
+  }, [value, isControlled]);
+  const select = (v: string) => {
+    if (!isControlled) setInternal(v);
+    onChange?.(v);
+  };
+
+  return (
+    <div
+      role="radiogroup"
+      aria-label={name}
+      style={{
+        display: "flex",
+        flexDirection: orientation === "vertical" ? "column" : "row",
+        flexWrap: orientation === "horizontal" ? "wrap" : undefined,
+        gap: orientation === "vertical" ? 10 : 16,
+        fontFamily: "inherit",
+        ...style,
+      }}
+    >
+      {options.map((opt) => {
+        const checked = opt.value === current;
+        return (
         <label
           key={opt.value}
           className="sketch-interactive"
@@ -84,13 +97,14 @@ export const SketchRadioGroup = ({ name, options, value, onChange, orientation =
             value={opt.value}
             checked={checked}
             disabled={opt.disabled}
-            onChange={() => onChange(opt.value)}
+            onChange={() => select(opt.value)}
             style={{ position: "absolute", opacity: 0, width: 0, height: 0 }}
           />
           <RadioMark checked={checked} />
           <span style={{ color: colors.fg }}>{opt.label}</span>
         </label>
       );
-    })}
-  </div>
-);
+      })}
+    </div>
+  );
+};

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { SketchCard, SketchIcon } from "../primitives";
 import { colors, fills } from "../tokens";
 
@@ -23,6 +23,18 @@ const sameDay = (a: Date, b: Date) =>
 export const SketchDatePicker = ({ value, onChange, style }: SketchDatePickerProps) => {
   const initial = value ?? new Date();
   const [view, setView] = useState({ year: initial.getFullYear(), month: initial.getMonth() });
+  // Controlled only when both value and onChange are supplied; otherwise the
+  // picked day is tracked internally so the selection shows in a static sketch.
+  const [internalValue, setInternalValue] = useState(value);
+  const isControlled = value !== undefined && onChange !== undefined;
+  const currentValue = isControlled ? value : internalValue;
+  useEffect(() => {
+    if (isControlled) setInternalValue(value);
+  }, [value, isControlled]);
+  const pick = (date: Date) => {
+    if (!isControlled) setInternalValue(date);
+    onChange?.(date);
+  };
 
   const firstWeekday = new Date(view.year, view.month, 1).getDay();
   const daysInMonth = new Date(view.year, view.month + 1, 0).getDate();
@@ -67,7 +79,7 @@ export const SketchDatePicker = ({ value, onChange, style }: SketchDatePickerPro
         {cells.map((day, i) => {
           if (day === null) return <div key={`b-${i}`} />;
           const date = new Date(view.year, view.month, day);
-          const selected = value ? sameDay(date, value) : false;
+          const selected = currentValue ? sameDay(date, currentValue) : false;
           return (
             <div
               key={`d-${day}`}
@@ -75,7 +87,7 @@ export const SketchDatePicker = ({ value, onChange, style }: SketchDatePickerPro
               aria-label={date.toDateString()}
               aria-pressed={selected}
               className="sketch-interactive"
-              onClick={() => onChange?.(date)}
+              onClick={() => pick(date)}
               style={{
                 textAlign: "center",
                 padding: "6px 0",

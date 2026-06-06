@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { SketchIcon, SketchDivider } from "../primitives";
 import type { IconName } from "../primitives/icon-paths";
 import { colors } from "../tokens";
@@ -15,41 +16,51 @@ interface SketchTabBarProps {
 }
 
 /** Mobile bottom-tab navigation: evenly spaced icon + label tabs with a
- *  hand-drawn top divider. The consumer positions it (e.g. fixed to the
- *  viewport bottom inside a phone frame). */
-export const SketchTabBar = ({ items, activeIndex = 0, onChange, style }: SketchTabBarProps) => (
-  <div style={{ fontFamily: "inherit", width: "100%", background: colors.bg, ...style }}>
-    <SketchDivider />
-    <div style={{ display: "flex", justifyContent: "space-around", alignItems: "stretch" }}>
-      {items.map((item, i) => {
-        const active = i === activeIndex;
-        return (
-          <button
-            key={i}
-            type="button"
-            onClick={() => onChange?.(i)}
-            aria-current={active ? "page" : undefined}
-            className="sketch-interactive"
-            style={{
-              flex: 1,
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              gap: 2,
-              padding: "8px 4px",
-              background: "none",
-              border: "none",
-              cursor: "pointer",
-              fontFamily: "inherit",
-              color: active ? colors.fg : colors.muted,
-              opacity: active ? 1 : 0.75,
-            }}
-          >
-            <SketchIcon name={item.icon} size={22} aria-hidden />
-            <span style={{ fontSize: "0.7rem", fontWeight: active ? 700 : 400 }}>{item.label}</span>
-          </button>
-        );
-      })}
+ *  hand-drawn top divider. Tracks the active tab itself unless an onChange is
+ *  supplied, so it responds to taps in a static sketch. */
+export const SketchTabBar = ({ items, activeIndex = 0, onChange, style }: SketchTabBarProps) => {
+  const isControlled = onChange !== undefined;
+  const [internal, setInternal] = useState(activeIndex);
+  const current = isControlled ? activeIndex : internal;
+  const select = (i: number) => {
+    if (!isControlled) setInternal(i);
+    onChange?.(i);
+  };
+
+  return (
+    <div style={{ fontFamily: "inherit", width: "100%", background: colors.bg, ...style }}>
+      <SketchDivider />
+      <div style={{ display: "flex", justifyContent: "space-around", alignItems: "stretch" }}>
+        {items.map((item, i) => {
+          const active = i === current;
+          return (
+            <button
+              key={i}
+              type="button"
+              onClick={() => select(i)}
+              aria-current={active ? "page" : undefined}
+              className="sketch-interactive"
+              style={{
+                flex: 1,
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                gap: 2,
+                padding: "8px 4px",
+                background: "none",
+                border: "none",
+                cursor: "pointer",
+                fontFamily: "inherit",
+                color: active ? colors.fg : colors.muted,
+                opacity: active ? 1 : 0.75,
+              }}
+            >
+              <SketchIcon name={item.icon} size={22} aria-hidden />
+              <span style={{ fontSize: "0.7rem", fontWeight: active ? 700 : 400 }}>{item.label}</span>
+            </button>
+          );
+        })}
+      </div>
     </div>
-  </div>
-);
+  );
+};

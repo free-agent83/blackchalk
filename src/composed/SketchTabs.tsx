@@ -15,15 +15,15 @@ interface SketchTabsProps {
 }
 
 export const SketchTabs = ({ tabs, activeIndex, onChange }: SketchTabsProps) => {
-  const [internalIndex, setInternalIndex] = useState(0);
-  const current = activeIndex ?? internalIndex;
+  const [internalIndex, setInternalIndex] = useState(activeIndex ?? 0);
+  // Controlled only when both activeIndex and onChange are supplied; otherwise
+  // the tab strip switches on its own so it works in a static sketch.
+  const isControlled = activeIndex !== undefined && onChange !== undefined;
+  const current = isControlled ? activeIndex! : internalIndex;
 
   const handleChange = (index: number) => {
-    if (onChange) {
-      onChange(index);
-    } else {
-      setInternalIndex(index);
-    }
+    if (!isControlled) setInternalIndex(index);
+    onChange?.(index);
   };
 
   return (

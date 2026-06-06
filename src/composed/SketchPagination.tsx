@@ -1,18 +1,34 @@
+import { useState, useEffect } from "react";
 import { colors, fills } from "../tokens";
 import { SketchButton } from "../primitives";
 
 interface SketchPaginationProps {
-  currentPage: number;
+  /** Active page. Optional — without an onPageChange the component tracks it itself. */
+  currentPage?: number;
   totalPages: number;
-  onPageChange: (page: number) => void;
+  onPageChange?: (page: number) => void;
 }
 
 export const SketchPagination = ({ currentPage, totalPages, onPageChange }: SketchPaginationProps) => {
-  const pages: (number | string)[] = [];
+  const [internalPage, setInternalPage] = useState(currentPage ?? 1);
+  // Controlled only when both currentPage and onPageChange are supplied; else the
+  // pager navigates on its own so the page numbers respond in a static sketch.
+  const isControlled = currentPage !== undefined && onPageChange !== undefined;
+  const current = isControlled ? currentPage! : internalPage;
 
-  // Build page numbers with ellipsis
+  useEffect(() => {
+    if (isControlled) setInternalPage(currentPage!);
+  }, [currentPage, isControlled]);
+
+  const goTo = (p: number) => {
+    const clamped = Math.min(totalPages, Math.max(1, p));
+    if (!isControlled) setInternalPage(clamped);
+    onPageChange?.(clamped);
+  };
+
+  const pages: (number | string)[] = [];
   for (let i = 1; i <= totalPages; i++) {
-    if (i === 1 || i === totalPages || (i >= currentPage - 1 && i <= currentPage + 1)) {
+    if (i === 1 || i === totalPages || (i >= current - 1 && i <= current + 1)) {
       pages.push(i);
     } else if (pages[pages.length - 1] !== "...") {
       pages.push("...");
@@ -20,41 +36,24 @@ export const SketchPagination = ({ currentPage, totalPages, onPageChange }: Sket
   }
 
   return (
-    <div
-      style={{
-        display: "flex",
-        alignItems: "center",
-        gap: 4,
-        fontFamily: "inherit",
-      }}
-    >
+    <div style={{ display: "flex", alignItems: "center", gap: 4, fontFamily: "inherit" }}>
       <div style={{ width: 36, height: 32 }}>
-        <SketchButton
-          disabled={currentPage <= 1}
-          onClick={() => onPageChange(currentPage - 1)}
-          style={{ fontSize: "0.85rem" }}
-        >
+        <SketchButton disabled={current <= 1} onClick={() => goTo(current - 1)} style={{ fontSize: "0.85rem" }}>
           &lsaquo;
         </SketchButton>
       </div>
 
       {pages.map((page, i) =>
         typeof page === "string" ? (
-          <span
-            key={`ellipsis-${i}`}
-            style={{ padding: "0 4px", color: colors.muted, fontSize: "0.9rem" }}
-          >
+          <span key={`ellipsis-${i}`} style={{ padding: "0 4px", color: colors.muted, fontSize: "0.9rem" }}>
             ...
           </span>
         ) : (
           <div key={page} style={{ width: 36, height: 32 }}>
             <SketchButton
-              onClick={() => onPageChange(page)}
-              fill={page === currentPage ? fills.mid : undefined}
-              style={{
-                fontSize: "0.85rem",
-                fontWeight: page === currentPage ? 700 : 400,
-              }}
+              onClick={() => goTo(page)}
+              fill={page === current ? fills.mid : undefined}
+              style={{ fontSize: "0.85rem", fontWeight: page === current ? 700 : 400 }}
             >
               {page}
             </SketchButton>
@@ -63,11 +62,7 @@ export const SketchPagination = ({ currentPage, totalPages, onPageChange }: Sket
       )}
 
       <div style={{ width: 36, height: 32 }}>
-        <SketchButton
-          disabled={currentPage >= totalPages}
-          onClick={() => onPageChange(currentPage + 1)}
-          style={{ fontSize: "0.85rem" }}
-        >
+        <SketchButton disabled={current >= totalPages} onClick={() => goTo(current + 1)} style={{ fontSize: "0.85rem" }}>
           &rsaquo;
         </SketchButton>
       </div>

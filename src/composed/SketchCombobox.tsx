@@ -22,9 +22,18 @@ interface SketchComboboxProps {
 export const SketchCombobox = ({ options, value, onChange, placeholder = "Search…", style }: SketchComboboxProps) => {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const [internalValue, setInternalValue] = useState(value);
   const ref = useRef<HTMLDivElement>(null);
 
-  const selectedLabel = options.find((o) => o.value === value)?.label ?? "";
+  // Controlled only when both value and onChange are supplied; otherwise the
+  // chosen value is tracked internally so the selection sticks in a static sketch.
+  const isControlled = value !== undefined && onChange !== undefined;
+  const currentValue = isControlled ? value : internalValue;
+  useEffect(() => {
+    if (isControlled) setInternalValue(value);
+  }, [value, isControlled]);
+
+  const selectedLabel = options.find((o) => o.value === currentValue)?.label ?? "";
   // Show the typed query while open, the chosen label while closed.
   const display = open ? query : selectedLabel;
 
@@ -46,6 +55,7 @@ export const SketchCombobox = ({ options, value, onChange, placeholder = "Search
   }, [open]);
 
   const select = (v: string) => {
+    if (!isControlled) setInternalValue(v);
     onChange?.(v);
     setOpen(false);
     setQuery("");
@@ -80,15 +90,15 @@ export const SketchCombobox = ({ options, value, onChange, placeholder = "Search
                   <div
                     key={opt.value}
                     role="option"
-                    aria-selected={opt.value === value}
+                    aria-selected={opt.value === currentValue}
                     className="sketch-interactive"
                     onClick={() => select(opt.value)}
                     style={{
                       padding: "8px 10px",
                       cursor: "pointer",
                       fontSize: 14,
-                      color: opt.value === value ? colors.fg : colors.muted,
-                      fontWeight: opt.value === value ? 700 : 400,
+                      color: opt.value === currentValue ? colors.fg : colors.muted,
+                      fontWeight: opt.value === currentValue ? 700 : 400,
                     }}
                   >
                     {opt.label}
