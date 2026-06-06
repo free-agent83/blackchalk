@@ -28,3 +28,6 @@ export type { SketchRadioOption } from "./SketchRadioGroup";
 export { SketchDrawer } from "./SketchDrawer";
 export { SketchTabBar } from "./SketchTabBar";
 export type { SketchTabBarItem } from "./SketchTabBar";
+export { SketchCombobox } from "./SketchCombobox";
+export type { SketchComboboxOption } from "./SketchCombobox";
+export { SketchDatePicker } from "./SketchDatePicker";
