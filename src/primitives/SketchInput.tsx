@@ -16,6 +16,13 @@ export const SketchInput = ({ value, placeholder, disabled, type, onChange, clas
   const containerRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
+  // Uncontrolled (typeable) unless both value and onChange are supplied.
+  const [internal, setInternal] = useState(value ?? "");
+  const isControlled = value !== undefined && onChange !== undefined;
+  const current = isControlled ? value : internal;
+  useEffect(() => {
+    if (isControlled) setInternal(value ?? "");
+  }, [value, isControlled]);
 
   useEffect(() => {
     const el = containerRef.current;
@@ -61,11 +68,15 @@ export const SketchInput = ({ value, placeholder, disabled, type, onChange, clas
         style={{ position: "absolute", top: 0, left: 0, pointerEvents: "none" }}
       />
       <input
-        value={value}
+        value={current}
         placeholder={placeholder}
         disabled={disabled}
         type={type}
-        onChange={(e) => onChange?.(e.target.value)}
+        onChange={(e) => {
+          const v = e.target.value;
+          if (!isControlled) setInternal(v);
+          onChange?.(v);
+        }}
         style={{
           position: "relative",
           display: "block",

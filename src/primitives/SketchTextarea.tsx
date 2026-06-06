@@ -16,6 +16,13 @@ export const SketchTextarea = ({ value, placeholder, disabled, rows = 4, onChang
   const containerRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
+  // Uncontrolled (typeable) unless both value and onChange are supplied.
+  const [internal, setInternal] = useState(value ?? "");
+  const isControlled = value !== undefined && onChange !== undefined;
+  const current = isControlled ? value : internal;
+  useEffect(() => {
+    if (isControlled) setInternal(value ?? "");
+  }, [value, isControlled]);
 
   useEffect(() => {
     const el = containerRef.current;
@@ -61,11 +68,15 @@ export const SketchTextarea = ({ value, placeholder, disabled, rows = 4, onChang
         style={{ position: "absolute", top: 0, left: 0, pointerEvents: "none" }}
       />
       <textarea
-        value={value}
+        value={current}
         placeholder={placeholder}
         disabled={disabled}
         rows={rows}
-        onChange={(e) => onChange?.(e.target.value)}
+        onChange={(e) => {
+          const v = e.target.value;
+          if (!isControlled) setInternal(v);
+          onChange?.(v);
+        }}
         style={{
           position: "relative",
           display: "block",

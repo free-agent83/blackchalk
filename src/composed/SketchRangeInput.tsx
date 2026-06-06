@@ -30,6 +30,13 @@ const RangeCell = ({
   const containerRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
+  // Uncontrolled (typeable) unless both value and onChange are supplied.
+  const [internal, setInternal] = useState(value ?? "");
+  const isControlled = value !== undefined && onChange !== undefined;
+  const current = isControlled ? value : internal;
+  useEffect(() => {
+    if (isControlled) setInternal(value ?? "");
+  }, [value, isControlled]);
 
   useEffect(() => {
     const el = containerRef.current;
@@ -77,11 +84,15 @@ const RangeCell = ({
       />
       <div style={{ position: "relative", display: "flex", alignItems: "center" }}>
         <input
-          value={value}
+          value={current}
           placeholder={placeholder}
           disabled={disabled}
           type="number"
-          onChange={(e) => onChange?.(e.target.value)}
+          onChange={(e) => {
+            const v = e.target.value;
+            if (!isControlled) setInternal(v);
+            onChange?.(v);
+          }}
           style={{
             flex: 1,
             minWidth: 0,
