@@ -7,7 +7,7 @@ import {
   type KeyboardEventHandler,
 } from "react";
 import rough from "roughjs";
-import { colors, strokes } from "../tokens";
+import { colors, strokes, typography } from "../tokens";
 
 interface SketchCardProps {
   children?: ReactNode;
@@ -149,6 +149,11 @@ export const SketchCard = ({
         // whatever sits behind the portal.
         background: inverted || surface ? colors.bg : undefined,
         color: surface ? colors.fg : undefined,
+        // `surface`/`inverted` cards float OUTSIDE any `.sketch-paper` ancestor
+        // (portalled modals, dialogs, drawers, toasts), so they don't inherit the
+        // hand-drawn font — without this their text falls back to the browser
+        // default serif. Pin the sketch font on the surface itself.
+        fontFamily: inverted || surface ? typography.fontFamily : undefined,
         ...hostStyle,
       }}
       onClick={onClick}

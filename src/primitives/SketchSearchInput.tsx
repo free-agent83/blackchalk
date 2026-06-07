@@ -81,7 +81,7 @@ export const SketchSearchInput = ({ value, placeholder, disabled, onChange, clas
           value={current}
           placeholder={placeholder ?? "Search…"}
           disabled={disabled}
-          type="search"
+          type="text"
           onChange={(e) => {
             const v = e.target.value;
             if (!isControlled) setInternal(v);
