@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { colors } from "../tokens";
-import { SketchCard, SketchIcon } from "../primitives";
+import { SketchIcon } from "../primitives";
 import type { IconName } from "../primitives/icon-paths";
 
 interface SketchSidebarItem {
@@ -22,11 +22,10 @@ interface SketchSidebarProps {
 
 export const SketchSidebar = ({ items, width = 220 }: SketchSidebarProps) => {
   return (
-    <SketchCard
+    <div
       style={{
         width,
         minHeight: "100%",
-        padding: 0,
         display: "flex",
         flexDirection: "column",
       }}
@@ -55,6 +54,6 @@ export const SketchSidebar = ({ items, width = 220 }: SketchSidebarProps) => {
           </div>
         ))}
       </nav>
-    </SketchCard>
+    </div>
   );
 };

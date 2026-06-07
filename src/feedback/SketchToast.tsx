@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { SketchButton, SketchCard } from "../primitives";
+import { SketchButton, SketchCard, SketchIcon } from "../primitives";
 
 interface SketchToastProps {
   message: string;
@@ -44,8 +44,14 @@ export const SketchToast = ({
       >
         <span>{message}</span>
         {onClose && (
-          <div style={{ position: "absolute", top: 8, right: 8, width: 28 }}>
-            <SketchButton onClick={onClose}>×</SketchButton>
+          <div style={{ position: "absolute", top: 4, right: 6 }}>
+            <SketchButton
+              variant="tertiary"
+              onClick={onClose}
+              style={{ display: "flex", alignItems: "center", padding: 8 }}
+            >
+              <SketchIcon name="close" size={16} />
+            </SketchButton>
           </div>
         )}
       </SketchCard>

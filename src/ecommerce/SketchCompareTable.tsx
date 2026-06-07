@@ -1,4 +1,4 @@
-import { colors } from "../tokens";
+import { colors, fills } from "../tokens";
 import { SketchCard, SketchDivider } from "../primitives";
 
 interface Product {
@@ -50,6 +50,7 @@ export const SketchCompareTable = ({
             style={{
               display: "flex",
               padding: "8px 0",
+              backgroundColor: i % 2 === 0 ? fills.ghost : "transparent",
             }}
           >
             <div

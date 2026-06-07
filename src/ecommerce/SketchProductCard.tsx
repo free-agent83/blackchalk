@@ -9,7 +9,9 @@ interface SketchProductCardProps {
   originalPrice?: string;
   onAction?: () => void;
   actionLabel?: string;
+  /** Optional max width (px) for the image; by default it fills the card. */
   imageWidth?: number;
+  /** Image height (px). The image always fills the card width responsively. */
   imageHeight?: number;
 }
 
@@ -19,20 +21,26 @@ export const SketchProductCard = ({
   originalPrice,
   onAction,
   actionLabel = "Add to Cart",
-  imageWidth = 200,
+  imageWidth,
   imageHeight = 150,
 }: SketchProductCardProps) => {
   return (
     <SketchCard
+      block
       style={{
         display: "flex",
         flexDirection: "column",
-        alignItems: "center",
+        alignItems: "stretch",
         padding: 16,
         gap: 12,
       }}
     >
-      <SketchImagePlaceholder width={imageWidth} height={imageHeight} />
+      {/* Fluid image: fills the card width (capped at imageWidth if provided),
+          so the card reflows with its grid cell instead of leaving whitespace
+          around a fixed-size thumbnail. */}
+      <div style={{ width: "100%", maxWidth: imageWidth, alignSelf: "center" }}>
+        <SketchImagePlaceholder width="100%" height={imageHeight} />
+      </div>
       <div
         style={{
           fontFamily: "inherit",
@@ -45,7 +53,9 @@ export const SketchProductCard = ({
       >
         {title}
       </div>
-      <SketchPriceTag price={price} originalPrice={originalPrice} />
+      <div style={{ display: "flex", justifyContent: "center", width: "100%" }}>
+        <SketchPriceTag price={price} originalPrice={originalPrice} />
+      </div>
       <div style={{ width: "100%", marginTop: 4 }}>
         <SketchButton variant="primary" onClick={onAction}>{actionLabel}</SketchButton>
       </div>

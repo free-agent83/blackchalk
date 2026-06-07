@@ -46,28 +46,27 @@ export const SketchCartItem = ({
         </div>
       </div>
       <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
-        <div style={{ width: 32, height: 32 }}>
-          <SketchButton
-            onClick={() => onQuantityChange?.(Math.max(0, quantity - 1))}
-          >
-            -
-          </SketchButton>
-        </div>
+        <SketchButton
+          onClick={() => onQuantityChange?.(Math.max(0, quantity - 1))}
+        >
+          -
+        </SketchButton>
         <span
           style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            alignSelf: "stretch",
             minWidth: 28,
-            textAlign: "center",
             fontSize: "0.95rem",
             color: colors.fg,
           }}
         >
           {quantity}
         </span>
-        <div style={{ width: 32, height: 32 }}>
-          <SketchButton onClick={() => onQuantityChange?.(quantity + 1)}>
-            +
-          </SketchButton>
-        </div>
+        <SketchButton onClick={() => onQuantityChange?.(quantity + 1)}>
+          +
+        </SketchButton>
       </div>
       {onRemove && (
         <div style={{ width: 36 }}>
