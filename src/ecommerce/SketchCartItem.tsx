@@ -1,4 +1,4 @@
-import { SketchButton } from "../primitives";
+import { SketchButton, SketchIcon } from "../primitives";
 import { SketchImagePlaceholder } from "../feedback";
 import { colors } from "../tokens";
 
@@ -69,9 +69,13 @@ export const SketchCartItem = ({
         </SketchButton>
       </div>
       {onRemove && (
-        <div style={{ width: 36 }}>
-          <SketchButton onClick={onRemove}>×</SketchButton>
-        </div>
+        <SketchButton
+          variant="tertiary"
+          onClick={onRemove}
+          style={{ display: "flex", alignItems: "center", padding: 8 }}
+        >
+          <SketchIcon name="close" size={16} />
+        </SketchButton>
       )}
     </div>
   );

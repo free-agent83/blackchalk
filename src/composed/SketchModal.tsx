@@ -2,7 +2,7 @@ import { useEffect, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
 import { colors } from "../tokens";
-import { SketchCard } from "../primitives";
+import { SketchCard, SketchIcon } from "../primitives";
 import { sketchPanelSpring } from "../animations";
 
 interface SketchModalProps {
@@ -74,15 +74,16 @@ export const SketchModal = ({ open, onClose, title, children }: SketchModalProps
                   <span
                     className="sketch-interactive"
                     onClick={onClose}
+                    role="button"
+                    aria-label="Close"
                     style={{
                       cursor: "pointer",
-                      fontSize: "1.3rem",
-                      color: colors.muted,
-                      lineHeight: 1,
-                      padding: "0 4px",
+                      display: "flex",
+                      alignItems: "center",
+                      padding: 4,
                     }}
                   >
-                    &times;
+                    <SketchIcon name="close" size={18} />
                   </span>
                 </div>
               )}
