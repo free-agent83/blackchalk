@@ -21,7 +21,7 @@ export const SketchTab = ({ active, children, onClick, style }: SketchTabProps) 
         flex: 1,
         textAlign: "center",
         cursor: "pointer",
-        padding: "0.5rem 0",
+        padding: "0.5rem 0.875rem",
         fontSize: "1.3rem",
         fontFamily: "inherit",
         fontWeight: active ? 700 : 400,

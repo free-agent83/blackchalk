@@ -87,7 +87,9 @@ const RangeCell = ({
           value={current}
           placeholder={placeholder}
           disabled={disabled}
-          type="number"
+          type="text"
+          inputMode="numeric"
+          pattern="[0-9]*"
           onChange={(e) => {
             const v = e.target.value;
             if (!isControlled) setInternal(v);

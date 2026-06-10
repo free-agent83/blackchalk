@@ -1,4 +1,42 @@
+import { useRef, useEffect, useState, type ReactNode } from "react";
+import rough from "roughjs";
 import { colors } from "../tokens";
+
+const RoughUnderline = ({ children, color }: { children: ReactNode; color: string }) => {
+  const spanRef = useRef<HTMLSpanElement>(null);
+  const svgRef = useRef<SVGSVGElement>(null);
+  const [width, setWidth] = useState(0);
+
+  useEffect(() => {
+    const el = spanRef.current;
+    if (!el) return;
+    const update = () => setWidth(el.offsetWidth);
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg || width === 0) return;
+    svg.innerHTML = "";
+    const rc = rough.svg(svg);
+    svg.appendChild(rc.line(0, 1, width, 1, { roughness: 1.3, strokeWidth: 1, stroke: color }));
+  }, [width, color]);
+
+  return (
+    <span ref={spanRef} style={{ position: "relative", display: "inline-block" }}>
+      {children}
+      <svg
+        ref={svgRef}
+        width={width}
+        height={4}
+        style={{ position: "absolute", bottom: -3, left: 0, pointerEvents: "none", overflow: "visible" }}
+      />
+    </span>
+  );
+};
 
 interface SketchBreadcrumbItem {
   label: string;
@@ -34,10 +72,13 @@ export const SketchBreadcrumb = ({ items }: SketchBreadcrumbProps) => {
                 cursor: "pointer",
                 color: colors.fg,
                 fontWeight: i === items.length - 1 ? 700 : 400,
-                textDecoration: i < items.length - 1 ? "underline" : "none",
               }}
             >
-              {item.label}
+              {i < items.length - 1 ? (
+                <RoughUnderline color={colors.fg}>{item.label}</RoughUnderline>
+              ) : (
+                item.label
+              )}
             </span>
           ) : (
             <span

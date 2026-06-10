@@ -1,4 +1,5 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import rough from "roughjs";
 import { SketchCard, SketchIcon } from "../primitives";
 import { colors, fills } from "../tokens";
 
@@ -17,14 +18,84 @@ const MONTHS = [
 const sameDay = (a: Date, b: Date) =>
   a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 
+const SketchDayCell = ({
+  day,
+  date,
+  selected,
+  onPick,
+}: {
+  day: number;
+  date: Date;
+  selected: boolean;
+  onPick: (date: Date) => void;
+}) => {
+  const cellRef = useRef<HTMLDivElement>(null);
+  const svgRef = useRef<SVGSVGElement>(null);
+  const [size, setSize] = useState({ w: 0, h: 0 });
+
+  useEffect(() => {
+    const el = cellRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([entry]) => {
+      setSize({ w: Math.round(entry.contentRect.width), h: Math.round(entry.contentRect.height) });
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg || !selected || size.w === 0 || size.h === 0) return;
+    svg.innerHTML = "";
+    const rc = rough.svg(svg);
+    svg.appendChild(
+      rc.rectangle(1, 1, size.w - 2, size.h - 2, {
+        roughness: 1.8,
+        fill: fills.mid,
+        fillStyle: "solid",
+        stroke: colors.fg,
+        strokeWidth: 1.5,
+      })
+    );
+  }, [size, selected]);
+
+  return (
+    <div
+      ref={cellRef}
+      role="button"
+      aria-label={date.toDateString()}
+      aria-pressed={selected}
+      className="sketch-interactive"
+      onClick={() => onPick(date)}
+      style={{
+        position: "relative",
+        textAlign: "center",
+        padding: "6px 0",
+        fontSize: 13,
+        cursor: "pointer",
+        color: selected ? colors.fg : colors.muted,
+        fontWeight: selected ? 700 : 400,
+      }}
+    >
+      {selected && (
+        <svg
+          ref={svgRef}
+          width={size.w}
+          height={size.h}
+          style={{ position: "absolute", top: 0, left: 0, pointerEvents: "none" }}
+        />
+      )}
+      <span style={{ position: "relative" }}>{day}</span>
+    </div>
+  );
+};
+
 /** Calendar month picker. Prev/next month nav, weekday header, day grid; the
- *  selected day gets a faint fill + bold ink (monochrome). Drop it in a
+ *  selected day gets a sketchy rough.js fill + bold ink (monochrome). Drop it in a
  *  SketchDrawer / popover for a full date field. */
 export const SketchDatePicker = ({ value, onChange, style }: SketchDatePickerProps) => {
   const initial = value ?? new Date();
   const [view, setView] = useState({ year: initial.getFullYear(), month: initial.getMonth() });
-  // Controlled only when both value and onChange are supplied; otherwise the
-  // picked day is tracked internally so the selection shows in a static sketch.
   const [internalValue, setInternalValue] = useState(value);
   const isControlled = value !== undefined && onChange !== undefined;
   const currentValue = isControlled ? value : internalValue;
@@ -81,25 +152,13 @@ export const SketchDatePicker = ({ value, onChange, style }: SketchDatePickerPro
           const date = new Date(view.year, view.month, day);
           const selected = currentValue ? sameDay(date, currentValue) : false;
           return (
-            <div
+            <SketchDayCell
               key={`d-${day}`}
-              role="button"
-              aria-label={date.toDateString()}
-              aria-pressed={selected}
-              className="sketch-interactive"
-              onClick={() => pick(date)}
-              style={{
-                textAlign: "center",
-                padding: "6px 0",
-                fontSize: 13,
-                cursor: "pointer",
-                color: selected ? colors.fg : colors.muted,
-                fontWeight: selected ? 700 : 400,
-                background: selected ? fills.mid : undefined,
-              }}
-            >
-              {day}
-            </div>
+              day={day}
+              date={date}
+              selected={selected}
+              onPick={pick}
+            />
           );
         })}
       </div>

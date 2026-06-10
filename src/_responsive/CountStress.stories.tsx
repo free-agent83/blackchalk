@@ -7,6 +7,7 @@ import {
   SketchTabs, SketchBarChart, SketchLineChart, SketchPieChart, SketchSparkline,
   SketchStepper, SketchTable, SketchBreadcrumb, SketchSidebar, SketchIconRadioGroup,
   SketchSelect, SketchSortSelect, SketchOrderStatus, SketchButtonGroup, SketchPagination,
+  SketchButton,
 } from "../";
 
 const COUNTS = [2, 6, 12];
@@ -35,7 +36,7 @@ const SPECS: { name: string; render: (n: number) => React.ReactNode }[] = [
   { name: "Select", render: (n) => <SketchSelect options={range(n).map((i) => ({ label: `Option ${i + 1}`, value: `o${i}` }))} selected="o0" onChange={() => {}} /> },
   { name: "SortSelect", render: (n) => <SketchSortSelect options={range(n).map((i) => ({ label: `Sort ${i + 1}`, value: `o${i}` }))} selected="o0" onChange={() => {}} /> },
   { name: "OrderStatus", render: (n) => <SketchOrderStatus steps={range(n).map((i) => `Step ${i + 1}`)} currentStep={1} /> },
-  { name: "ButtonGroup", render: (n) => <SketchButtonGroup>{range(n).map((i) => <button key={i}>Btn {i + 1}</button>)}</SketchButtonGroup> },
+  { name: "ButtonGroup", render: (n) => <SketchButtonGroup>{range(n).map((i) => <SketchButton key={i}>Btn {i + 1}</SketchButton>)}</SketchButtonGroup> },
   { name: "Pagination", render: (n) => <SketchPagination currentPage={1} totalPages={n} onPageChange={() => {}} /> },
 ];
 

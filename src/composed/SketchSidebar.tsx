@@ -1,5 +1,6 @@
-import type { ReactNode } from "react";
-import { colors } from "../tokens";
+import { useRef, useEffect, useState, type ReactNode } from "react";
+import rough from "roughjs";
+import { colors, fills } from "../tokens";
 import { SketchIcon } from "../primitives";
 import type { IconName } from "../primitives/icon-paths";
 
@@ -14,6 +15,73 @@ function resolveIcon(icon: ReactNode | IconName): ReactNode {
   if (typeof icon === "string") return <SketchIcon name={icon as IconName} size={16} />;
   return icon;
 }
+
+const SidebarItemEl = ({ item }: { item: SketchSidebarItem }) => {
+  const rowRef = useRef<HTMLDivElement>(null);
+  const svgRef = useRef<SVGSVGElement>(null);
+  const [size, setSize] = useState({ w: 0, h: 0 });
+
+  useEffect(() => {
+    const el = rowRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([entry]) => {
+      setSize({ w: Math.round(entry.contentRect.width), h: Math.round(entry.contentRect.height) });
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg || !item.active || size.w === 0 || size.h === 0) return;
+    svg.innerHTML = "";
+    const rc = rough.svg(svg);
+    svg.appendChild(
+      rc.rectangle(1, 1, size.w - 2, size.h - 2, {
+        roughness: 1.5,
+        fill: fills.faint,
+        fillStyle: "solid",
+        stroke: colors.border,
+        strokeWidth: 1.5,
+      })
+    );
+  }, [size, item.active]);
+
+  return (
+    <div
+      ref={rowRef}
+      className={item.onClick ? "sketch-interactive" : undefined}
+      onClick={item.onClick}
+      style={{
+        position: "relative",
+        display: "flex",
+        alignItems: "center",
+        gap: 10,
+        padding: "10px 16px",
+        cursor: item.onClick ? "pointer" : "default",
+        color: item.active ? colors.fg : colors.muted,
+        fontWeight: item.active ? 700 : 400,
+        fontFamily: "inherit",
+        fontSize: "0.95rem",
+      }}
+    >
+      {item.active && (
+        <svg
+          ref={svgRef}
+          width={size.w}
+          height={size.h}
+          style={{ position: "absolute", top: 0, left: 0, pointerEvents: "none" }}
+        />
+      )}
+      {item.icon && (
+        <span style={{ position: "relative", display: "flex", flexShrink: 0 }}>
+          {resolveIcon(item.icon)}
+        </span>
+      )}
+      <span style={{ position: "relative" }}>{item.label}</span>
+    </div>
+  );
+};
 
 interface SketchSidebarProps {
   items: SketchSidebarItem[];
@@ -32,26 +100,7 @@ export const SketchSidebar = ({ items, width = 220 }: SketchSidebarProps) => {
     >
       <nav style={{ display: "flex", flexDirection: "column", gap: 2, padding: "8px 0" }}>
         {items.map((item, i) => (
-          <div
-            key={i}
-            className={item.onClick ? "sketch-interactive" : undefined}
-            onClick={item.onClick}
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 10,
-              padding: "10px 16px",
-              cursor: item.onClick ? "pointer" : "default",
-              backgroundColor: item.active ? colors.light : "transparent",
-              color: item.active ? colors.fg : colors.muted,
-              fontWeight: item.active ? 700 : 400,
-              fontFamily: "inherit",
-              fontSize: "0.95rem",
-            }}
-          >
-            {item.icon && <span style={{ display: "flex", flexShrink: 0 }}>{resolveIcon(item.icon)}</span>}
-            <span>{item.label}</span>
-          </div>
+          <SidebarItemEl key={i} item={item} />
         ))}
       </nav>
     </div>

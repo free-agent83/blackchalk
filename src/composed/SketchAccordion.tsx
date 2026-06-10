@@ -1,5 +1,5 @@
 import { useState, type ReactNode, type KeyboardEvent } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { motion } from "motion/react";
 import { SketchIcon, SketchDivider } from "../primitives";
 import { colors } from "../tokens";
 import { sketchPanelSpring } from "../animations";
@@ -72,22 +72,16 @@ export const SketchAccordion = ({ items, allowMultiple = false, defaultOpen = []
                 <SketchIcon name="chevron-down" size={18} aria-hidden />
               </motion.span>
             </div>
-            <AnimatePresence initial={false}>
-              {isOpen && (
-                <motion.div
-                  key="content"
-                  initial={{ height: 0, opacity: 0 }}
-                  animate={{ height: "auto", opacity: 1 }}
-                  exit={{ height: 0, opacity: 0 }}
-                  transition={sketchPanelSpring}
-                  style={{ overflow: "hidden" }}
-                >
-                  <div style={{ padding: "0 4px 14px", color: colors.muted, fontSize: "0.9rem", lineHeight: 1.5 }}>
-                    {item.content}
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
+            <motion.div
+              initial={false}
+              animate={isOpen ? { height: "auto", opacity: 1 } : { height: 0, opacity: 0 }}
+              transition={sketchPanelSpring}
+              style={{ overflow: "hidden" }}
+            >
+              <div style={{ padding: "0 4px 14px", color: colors.muted, fontSize: "0.9rem", lineHeight: 1.5 }}>
+                {item.content}
+              </div>
+            </motion.div>
           </div>
         );
       })}
