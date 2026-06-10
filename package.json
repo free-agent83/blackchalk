@@ -18,7 +18,8 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
-    "./styles.css": "./dist/sketch.css"
+    "./styles.css": "./dist/sketch.css",
+    "./fonts.css": "./dist/fonts.css"
   },
   "scripts": {
     "build": "tsup",

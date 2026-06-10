@@ -5,8 +5,14 @@
  * scope to apply its own theme (see the theming guide). Components read ONLY these
  * variables — never hard-coded colour — so a single-hue override re-skins everything.
  *
- * Font is a host concern: this file references `var(--sketch-font)` but does not
- * load the font file. Load your handwriting font and set `--sketch-font` in the host.
+ * Font is a host concern. `--sketch-font` is the single knob every component reads,
+ * and the ONLY place a font is declared in the system. This core file deliberately
+ * does NOT name a specific font it can't ship — it defaults to the generic `cursive`
+ * family so the out-of-box look is honest, never a broken reference. To get the
+ * system's intended handwriting default (Caveat), import the optional, self-hosted
+ * face that ships alongside this file:
+ *     import "blackchalk/fonts.css";   // @font-face Caveat + sets --sketch-font
+ * Or load any font yourself and set `--sketch-font` on `:root` (or any scope) to swap.
  */
 
 :root {
@@ -20,8 +26,9 @@
   --sketch-grid-dot: rgba(0, 0, 0, 0.05);
   --sketch-grid-size: 16px;
 
-  /* Hand-drawn font — single knob for all components. */
-  --sketch-font: "Gloria Hallelujah", cursive;
+  /* Hand-drawn font — single knob for all components. Core names no font it can't
+   * ship; `blackchalk/fonts.css` (or the host) overrides this with a real face. */
+  --sketch-font: cursive;
 
   /* Fill tokens — the only permitted opacity levels for rough.js solid fills. */
   --sketch-fill-strong: rgba(0, 0, 0, 0.8); /* interactive: buttons, toggle-on, checkbox-checked */

@@ -11,7 +11,6 @@ const sepia: SketchTheme = {
   fg: "hsl(24, 45%, 18%)",
   ink: "70, 45, 28",
   accent: "hsl(24, 40%, 32%)",
-  font: { family: "'Gloria Hallelujah', cursive" },
 };
 
 const Demo = () => (

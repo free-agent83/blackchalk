@@ -1,5 +1,7 @@
 import type { Preview, Decorator } from "@storybook/react";
 import "../src/styles/sketch.css";
+// Opt into the bundled default face (Caveat) so stories show the intended look.
+import "../src/styles/fonts.css";
 
 const withSketchPaper: Decorator = (Story, ctx) => {
   const dark = ctx.globals.theme === "dark";
