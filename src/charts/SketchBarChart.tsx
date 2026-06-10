@@ -1,116 +1,85 @@
-import { useRef, useEffect } from "react";
+import { useRef, useEffect, useState } from "react";
 import rough from "roughjs";
 import { colors, fills, strokes } from "../tokens";
 
 interface SketchBarChartProps {
   data: { label: string; value: number }[];
-  width?: number;
+  /** Exact pixel height of the chart. Width fills the container. */
   height?: number;
 }
 
-export const SketchBarChart = ({
-  data,
-  width = 400,
-  height = 250,
-}: SketchBarChartProps) => {
+export const SketchBarChart = ({ data, height = 250 }: SketchBarChartProps) => {
+  const containerRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
+  const [containerW, setContainerW] = useState(0);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([entry]) => {
+      const w = Math.round(entry.contentRect.width);
+      if (w > 0) setContainerW(w);
+    });
+    ro.observe(el);
+    requestAnimationFrame(() => {
+      if (el) setContainerW(Math.round(el.getBoundingClientRect().width));
+    });
+    return () => ro.disconnect();
+  }, []);
 
   useEffect(() => {
     const svg = svgRef.current;
-    if (!svg || data.length === 0) return;
+    if (!svg || data.length === 0 || containerW < 60) return;
 
-    // Clear previous render
     while (svg.firstChild) svg.removeChild(svg.firstChild);
 
     const rc = rough.svg(svg);
 
     const padding = { top: 20, right: 20, bottom: 40, left: 50 };
-    const chartW = width - padding.left - padding.right;
+    const chartW = containerW - padding.left - padding.right;
     const chartH = height - padding.top - padding.bottom;
-
     const maxValue = Math.max(...data.map((d) => d.value));
-    const barWidth = chartW / data.length - 8;
+    const barWidth = Math.max(4, chartW / data.length - 8);
 
-    // Y-axis
-    svg.appendChild(
-      rc.line(padding.left, padding.top, padding.left, padding.top + chartH, {
-        roughness: 1.2,
-        stroke: colors.fg,
-        strokeWidth: strokes.surface,
-      })
-    );
+    const mkText = (x: number, y: number, anchor: string, fill: string, content: string, size = 12) => {
+      const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      t.setAttribute("x", String(x));
+      t.setAttribute("y", String(y));
+      t.setAttribute("text-anchor", anchor);
+      t.setAttribute("font-size", String(size));
+      t.setAttribute("fill", fill);
+      t.setAttribute("font-family", "inherit");
+      t.textContent = content;
+      return t;
+    };
 
-    // X-axis
-    svg.appendChild(
-      rc.line(
-        padding.left,
-        padding.top + chartH,
-        padding.left + chartW,
-        padding.top + chartH,
-        { roughness: 1.2, stroke: colors.fg, strokeWidth: strokes.surface }
-      )
-    );
+    // Axes
+    svg.appendChild(rc.line(padding.left, padding.top, padding.left, padding.top + chartH, { roughness: 1.2, stroke: colors.fg, strokeWidth: strokes.surface }));
+    svg.appendChild(rc.line(padding.left, padding.top + chartH, padding.left + chartW, padding.top + chartH, { roughness: 1.2, stroke: colors.fg, strokeWidth: strokes.surface }));
+    svg.appendChild(mkText(padding.left - 8, padding.top + 4, "end", colors.muted, String(maxValue)));
+    svg.appendChild(mkText(padding.left - 8, padding.top + chartH + 4, "end", colors.muted, "0"));
 
-    // Y-axis max label
-    const yLabel = document.createElementNS("http://www.w3.org/2000/svg", "text");
-    yLabel.setAttribute("x", String(padding.left - 8));
-    yLabel.setAttribute("y", String(padding.top + 4));
-    yLabel.setAttribute("text-anchor", "end");
-    yLabel.setAttribute("font-size", "14");
-    yLabel.setAttribute("fill", colors.muted);
-    yLabel.setAttribute("font-family", "inherit");
-    yLabel.textContent = String(maxValue);
-    svg.appendChild(yLabel);
-
-    // Zero label
-    const zeroLabel = document.createElementNS("http://www.w3.org/2000/svg", "text");
-    zeroLabel.setAttribute("x", String(padding.left - 8));
-    zeroLabel.setAttribute("y", String(padding.top + chartH + 4));
-    zeroLabel.setAttribute("text-anchor", "end");
-    zeroLabel.setAttribute("font-size", "14");
-    zeroLabel.setAttribute("fill", colors.muted);
-    zeroLabel.setAttribute("font-family", "inherit");
-    zeroLabel.textContent = "0";
-    svg.appendChild(zeroLabel);
-
-    // Bars and labels
     data.forEach((d, i) => {
       const barH = maxValue === 0 ? 0 : (d.value / maxValue) * chartH;
-      const x = padding.left + i * (chartW / data.length) + (chartW / data.length - barWidth) / 2;
+      const slotW = chartW / data.length;
+      const x = padding.left + i * slotW + (slotW - barWidth) / 2;
       const y = padding.top + chartH - barH;
 
-      svg.appendChild(
-        rc.rectangle(x, y, barWidth, barH, {
-          roughness: 1.5,
-          fill: fills.light,
-          fillStyle: "solid",
-          stroke: colors.fg,
-          strokeWidth: strokes.interactive,
-        })
-      );
+      svg.appendChild(rc.rectangle(x, y, barWidth, barH, {
+        roughness: 1.5,
+        fill: fills.light,
+        fillStyle: "solid",
+        stroke: colors.fg,
+        strokeWidth: strokes.interactive,
+      }));
 
-      // X-axis label
-      const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
-      label.setAttribute("x", String(x + barWidth / 2));
-      label.setAttribute("y", String(padding.top + chartH + 20));
-      label.setAttribute("text-anchor", "middle");
-      label.setAttribute("font-size", "14");
-      label.setAttribute("fill", colors.fg);
-      label.setAttribute("font-family", "inherit");
-      label.textContent = d.label;
-      svg.appendChild(label);
+      svg.appendChild(mkText(x + barWidth / 2, padding.top + chartH + 18, "middle", colors.fg, d.label));
     });
-  }, [data, width, height]);
+  }, [data, containerW, height]);
 
-  // Fluid: the SVG fills its container's width and scales the (width × height)
-  // coordinate space via viewBox, so the rough.js drawing never overflows and
-  // adapts from mobile to desktop. `width`/`height` props set the aspect ratio.
   return (
-    <svg
-      ref={svgRef}
-      viewBox={`0 0 ${width} ${height}`}
-      preserveAspectRatio="xMidYMid meet"
-      style={{ fontFamily: "inherit", display: "block", width: "100%", height: "auto" }}
-    />
+    <div ref={containerRef} style={{ width: "100%" }}>
+      <svg ref={svgRef} width={containerW} height={height} style={{ display: "block", fontFamily: "inherit" }} />
+    </div>
   );
 };

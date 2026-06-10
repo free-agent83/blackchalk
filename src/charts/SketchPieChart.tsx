@@ -1,39 +1,55 @@
-import { useRef, useEffect } from "react";
+import { useRef, useEffect, useState } from "react";
 import rough from "roughjs";
 import { colors, fills, strokes } from "../tokens";
 
 interface SketchPieChartProps {
   data: { label: string; value: number }[];
-  size?: number;
+  /** Cap the pie diameter. Default 400 — pie grows to fill its container up to this limit. */
+  maxWidth?: number;
   /** Cut a hole in the centre — turns the pie into a donut chart. */
   donut?: boolean;
 }
 
-export const SketchPieChart = ({
-  data,
-  size = 200,
-  donut = false,
-}: SketchPieChartProps) => {
+export const SketchPieChart = ({ data, maxWidth = 400, donut = false }: SketchPieChartProps) => {
+  const containerRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
+  const [containerW, setContainerW] = useState(0);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([entry]) => {
+      const w = Math.round(entry.contentRect.width);
+      if (w > 0) setContainerW(w);
+    });
+    ro.observe(el);
+    requestAnimationFrame(() => {
+      if (el) setContainerW(Math.round(el.getBoundingClientRect().width));
+    });
+    return () => ro.disconnect();
+  }, []);
 
   useEffect(() => {
     const svg = svgRef.current;
-    if (!svg || data.length === 0) return;
+    if (!svg || data.length === 0 || containerW < 60) return;
 
     while (svg.firstChild) svg.removeChild(svg.firstChild);
 
     const rc = rough.svg(svg);
 
-    const total = data.reduce((sum, d) => sum + d.value, 0);
-    if (total === 0) return;
-
+    const size = Math.min(containerW, maxWidth);
     const cx = size / 2;
     const cy = size / 2;
     const radius = size / 2 - 30;
 
-    let currentAngle = -Math.PI / 2; // Start at top
+    svg.setAttribute("width", String(size));
+    svg.setAttribute("height", String(size));
 
-    // Differentiate slices via fill level + roughness variation (no colour, no hachure)
+    let currentAngle = -Math.PI / 2;
+
+    const total = data.reduce((sum, d) => sum + d.value, 0);
+    if (total === 0) return;
+
     const sliceFills = [fills.strong, fills.mid, fills.light, fills.faint, fills.ghost];
     const sliceRoughness = [1.0, 1.4, 1.8, 1.2, 1.6, 1.0, 1.5, 1.3];
 
@@ -52,7 +68,6 @@ export const SketchPieChart = ({
         })
       );
 
-      // Label position at midpoint of arc, pushed outward
       const midAngle = startAngle + sliceAngle / 2;
       const labelRadius = radius + 20;
       const lx = cx + Math.cos(midAngle) * labelRadius;
@@ -63,7 +78,7 @@ export const SketchPieChart = ({
       label.setAttribute("y", String(ly));
       label.setAttribute("text-anchor", "middle");
       label.setAttribute("dominant-baseline", "middle");
-      label.setAttribute("font-size", "14");
+      label.setAttribute("font-size", "13");
       label.setAttribute("fill", colors.fg);
       label.setAttribute("font-family", "inherit");
       label.textContent = d.label;
@@ -72,7 +87,6 @@ export const SketchPieChart = ({
       currentAngle = endAngle;
     });
 
-    // Donut: punch a paper-coloured hole in the centre, ringed with a rough stroke.
     if (donut) {
       svg.appendChild(
         rc.circle(cx, cy, radius * 1.1, {
@@ -84,15 +98,15 @@ export const SketchPieChart = ({
         })
       );
     }
-  }, [data, size, donut]);
+  }, [data, containerW, maxWidth, donut]);
 
-  // Fluid: fills container width and stays square via viewBox.
   return (
-    <svg
-      ref={svgRef}
-      viewBox={`0 0 ${size} ${size}`}
-      preserveAspectRatio="xMidYMid meet"
-      style={{ fontFamily: "inherit", display: "block", width: "100%", height: "auto" }}
-    />
+    <div ref={containerRef} style={{ width: "100%" }}>
+      <svg
+        ref={svgRef}
+        overflow="visible"
+        style={{ display: "block", margin: "0 auto", fontFamily: "inherit" }}
+      />
+    </div>
   );
 };

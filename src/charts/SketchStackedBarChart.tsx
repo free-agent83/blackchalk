@@ -1,79 +1,91 @@
-import { useRef, useEffect } from "react";
+import { useRef, useEffect, useState } from "react";
 import rough from "roughjs";
 import { colors, fills, strokes } from "../tokens";
 
 interface SketchStackedBarChartProps {
   /** Each bar is a label plus an array of stacked segment values. */
   data: { label: string; segments: number[] }[];
-  width?: number;
+  /** Exact pixel height of the chart. Width fills the container. */
   height?: number;
 }
 
-// Segments are differentiated by fill level (monochrome — no colour).
 const SEGMENT_FILLS = [fills.strong, fills.mid, fills.light, fills.faint, fills.ghost];
 
-export const SketchStackedBarChart = ({ data, width = 400, height = 250 }: SketchStackedBarChartProps) => {
+export const SketchStackedBarChart = ({ data, height = 250 }: SketchStackedBarChartProps) => {
+  const containerRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
+  const [containerW, setContainerW] = useState(0);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([entry]) => {
+      const w = Math.round(entry.contentRect.width);
+      if (w > 0) setContainerW(w);
+    });
+    ro.observe(el);
+    requestAnimationFrame(() => {
+      if (el) setContainerW(Math.round(el.getBoundingClientRect().width));
+    });
+    return () => ro.disconnect();
+  }, []);
 
   useEffect(() => {
     const svg = svgRef.current;
-    if (!svg || data.length === 0) return;
+    if (!svg || data.length === 0 || containerW < 60) return;
+
     while (svg.firstChild) svg.removeChild(svg.firstChild);
+
     const rc = rough.svg(svg);
 
     const padding = { top: 20, right: 20, bottom: 40, left: 50 };
-    const chartW = width - padding.left - padding.right;
+    const chartW = containerW - padding.left - padding.right;
     const chartH = height - padding.top - padding.bottom;
     const totals = data.map((d) => d.segments.reduce((s, v) => s + v, 0));
     const maxValue = Math.max(...totals, 1);
-    const barWidth = chartW / data.length - 8;
+    const barWidth = Math.max(4, chartW / data.length - 8);
 
-    const text = (x: number, y: number, anchor: string, fill: string, txt: string) => {
+    const mkText = (x: number, y: number, anchor: string, fill: string, content: string, size = 12) => {
       const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
       t.setAttribute("x", String(x));
       t.setAttribute("y", String(y));
       t.setAttribute("text-anchor", anchor);
-      t.setAttribute("font-size", "14");
+      t.setAttribute("font-size", String(size));
       t.setAttribute("fill", fill);
       t.setAttribute("font-family", "inherit");
-      t.textContent = txt;
+      t.textContent = content;
       return t;
     };
 
     // Axes
     svg.appendChild(rc.line(padding.left, padding.top, padding.left, padding.top + chartH, { roughness: 1.2, stroke: colors.fg, strokeWidth: strokes.surface }));
     svg.appendChild(rc.line(padding.left, padding.top + chartH, padding.left + chartW, padding.top + chartH, { roughness: 1.2, stroke: colors.fg, strokeWidth: strokes.surface }));
-    svg.appendChild(text(padding.left - 8, padding.top + 4, "end", colors.muted, String(maxValue)));
-    svg.appendChild(text(padding.left - 8, padding.top + chartH + 4, "end", colors.muted, "0"));
+    svg.appendChild(mkText(padding.left - 8, padding.top + 4, "end", colors.muted, String(maxValue)));
+    svg.appendChild(mkText(padding.left - 8, padding.top + chartH + 4, "end", colors.muted, "0"));
 
     data.forEach((d, i) => {
-      const x = padding.left + i * (chartW / data.length) + (chartW / data.length - barWidth) / 2;
-      let yCursor = padding.top + chartH; // start at the baseline, stack upward
+      const slotW = chartW / data.length;
+      const x = padding.left + i * slotW + (slotW - barWidth) / 2;
+      let yCursor = padding.top + chartH;
       d.segments.forEach((val, segIdx) => {
         const segH = (val / maxValue) * chartH;
         const y = yCursor - segH;
-        svg.appendChild(
-          rc.rectangle(x, y, barWidth, segH, {
-            roughness: 1.5,
-            fill: SEGMENT_FILLS[segIdx % SEGMENT_FILLS.length],
-            fillStyle: "solid",
-            stroke: colors.fg,
-            strokeWidth: strokes.interactive,
-          }),
-        );
+        svg.appendChild(rc.rectangle(x, y, barWidth, segH, {
+          roughness: 1.5,
+          fill: SEGMENT_FILLS[segIdx % SEGMENT_FILLS.length],
+          fillStyle: "solid",
+          stroke: colors.fg,
+          strokeWidth: strokes.interactive,
+        }));
         yCursor = y;
       });
-      svg.appendChild(text(x + barWidth / 2, padding.top + chartH + 20, "middle", colors.fg, d.label));
+      svg.appendChild(mkText(x + barWidth / 2, padding.top + chartH + 18, "middle", colors.fg, d.label));
     });
-  }, [data, width, height]);
+  }, [data, containerW, height]);
 
-  // Fluid: fills container width, scales via viewBox (see SketchBarChart).
   return (
-    <svg
-      ref={svgRef}
-      viewBox={`0 0 ${width} ${height}`}
-      preserveAspectRatio="xMidYMid meet"
-      style={{ fontFamily: "inherit", display: "block", width: "100%", height: "auto" }}
-    />
+    <div ref={containerRef} style={{ width: "100%" }}>
+      <svg ref={svgRef} width={containerW} height={height} style={{ display: "block", fontFamily: "inherit" }} />
+    </div>
   );
 };

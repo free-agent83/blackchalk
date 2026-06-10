@@ -17,7 +17,6 @@ export const Wide: Story = {
   render: () => (
     <SketchSparkline
       data={[12, 9, 14, 8, 16, 11, 18, 13, 20, 15]}
-      width={240}
       height={48}
     />
   ),

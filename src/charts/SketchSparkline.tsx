@@ -1,23 +1,35 @@
-import { useRef, useEffect } from "react";
+import { useRef, useEffect, useState } from "react";
 import rough from "roughjs";
 import { colors, strokes } from "../tokens";
 
 interface SketchSparklineProps {
   data: number[];
-  width?: number;
+  /** Exact pixel height of the sparkline. Width fills the container. */
   height?: number;
 }
 
-export const SketchSparkline = ({
-  data,
-  width = 100,
-  height = 30,
-}: SketchSparklineProps) => {
+export const SketchSparkline = ({ data, height = 30 }: SketchSparklineProps) => {
+  const containerRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
+  const [containerW, setContainerW] = useState(0);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([entry]) => {
+      const w = Math.round(entry.contentRect.width);
+      if (w > 0) setContainerW(w);
+    });
+    ro.observe(el);
+    requestAnimationFrame(() => {
+      if (el) setContainerW(Math.round(el.getBoundingClientRect().width));
+    });
+    return () => ro.disconnect();
+  }, []);
 
   useEffect(() => {
     const svg = svgRef.current;
-    if (!svg || data.length === 0) return;
+    if (!svg || data.length === 0 || containerW < 8) return;
 
     while (svg.firstChild) svg.removeChild(svg.firstChild);
 
@@ -28,11 +40,10 @@ export const SketchSparkline = ({
     const minVal = Math.min(...data);
     const range = maxVal - minVal || 1;
 
-    const points: [number, number][] = data.map((v, i) => {
-      const x = pad + (i / (data.length - 1 || 1)) * (width - pad * 2);
-      const y = pad + (1 - (v - minVal) / range) * (height - pad * 2);
-      return [x, y];
-    });
+    const points: [number, number][] = data.map((v, i) => [
+      pad + (i / (data.length - 1 || 1)) * (containerW - pad * 2),
+      pad + (1 - (v - minVal) / range) * (height - pad * 2),
+    ]);
 
     svg.appendChild(
       rc.linearPath(points, {
@@ -41,17 +52,11 @@ export const SketchSparkline = ({
         strokeWidth: strokes.interactive,
       })
     );
-  }, [data, width, height]);
+  }, [data, containerW, height]);
 
-  // Fluid width, fixed short height: a sparkline should span its container but
-  // stay short, so we stretch the viewBox horizontally (preserveAspectRatio none)
-  // instead of locking the aspect ratio (which would make it tall when wide).
   return (
-    <svg
-      ref={svgRef}
-      viewBox={`0 0 ${width} ${height}`}
-      preserveAspectRatio="none"
-      style={{ display: "block", width: "100%", height, fontFamily: "inherit" }}
-    />
+    <div ref={containerRef} style={{ width: "100%" }}>
+      <svg ref={svgRef} width={containerW} height={height} style={{ display: "block", fontFamily: "inherit" }} />
+    </div>
   );
 };

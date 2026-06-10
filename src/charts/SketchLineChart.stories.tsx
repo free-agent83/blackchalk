@@ -23,7 +23,7 @@ export const Default: Story = {
 };
 
 export const Large: Story = {
-  render: () => <SketchLineChart data={data} width={600} height={360} />,
+  render: () => <SketchLineChart data={data} height={360} />,
 };
 
 export const Area: Story = {

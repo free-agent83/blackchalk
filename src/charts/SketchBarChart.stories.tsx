@@ -22,5 +22,5 @@ export const Default: Story = {
 };
 
 export const Large: Story = {
-  render: () => <SketchBarChart data={data} width={600} height={360} />,
+  render: () => <SketchBarChart data={data} height={360} />,
 };
