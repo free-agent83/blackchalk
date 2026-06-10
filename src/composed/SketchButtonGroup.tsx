@@ -21,6 +21,7 @@ export const SketchButtonGroup = ({
         flexWrap: "wrap",
         width: "100%",
         maxWidth,
+        margin: "0 auto",
         gap,
         ...style,
       }}
