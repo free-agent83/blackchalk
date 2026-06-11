@@ -1,5 +1,7 @@
+import { useRef, useEffect, useState, type ReactNode } from "react";
+import rough from "roughjs";
 import { colors, fills } from "../tokens";
-import { SketchCard, SketchDivider } from "../primitives";
+import { SketchCard } from "../primitives";
 
 interface SketchTableColumn {
   key: string;
@@ -13,16 +15,62 @@ interface SketchTableProps {
   onRowClick?: (row: Record<string, any>, index: number) => void;
 }
 
+const SketchStripedRow = ({
+  children,
+  className,
+  onClick,
+}: {
+  children: ReactNode;
+  className?: string;
+  onClick?: () => void;
+}) => {
+  const rowRef = useRef<HTMLDivElement>(null);
+  const svgRef = useRef<SVGSVGElement>(null);
+  const [size, setSize] = useState({ w: 0, h: 0 });
+
+  useEffect(() => {
+    const el = rowRef.current;
+    if (!el) return;
+    const measure = () => setSize({ w: Math.round(el.offsetWidth), h: Math.round(el.offsetHeight) });
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    measure();
+    return () => ro.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg || size.w === 0 || size.h === 0) return;
+    svg.innerHTML = "";
+    const rc = rough.svg(svg);
+    svg.appendChild(
+      rc.rectangle(2, 2, size.w - 4, size.h - 4, {
+        roughness: 2.5,
+        fill: fills.faint,
+        fillStyle: "solid",
+        stroke: "none",
+      })
+    );
+  }, [size]);
+
+  return (
+    <div ref={rowRef} className={className} onClick={onClick} style={{ position: "relative" }}>
+      <svg
+        ref={svgRef}
+        width={size.w}
+        height={size.h}
+        style={{ position: "absolute", top: 0, left: 0, pointerEvents: "none", zIndex: 0 }}
+      />
+      <div style={{ position: "relative", zIndex: 1 }}>{children}</div>
+    </div>
+  );
+};
+
 export const SketchTable = ({ columns, data, onRowClick }: SketchTableProps) => {
   return (
     <SketchCard block padding={0} style={{ overflow: "hidden" }}>
       {/* Header row */}
-      <div
-        style={{
-          display: "flex",
-          padding: "10px 0",
-        }}
-      >
+      <div style={{ display: "flex", padding: "10px 0" }}>
         {columns.map((col) => (
           <div
             key={col.key}
@@ -39,18 +87,13 @@ export const SketchTable = ({ columns, data, onRowClick }: SketchTableProps) => 
         ))}
       </div>
 
-      {/* Data rows with SketchDivider between each */}
-      {data.map((row, rowIndex) => (
-        <div key={rowIndex}>
-          <SketchDivider />
+      {data.map((row, rowIndex) => {
+        const cells = (
           <div
-            className={onRowClick ? "sketch-interactive" : undefined}
-            onClick={onRowClick ? () => onRowClick(row, rowIndex) : undefined}
             style={{
               display: "flex",
               padding: "8px 0",
               cursor: onRowClick ? "pointer" : "default",
-              backgroundColor: rowIndex % 2 === 0 ? fills.ghost : "transparent",
             }}
           >
             {columns.map((col) => (
@@ -67,8 +110,30 @@ export const SketchTable = ({ columns, data, onRowClick }: SketchTableProps) => 
               </div>
             ))}
           </div>
-        </div>
-      ))}
+        );
+
+        if (rowIndex % 2 === 0) {
+          return (
+            <SketchStripedRow
+              key={rowIndex}
+              className={onRowClick ? "sketch-interactive" : undefined}
+              onClick={onRowClick ? () => onRowClick(row, rowIndex) : undefined}
+            >
+              {cells}
+            </SketchStripedRow>
+          );
+        }
+
+        return (
+          <div
+            key={rowIndex}
+            className={onRowClick ? "sketch-interactive" : undefined}
+            onClick={onRowClick ? () => onRowClick(row, rowIndex) : undefined}
+          >
+            {cells}
+          </div>
+        );
+      })}
     </SketchCard>
   );
 };
