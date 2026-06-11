@@ -49,12 +49,11 @@ const SketchDayCell = ({
     svg.innerHTML = "";
     const rc = rough.svg(svg);
     svg.appendChild(
-      rc.rectangle(1, 1, size.w - 2, size.h - 2, {
-        roughness: 1.8,
-        fill: fills.mid,
+      rc.rectangle(2, 2, size.w - 4, size.h - 4, {
+        roughness: 2.5,
+        fill: fills.faint,
         fillStyle: "solid",
-        stroke: colors.fg,
-        strokeWidth: 1.5,
+        stroke: "none",
       })
     );
   }, [size, selected]);
@@ -82,10 +81,10 @@ const SketchDayCell = ({
           ref={svgRef}
           width={size.w}
           height={size.h}
-          style={{ position: "absolute", top: 0, left: 0, pointerEvents: "none" }}
+          style={{ position: "absolute", top: 0, left: 0, pointerEvents: "none", zIndex: 0 }}
         />
       )}
-      <span style={{ position: "relative" }}>{day}</span>
+      <span style={{ position: "relative", zIndex: 1 }}>{day}</span>
     </div>
   );
 };

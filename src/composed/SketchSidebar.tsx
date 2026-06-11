@@ -37,12 +37,11 @@ const SidebarItemEl = ({ item }: { item: SketchSidebarItem }) => {
     svg.innerHTML = "";
     const rc = rough.svg(svg);
     svg.appendChild(
-      rc.rectangle(1, 1, size.w - 2, size.h - 2, {
-        roughness: 1.5,
+      rc.rectangle(2, 2, size.w - 4, size.h - 4, {
+        roughness: 2.5,
         fill: fills.faint,
         fillStyle: "solid",
-        stroke: colors.border,
-        strokeWidth: 1.5,
+        stroke: "none",
       })
     );
   }, [size, item.active]);
@@ -70,15 +69,15 @@ const SidebarItemEl = ({ item }: { item: SketchSidebarItem }) => {
           ref={svgRef}
           width={size.w}
           height={size.h}
-          style={{ position: "absolute", top: 0, left: 0, pointerEvents: "none" }}
+          style={{ position: "absolute", top: 0, left: 0, pointerEvents: "none", zIndex: 0 }}
         />
       )}
       {item.icon && (
-        <span style={{ position: "relative", display: "flex", flexShrink: 0 }}>
+        <span style={{ position: "relative", display: "flex", flexShrink: 0, zIndex: 1 }}>
           {resolveIcon(item.icon)}
         </span>
       )}
-      <span style={{ position: "relative" }}>{item.label}</span>
+      <span style={{ position: "relative", zIndex: 1 }}>{item.label}</span>
     </div>
   );
 };
