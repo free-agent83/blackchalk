@@ -48,12 +48,11 @@ export const SketchImagePlaceholder = ({
 
     // Outer frame
     svg.appendChild(
-      rc.rectangle(4, 4, w - 8, h - 8, {
-        stroke: colors.border,
-        strokeWidth: strokes.surface,
-        roughness: 1.5,
-        fill: fills.faint,
+      rc.rectangle(2, 2, w - 4, h - 4, {
+        roughness: 2.5,
+        fill: fills.ghost,
         fillStyle: "solid",
+        stroke: "none",
       })
     );
 

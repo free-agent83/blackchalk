@@ -51,7 +51,7 @@ const SketchDayCell = ({
     svg.appendChild(
       rc.rectangle(2, 2, size.w - 4, size.h - 4, {
         roughness: 2.5,
-        fill: fills.faint,
+        fill: fills.ghost,
         fillStyle: "solid",
         stroke: "none",
       })

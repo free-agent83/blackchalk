@@ -67,7 +67,7 @@ export const SketchBarChart = ({ data, height = 250 }: SketchBarChartProps) => {
 
       svg.appendChild(rc.rectangle(x, y, barWidth, barH, {
         roughness: 1.5,
-        fill: fills.light,
+        fill: fills.ghost,
         fillStyle: "solid",
         stroke: colors.fg,
         strokeWidth: strokes.interactive,
