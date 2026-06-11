@@ -50,7 +50,7 @@ export const SketchImagePlaceholder = ({
     svg.appendChild(
       rc.rectangle(2, 2, w - 4, h - 4, {
         roughness: 2.5,
-        fill: fills.ghost,
+        fill: fills.faint,
         fillStyle: "solid",
         stroke: "none",
       })
