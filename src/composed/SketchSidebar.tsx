@@ -24,10 +24,10 @@ const SidebarItemEl = ({ item }: { item: SketchSidebarItem }) => {
   useEffect(() => {
     const el = rowRef.current;
     if (!el) return;
-    const ro = new ResizeObserver(([entry]) => {
-      setSize({ w: Math.round(entry.contentRect.width), h: Math.round(entry.contentRect.height) });
-    });
+    const measure = () => setSize({ w: Math.round(el.offsetWidth), h: Math.round(el.offsetHeight) });
+    const ro = new ResizeObserver(measure);
     ro.observe(el);
+    measure();
     return () => ro.disconnect();
   }, []);
 
