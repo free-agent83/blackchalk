@@ -34,8 +34,8 @@
   --sketch-fill-strong: rgba(0, 0, 0, 0.8); /* interactive: buttons, toggle-on, checkbox-checked */
   --sketch-fill-mid: rgba(0, 0, 0, 0.5); /* card accent / highlighted regions */
   --sketch-fill-light: rgba(0, 0, 0, 0.25); /* data indicators: progress, chart bars */
-  --sketch-fill-faint: rgba(0, 0, 0, 0.1); /* subtle tints: inactive tracks, dimmed states */
-  --sketch-fill-ghost: rgba(0, 0, 0, 0.05); /* barely-there tints: toggle-off track */
+  --sketch-fill-faint: rgba(0, 0, 0, 0.1); /* object fills: chart bars/areas, progress track, image placeholder */
+  --sketch-fill-ghost: rgba(0, 0, 0, 0.05); /* state fills: hover backgrounds, selected items, zebra stripes, skeleton */
 }
 
 /* Dark mode — monochrome, white-based opacity so fills lift off the dark bg.

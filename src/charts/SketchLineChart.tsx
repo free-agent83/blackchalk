@@ -74,7 +74,7 @@ export const SketchLineChart = ({ data, height = 250, area = false }: SketchLine
         ...points,
         [points[points.length - 1][0], baseY],
       ];
-      svg.appendChild(rc.polygon(areaPoints, { roughness: 1.4, fill: fills.ghost, fillStyle: "solid", stroke: "none" }));
+      svg.appendChild(rc.polygon(areaPoints, { roughness: 1.4, fill: fills.faint, fillStyle: "solid", stroke: "none" }));
     }
 
     svg.appendChild(rc.linearPath(points, { roughness: 1.2, stroke: colors.fg, strokeWidth: strokes.interactive }));

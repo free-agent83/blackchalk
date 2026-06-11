@@ -16,9 +16,9 @@ export const fills = {
   mid:    "var(--sketch-fill-mid)",
   /** 25% — data indicator fills: progress bars, chart bars */
   light:  "var(--sketch-fill-light)",
-  /** 10% — subtle tints: inactive tracks, dimmed states */
+  /** 10% — object fills: chart bars/areas, progress track, image placeholder */
   faint:  "var(--sketch-fill-faint)",
-  /** 5% — barely-there tints: toggle-off track, subtle hover backgrounds */
+  /** 5%  — state fills: hover backgrounds, selected items, zebra stripes, skeleton */
   ghost:  "var(--sketch-fill-ghost)",
 } as const;
 
