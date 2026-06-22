@@ -10,6 +10,7 @@ export { SketchDivider } from "./SketchDivider";
 export { SketchVerticalDivider } from "./SketchVerticalDivider";
 export { SketchProgress } from "./SketchProgress";
 export { SketchSlider } from "./SketchSlider";
+export { SketchRangeSlider } from "./SketchRangeSlider";
 export { SketchSpinner } from "./SketchSpinner";
 export { SketchSearchInput } from "./SketchSearchInput";
 export { SketchDialog } from "./SketchDialog";

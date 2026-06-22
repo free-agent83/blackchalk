@@ -86,3 +86,10 @@
 .sketch-field {
   cursor: text;
 }
+
+/* Range slider handles — no browser focus ring; a hand-drawn rough.js halo is
+ * shown instead, gated to keyboard focus in JS (input-modality tracking, not
+ * CSS :focus-visible, which misfires for mouse clicks on a tabindex div). */
+.sketch-range-handle {
+  outline: none;
+}
