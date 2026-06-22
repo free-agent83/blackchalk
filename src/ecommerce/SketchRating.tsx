@@ -1,6 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import rough from "roughjs";
 import { colors, fills, strokes } from "../tokens";
+import { useKeyboardFocus } from "../_focus/useKeyboardFocus";
+import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
 
 interface SketchRatingProps {
   rating?: number;
@@ -32,6 +34,8 @@ export const SketchRating = ({ rating = 0, size = 20, onChange, readOnly }: Sket
   }, [rating]);
   const shown = interactive ? internal : rating;
 
+  const { keyboardFocus, focusBind, revealFocus } = useKeyboardFocus();
+
   const gap = 4;
   const totalWidth = size * 5 + gap * 4;
 
@@ -62,27 +66,64 @@ export const SketchRating = ({ rating = 0, size = 20, onChange, readOnly }: Sket
     }
   }, [shown, size, gap, totalWidth]);
 
-  const pick = (clientX: number, el: SVGSVGElement) => {
-    const rect = el.getBoundingClientRect();
-    const star = Math.min(5, Math.max(1, Math.ceil(((clientX - rect.left) / rect.width) * 5)));
-    setInternal(star);
-    onChange?.(star);
+  const set = (star: number) => {
+    const clamped = Math.min(5, Math.max(0, star));
+    setInternal(clamped);
+    onChange?.(clamped);
   };
 
-  return (
+  const pick = (clientX: number, el: SVGSVGElement) => {
+    const rect = el.getBoundingClientRect();
+    set(Math.min(5, Math.max(1, Math.ceil(((clientX - rect.left) / rect.width) * 5))));
+  };
+
+  const onKeyDown = (e: KeyboardEvent<SVGSVGElement>) => {
+    revealFocus();
+    const whole = Math.round(shown);
+    if (e.key === "ArrowRight" || e.key === "ArrowUp") {
+      e.preventDefault();
+      set(whole + 1);
+    } else if (e.key === "ArrowLeft" || e.key === "ArrowDown") {
+      e.preventDefault();
+      set(whole - 1);
+    } else if (e.key === "Home") {
+      e.preventDefault();
+      set(0);
+    } else if (e.key === "End") {
+      e.preventDefault();
+      set(5);
+    }
+  };
+
+  const svg = (
     <svg
       ref={svgRef}
       width={totalWidth}
       height={size + 4}
       role={interactive ? "slider" : "img"}
       aria-label={`Rating: ${shown} of 5`}
+      aria-valuenow={interactive ? shown : undefined}
+      aria-valuemin={interactive ? 0 : undefined}
+      aria-valuemax={interactive ? 5 : undefined}
+      tabIndex={interactive ? 0 : undefined}
       className={interactive ? "sketch-interactive" : undefined}
       onClick={interactive ? (e) => pick(e.clientX, e.currentTarget) : undefined}
+      onKeyDown={interactive ? onKeyDown : undefined}
+      {...(interactive ? focusBind : {})}
       style={{
-        display: "inline-block",
-        verticalAlign: "middle",
+        display: "block",
         cursor: interactive ? "pointer" : "default",
+        outline: "none",
       }}
     />
+  );
+
+  if (!interactive) return svg;
+
+  return (
+    <span style={{ position: "relative", display: "inline-block", verticalAlign: "middle" }}>
+      <SketchFocusHalo visible={keyboardFocus} overhang={4} />
+      {svg}
+    </span>
   );
 };
