@@ -1,7 +1,9 @@
-import { useState, useEffect, useRef } from "react";
+import { forwardRef, useState, useEffect, useRef, type KeyboardEvent } from "react";
 import rough from "roughjs";
 import { SketchCard, SketchIcon } from "../primitives";
 import { colors, fills } from "../tokens";
+import { useKeyboardFocus } from "../_focus/useKeyboardFocus";
+import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
 
 interface SketchDatePickerProps {
   value?: Date;
@@ -18,23 +20,24 @@ const MONTHS = [
 const sameDay = (a: Date, b: Date) =>
   a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 
-const SketchDayCell = ({
-  day,
-  date,
-  selected,
-  onPick,
-}: {
-  day: number;
-  date: Date;
-  selected: boolean;
-  onPick: (date: Date) => void;
-}) => {
-  const cellRef = useRef<HTMLDivElement>(null);
+const SketchDayCell = forwardRef<
+  HTMLDivElement,
+  {
+    day: number;
+    date: Date;
+    selected: boolean;
+    tabIndex: number;
+    onPick: (date: Date) => void;
+    onKeyDown: (e: KeyboardEvent<HTMLDivElement>) => void;
+  }
+>(({ day, date, selected, tabIndex, onPick, onKeyDown }, ref) => {
   const svgRef = useRef<SVGSVGElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
+  const innerRef = useRef<HTMLDivElement>(null);
+  const { keyboardFocus, focusBind, revealFocus } = useKeyboardFocus();
 
   useEffect(() => {
-    const el = cellRef.current;
+    const el = innerRef.current;
     if (!el) return;
     const measure = () => setSize({ w: Math.round(el.offsetWidth), h: Math.round(el.offsetHeight) });
     const ro = new ResizeObserver(measure);
@@ -58,14 +61,31 @@ const SketchDayCell = ({
     );
   }, [size, selected]);
 
+  const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    revealFocus();
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      onPick(date);
+      return;
+    }
+    onKeyDown(e);
+  };
+
   return (
     <div
-      ref={cellRef}
+      ref={(node) => {
+        innerRef.current = node;
+        if (typeof ref === "function") ref(node);
+        else if (ref) ref.current = node;
+      }}
       role="button"
       aria-label={date.toDateString()}
       aria-pressed={selected}
+      tabIndex={tabIndex}
       className="sketch-interactive"
       onClick={() => onPick(date)}
+      onKeyDown={handleKeyDown}
+      {...focusBind}
       style={{
         position: "relative",
         textAlign: "center",
@@ -74,8 +94,10 @@ const SketchDayCell = ({
         cursor: "pointer",
         color: selected ? colors.fg : colors.muted,
         fontWeight: selected ? 700 : 400,
+        outline: "none",
       }}
     >
+      <SketchFocusHalo visible={keyboardFocus} overhang={1} />
       {selected && (
         <svg
           ref={svgRef}
@@ -87,6 +109,40 @@ const SketchDayCell = ({
       <span style={{ position: "relative", zIndex: 1 }}>{day}</span>
     </div>
   );
+});
+SketchDayCell.displayName = "SketchDayCell";
+
+const NavButton = ({
+  icon,
+  onClick,
+  label,
+}: {
+  icon: "chevron-left" | "chevron-right";
+  onClick: () => void;
+  label: string;
+}) => {
+  const { keyboardFocus, focusBind, revealFocus } = useKeyboardFocus();
+  return (
+    <span
+      className="sketch-interactive"
+      role="button"
+      tabIndex={0}
+      aria-label={label}
+      onClick={onClick}
+      onKeyDown={(e) => {
+        revealFocus();
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onClick();
+        }
+      }}
+      {...focusBind}
+      style={{ position: "relative", cursor: "pointer", display: "inline-flex", padding: 4, color: colors.fg, outline: "none" }}
+    >
+      <SketchFocusHalo visible={keyboardFocus} shape="circle" overhang={3} />
+      <SketchIcon name={icon} size={18} />
+    </span>
+  );
 };
 
 /** Calendar month picker. Prev/next month nav, weekday header, day grid; the
@@ -96,6 +152,7 @@ export const SketchDatePicker = ({ value, onChange, style }: SketchDatePickerPro
   const initial = value ?? new Date();
   const [view, setView] = useState({ year: initial.getFullYear(), month: initial.getMonth() });
   const [internalValue, setInternalValue] = useState(value);
+  const [focusedDay, setFocusedDay] = useState<number | null>(null);
   const isControlled = value !== undefined && onChange !== undefined;
   const currentValue = isControlled ? value : internalValue;
   useEffect(() => {
@@ -113,36 +170,98 @@ export const SketchDatePicker = ({ value, onChange, style }: SketchDatePickerPro
     ...Array.from({ length: daysInMonth }, (_, i) => i + 1),
   ];
 
-  const step = (delta: number) => {
+  // Roving tabindex: the focused day, else the selected day in view, else day 1.
+  const selectedDayInView =
+    currentValue && currentValue.getFullYear() === view.year && currentValue.getMonth() === view.month
+      ? currentValue.getDate()
+      : null;
+  const rovingDay = focusedDay ?? selectedDayInView ?? 1;
+
+  const cellRefs = useRef<Map<number, HTMLDivElement | null>>(new Map());
+  // When arrow nav crosses a month boundary we re-render the new month, then
+  // focus the wrapped day once its cell exists.
+  const pendingFocus = useRef<number | null>(null);
+  useEffect(() => {
+    if (pendingFocus.current == null) return;
+    const d = pendingFocus.current;
+    pendingFocus.current = null;
+    setFocusedDay(d);
+    cellRefs.current.get(d)?.focus();
+  }, [view]);
+
+  const step = (delta: number, focusDay?: number) => {
     const m = view.month + delta;
-    setView({ year: view.year + Math.floor(m / 12), month: ((m % 12) + 12) % 12 });
+    const year = view.year + Math.floor(m / 12);
+    const month = ((m % 12) + 12) % 12;
+    if (focusDay != null) pendingFocus.current = focusDay;
+    setView({ year, month });
   };
 
-  const navBtn = (icon: "chevron-left" | "chevron-right", onClick: () => void, label: string) => (
-    <span
-      className="sketch-interactive"
-      role="button"
-      aria-label={label}
-      onClick={onClick}
-      style={{ cursor: "pointer", display: "inline-flex", padding: 4, color: colors.fg }}
-    >
-      <SketchIcon name={icon} size={18} />
-    </span>
-  );
+  const moveFocus = (fromDay: number, delta: number) => {
+    const target = fromDay + delta;
+    if (target >= 1 && target <= daysInMonth) {
+      setFocusedDay(target);
+      cellRefs.current.get(target)?.focus();
+    } else {
+      // Normalise into the neighbouring month and focus the wrapped day there.
+      const d = new Date(view.year, view.month, target);
+      pendingFocus.current = d.getDate();
+      setView({ year: d.getFullYear(), month: d.getMonth() });
+    }
+  };
+
+  const onCellKeyDown = (day: number) => (e: KeyboardEvent<HTMLDivElement>) => {
+    switch (e.key) {
+      case "ArrowLeft":
+        e.preventDefault();
+        moveFocus(day, -1);
+        break;
+      case "ArrowRight":
+        e.preventDefault();
+        moveFocus(day, 1);
+        break;
+      case "ArrowUp":
+        e.preventDefault();
+        moveFocus(day, -7);
+        break;
+      case "ArrowDown":
+        e.preventDefault();
+        moveFocus(day, 7);
+        break;
+      case "Home":
+        e.preventDefault();
+        setFocusedDay(1);
+        cellRefs.current.get(1)?.focus();
+        break;
+      case "End":
+        e.preventDefault();
+        setFocusedDay(daysInMonth);
+        cellRefs.current.get(daysInMonth)?.focus();
+        break;
+      case "PageUp":
+        e.preventDefault();
+        step(-1, day);
+        break;
+      case "PageDown":
+        e.preventDefault();
+        step(1, day);
+        break;
+    }
+  };
 
   return (
     <SketchCard surface style={{ width: 280, fontFamily: "inherit", ...style }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
-        {navBtn("chevron-left", () => step(-1), "Previous month")}
-        <span style={{ fontWeight: 700, color: colors.fg }}>
+        <NavButton icon="chevron-left" onClick={() => step(-1)} label="Previous month" />
+        <span aria-live="polite" style={{ fontWeight: 700, color: colors.fg }}>
           {MONTHS[view.month]} {view.year}
         </span>
-        {navBtn("chevron-right", () => step(1), "Next month")}
+        <NavButton icon="chevron-right" onClick={() => step(1)} label="Next month" />
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 2 }}>
+      <div role="grid" style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 2 }}>
         {WEEKDAYS.map((d, i) => (
-          <div key={`wd-${i}`} style={{ textAlign: "center", fontSize: 11, color: colors.muted, padding: "2px 0" }}>
+          <div key={`wd-${i}`} aria-hidden="true" style={{ textAlign: "center", fontSize: 11, color: colors.muted, padding: "2px 0" }}>
             {d}
           </div>
         ))}
@@ -153,10 +272,15 @@ export const SketchDatePicker = ({ value, onChange, style }: SketchDatePickerPro
           return (
             <SketchDayCell
               key={`d-${day}`}
+              ref={(el) => {
+                cellRefs.current.set(day, el);
+              }}
               day={day}
               date={date}
               selected={selected}
+              tabIndex={day === rovingDay ? 0 : -1}
               onPick={pick}
+              onKeyDown={onCellKeyDown(day)}
             />
           );
         })}
