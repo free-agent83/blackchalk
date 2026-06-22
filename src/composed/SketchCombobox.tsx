@@ -1,8 +1,8 @@
-import { useState, useRef, useEffect, useMemo } from "react";
+import { useState, useRef, useEffect, useMemo, useId, type KeyboardEvent } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { SketchInput, SketchCard } from "../primitives";
 import { sketchPanelSpring } from "../animations";
-import { colors } from "../tokens";
+import { colors, fills } from "../tokens";
 
 export interface SketchComboboxOption {
   label: string;
@@ -15,15 +15,28 @@ interface SketchComboboxProps {
   onChange?: (value: string) => void;
   placeholder?: string;
   style?: React.CSSProperties;
+  /** Accessible name for the input when there's no visible label. */
+  "aria-label"?: string;
 }
 
 /** Searchable select (autocomplete): a text field that filters the option list
  *  as you type, with a hand-drawn dropdown panel. */
-export const SketchCombobox = ({ options, value, onChange, placeholder = "Search…", style }: SketchComboboxProps) => {
+export const SketchCombobox = ({
+  options,
+  value,
+  onChange,
+  placeholder = "Search…",
+  style,
+  "aria-label": ariaLabel,
+}: SketchComboboxProps) => {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [internalValue, setInternalValue] = useState(value);
+  const [activeIndex, setActiveIndex] = useState(0);
   const ref = useRef<HTMLDivElement>(null);
+  const id = useId().replace(/:/g, "");
+  const listId = `sketch-combobox-list-${id}`;
+  const optionId = (i: number) => `${listId}-opt-${i}`;
 
   // Controlled only when both value and onChange are supplied; otherwise the
   // chosen value is tracked internally so the selection sticks in a static sketch.
@@ -41,6 +54,8 @@ export const SketchCombobox = ({ options, value, onChange, placeholder = "Search
     () => options.filter((o) => o.label.toLowerCase().includes(query.toLowerCase())),
     [options, query],
   );
+  // Keep the highlight inside the (possibly shrunk) filtered list.
+  const active = filtered.length ? Math.min(activeIndex, filtered.length - 1) : -1;
 
   useEffect(() => {
     if (!open) return;
@@ -61,15 +76,66 @@ export const SketchCombobox = ({ options, value, onChange, placeholder = "Search
     setQuery("");
   };
 
+  const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    const last = filtered.length - 1;
+    switch (e.key) {
+      case "ArrowDown":
+        e.preventDefault();
+        if (!open) setOpen(true);
+        setActiveIndex((i) => (i >= last ? 0 : i + 1));
+        break;
+      case "ArrowUp":
+        e.preventDefault();
+        if (!open) setOpen(true);
+        setActiveIndex((i) => (i <= 0 ? last : i - 1));
+        break;
+      case "Home":
+        if (open) {
+          e.preventDefault();
+          setActiveIndex(0);
+        }
+        break;
+      case "End":
+        if (open) {
+          e.preventDefault();
+          setActiveIndex(last);
+        }
+        break;
+      case "Enter":
+        if (open && active >= 0) {
+          e.preventDefault();
+          select(filtered[active].value);
+        }
+        break;
+      case "Escape":
+        if (open) {
+          e.preventDefault();
+          setOpen(false);
+          setQuery("");
+        }
+        break;
+    }
+  };
+
   return (
-    <div ref={ref} role="combobox" aria-expanded={open} aria-haspopup="listbox" style={{ position: "relative", width: "100%", fontFamily: "inherit", ...style }}>
+    <div ref={ref} style={{ position: "relative", width: "100%", fontFamily: "inherit", ...style }}>
       <div onClick={() => setOpen(true)}>
         <SketchInput
           value={display}
           placeholder={placeholder}
           onChange={(v) => {
             setQuery(v);
+            setActiveIndex(0);
             setOpen(true);
+          }}
+          inputProps={{
+            role: "combobox",
+            "aria-expanded": open,
+            "aria-controls": listId,
+            "aria-autocomplete": "list",
+            "aria-activedescendant": open && active >= 0 ? optionId(active) : undefined,
+            "aria-label": ariaLabel,
+            onKeyDown,
           }}
         />
       </div>
@@ -86,24 +152,29 @@ export const SketchCombobox = ({ options, value, onChange, placeholder = "Search
               {filtered.length === 0 ? (
                 <div style={{ padding: "8px 10px", color: colors.muted, fontSize: 14 }}>No matches</div>
               ) : (
-                filtered.map((opt) => (
-                  <div
-                    key={opt.value}
-                    role="option"
-                    aria-selected={opt.value === currentValue}
-                    className="sketch-interactive"
-                    onClick={() => select(opt.value)}
-                    style={{
-                      padding: "8px 10px",
-                      cursor: "pointer",
-                      fontSize: 14,
-                      color: opt.value === currentValue ? colors.fg : colors.muted,
-                      fontWeight: opt.value === currentValue ? 700 : 400,
-                    }}
-                  >
-                    {opt.label}
-                  </div>
-                ))
+                <div id={listId} role="listbox">
+                  {filtered.map((opt, i) => (
+                    <div
+                      key={opt.value}
+                      id={optionId(i)}
+                      role="option"
+                      aria-selected={opt.value === currentValue}
+                      className="sketch-interactive"
+                      onClick={() => select(opt.value)}
+                      onMouseEnter={() => setActiveIndex(i)}
+                      style={{
+                        padding: "8px 10px",
+                        cursor: "pointer",
+                        fontSize: 14,
+                        color: opt.value === currentValue ? colors.fg : colors.muted,
+                        fontWeight: opt.value === currentValue ? 700 : 400,
+                        background: i === active ? fills.ghost : "transparent",
+                      }}
+                    >
+                      {opt.label}
+                    </div>
+                  ))}
+                </div>
               )}
             </SketchCard>
           </motion.div>

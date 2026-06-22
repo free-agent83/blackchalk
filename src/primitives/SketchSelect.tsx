@@ -1,9 +1,11 @@
-import { useState, useRef, useEffect, useId } from "react";
+import { useState, useRef, useEffect, useId, type KeyboardEvent } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import rough from "roughjs";
 import { colors, fills, strokes } from "../tokens";
 import { sketchPanelSpring, sketchSpring } from "../animations";
 import { SketchIcon } from "./SketchIcon";
+import { useKeyboardFocus } from "../_focus/useKeyboardFocus";
+import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
 
 interface SketchSelectOption {
   value: string;
@@ -17,6 +19,9 @@ interface SketchSelectProps {
   disabled?: boolean;
   className?: string;
   style?: React.CSSProperties;
+  /** Accessible name for the control when there's no visible label. */
+  "aria-label"?: string;
+  "aria-labelledby"?: string;
 }
 
 const FG = "var(--sketch-fg)";
@@ -67,11 +72,28 @@ function RoughPanel({ children, style }: { children: React.ReactNode; style?: Re
   );
 }
 
-export const SketchSelect = ({ options, selected: controlledSelected, onChange, disabled, className, style }: SketchSelectProps) => {
+export const SketchSelect = ({
+  options,
+  selected: controlledSelected,
+  onChange,
+  disabled,
+  className,
+  style,
+  "aria-label": ariaLabel,
+  "aria-labelledby": ariaLabelledby,
+}: SketchSelectProps) => {
   const [open, setOpen] = useState(false);
   const [internalSelected, setInternalSelected] = useState(controlledSelected);
+  // Highlighted option while open (aria-activedescendant pattern — focus stays
+  // on the trigger; the listbox itself never takes focus).
+  const [activeIndex, setActiveIndex] = useState(-1);
   const id = useId().replace(/:/g, "");
+  const listId = `sketch-select-list-${id}`;
+  const optionId = (i: number) => `${listId}-opt-${i}`;
   const containerRef = useRef<HTMLDivElement>(null);
+  const comboRef = useRef<HTMLDivElement>(null);
+
+  const { keyboardFocus, focusBind, revealFocus } = useKeyboardFocus();
 
   // Trigger rough.js refs
   const triggerRef = useRef<HTMLDivElement>(null);
@@ -109,6 +131,7 @@ export const SketchSelect = ({ options, selected: controlledSelected, onChange, 
   }, [triggerSize.w, triggerSize.h, disabled]);
 
   const selected = internalSelected;
+  const selectedIndex = options.findIndex((o) => o.value === selected);
   const selectedLabel = options.find((o) => o.value === selected)?.label ?? "";
 
   useEffect(() => {
@@ -120,10 +143,62 @@ export const SketchSelect = ({ options, selected: controlledSelected, onChange, 
     return () => document.removeEventListener("mousedown", handler);
   }, [open]);
 
+  const openMenu = () => {
+    setActiveIndex(selectedIndex >= 0 ? selectedIndex : 0);
+    setOpen(true);
+  };
+  const closeMenu = (refocus = true) => {
+    setOpen(false);
+    if (refocus) comboRef.current?.focus();
+  };
+
   const handleSelect = (value: string) => {
     setInternalSelected(value);
     onChange?.(value);
-    setOpen(false);
+    closeMenu();
+  };
+
+  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (disabled) return;
+    revealFocus();
+    const last = options.length - 1;
+    if (!open) {
+      if (e.key === "Enter" || e.key === " " || e.key === "ArrowDown" || e.key === "ArrowUp") {
+        e.preventDefault();
+        openMenu();
+      }
+      return;
+    }
+    switch (e.key) {
+      case "ArrowDown":
+        e.preventDefault();
+        setActiveIndex((i) => (i >= last ? 0 : i + 1));
+        break;
+      case "ArrowUp":
+        e.preventDefault();
+        setActiveIndex((i) => (i <= 0 ? last : i - 1));
+        break;
+      case "Home":
+        e.preventDefault();
+        setActiveIndex(0);
+        break;
+      case "End":
+        e.preventDefault();
+        setActiveIndex(last);
+        break;
+      case "Enter":
+      case " ":
+        e.preventDefault();
+        if (activeIndex >= 0) handleSelect(options[activeIndex].value);
+        break;
+      case "Escape":
+        e.preventDefault();
+        closeMenu();
+        break;
+      case "Tab":
+        closeMenu(false);
+        break;
+    }
   };
 
   return (
@@ -136,7 +211,10 @@ export const SketchSelect = ({ options, selected: controlledSelected, onChange, 
       <div
         ref={triggerRef}
         className={disabled ? undefined : "sketch-interactive"}
-        onClick={() => !disabled && setOpen((o) => !o)}
+        onClick={() => {
+          if (disabled) return;
+          open ? closeMenu(false) : openMenu();
+        }}
         style={{
           position: "relative",
           display: "block",
@@ -150,11 +228,20 @@ export const SketchSelect = ({ options, selected: controlledSelected, onChange, 
           height={triggerSize.h}
           style={{ position: "absolute", top: 0, left: 0, pointerEvents: "none" }}
         />
+        <SketchFocusHalo visible={keyboardFocus} overhang={2} />
         <div
+          ref={comboRef}
           role="combobox"
+          tabIndex={disabled ? -1 : 0}
           aria-expanded={open}
           aria-haspopup="listbox"
-          aria-controls={`sketch-select-list-${id}`}
+          aria-controls={listId}
+          aria-activedescendant={open && activeIndex >= 0 ? optionId(activeIndex) : undefined}
+          aria-label={ariaLabel}
+          aria-labelledby={ariaLabelledby}
+          aria-disabled={disabled || undefined}
+          onKeyDown={onKeyDown}
+          {...focusBind}
           style={{
             position: "relative",
             display: "flex",
@@ -166,6 +253,7 @@ export const SketchSelect = ({ options, selected: controlledSelected, onChange, 
             color: FG,
             userSelect: "none",
             minWidth: 0,
+            outline: "none",
           }}
         >
           <span style={{ overflow: "hidden", whiteSpace: "nowrap", flex: 1 }}>
@@ -201,23 +289,28 @@ export const SketchSelect = ({ options, selected: controlledSelected, onChange, 
           >
             <RoughPanel>
               <div
-                id={`sketch-select-list-${id}`}
+                id={listId}
                 role="listbox"
                 style={{ fontFamily: "inherit", fontSize: 14, color: FG }}
               >
-                {options.map((opt) => {
+                {options.map((opt, i) => {
                   const isSelected = opt.value === selected;
+                  const isActive = i === activeIndex;
                   return (
                     <div
                       key={opt.value}
+                      id={optionId(i)}
                       role="option"
                       aria-selected={isSelected}
                       className="sketch-interactive"
                       onClick={() => handleSelect(opt.value)}
+                      onMouseEnter={() => setActiveIndex(i)}
                       style={{
                         padding: "8px 12px",
                         cursor: "pointer",
                         color: isSelected ? FG : MUTED,
+                        fontWeight: isSelected ? 700 : 400,
+                        background: isActive ? fills.ghost : "transparent",
                       }}
                     >
                       {opt.label}

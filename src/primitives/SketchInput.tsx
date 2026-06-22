@@ -1,4 +1,4 @@
-import { useRef, useEffect, useState } from "react";
+import { useRef, useEffect, useState, type InputHTMLAttributes } from "react";
 import rough from "roughjs";
 import { colors, fills, strokes } from "../tokens";
 
@@ -10,9 +10,12 @@ interface SketchInputProps {
   onChange?: (value: string) => void;
   className?: string;
   style?: React.CSSProperties;
+  /** Escape hatch for native input attributes (onKeyDown, role, aria-*, etc.) —
+   *  used by composers like SketchCombobox to add keyboard + ARIA wiring. */
+  inputProps?: InputHTMLAttributes<HTMLInputElement>;
 }
 
-export const SketchInput = ({ value, placeholder, disabled, type, onChange, className, style }: SketchInputProps) => {
+export const SketchInput = ({ value, placeholder, disabled, type, onChange, className, style, inputProps }: SketchInputProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
@@ -68,6 +71,7 @@ export const SketchInput = ({ value, placeholder, disabled, type, onChange, clas
         style={{ position: "absolute", top: 0, left: 0, pointerEvents: "none" }}
       />
       <input
+        {...inputProps}
         value={current}
         placeholder={placeholder}
         disabled={disabled}

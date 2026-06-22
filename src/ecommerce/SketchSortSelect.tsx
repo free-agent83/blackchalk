@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { SketchSelect } from "../primitives";
 import { colors } from "../tokens";
 
@@ -17,6 +18,7 @@ export const SketchSortSelect = ({
   selected,
   onChange,
 }: SketchSortSelectProps) => {
+  const labelId = `sketch-sort-label-${useId().replace(/:/g, "")}`;
   return (
     <div
       style={{
@@ -26,10 +28,10 @@ export const SketchSortSelect = ({
         fontFamily: "inherit",
       }}
     >
-      <span style={{ fontSize: "0.9rem", color: colors.muted, whiteSpace: "nowrap" }}>
+      <span id={labelId} style={{ fontSize: "0.9rem", color: colors.muted, whiteSpace: "nowrap" }}>
         Sort by:
       </span>
-      <SketchSelect options={options} selected={selected} onChange={onChange} />
+      <SketchSelect options={options} selected={selected} onChange={onChange} aria-labelledby={labelId} />
     </div>
   );
 };

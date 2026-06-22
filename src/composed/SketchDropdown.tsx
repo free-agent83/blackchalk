@@ -1,12 +1,16 @@
-import { useState, useRef, useEffect, type ReactNode } from "react";
+import { useState, useRef, useEffect, type KeyboardEvent, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import rough from "roughjs";
 import { colors, strokes } from "../tokens";
 import { sketchPanelSpring } from "../animations";
+import { useKeyboardFocus } from "../_focus/useKeyboardFocus";
+import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
 
 interface SketchDropdownProps {
   trigger: ReactNode;
   children: ReactNode;
+  /** Accessible name for the trigger (e.g. when it's an icon). */
+  "aria-label"?: string;
 }
 
 function RoughFilledCard({ children, style }: { children: ReactNode; style?: React.CSSProperties }) {
@@ -55,9 +59,11 @@ function RoughFilledCard({ children, style }: { children: ReactNode; style?: Rea
   );
 }
 
-export const SketchDropdown = ({ trigger, children }: SketchDropdownProps) => {
+export const SketchDropdown = ({ trigger, children, "aria-label": ariaLabel }: SketchDropdownProps) => {
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLDivElement>(null);
+  const { keyboardFocus, focusBind, revealFocus } = useKeyboardFocus();
 
   useEffect(() => {
     if (!open) return;
@@ -70,9 +76,41 @@ export const SketchDropdown = ({ trigger, children }: SketchDropdownProps) => {
     return () => document.removeEventListener("mousedown", handleClick);
   }, [open]);
 
+  const close = (refocus = true) => {
+    setOpen(false);
+    if (refocus) triggerRef.current?.focus();
+  };
+
+  const onTriggerKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    revealFocus();
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      setOpen((v) => !v);
+    } else if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setOpen(true);
+    } else if (e.key === "Escape" && open) {
+      e.preventDefault();
+      close();
+    }
+  };
+
   return (
     <div ref={containerRef} style={{ position: "relative", display: "inline-block" }}>
-      <div className="sketch-interactive" onClick={() => setOpen((v) => !v)} style={{ cursor: "pointer" }}>
+      <div
+        ref={triggerRef}
+        className="sketch-interactive"
+        role="button"
+        tabIndex={0}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label={ariaLabel}
+        onClick={() => setOpen((v) => !v)}
+        onKeyDown={onTriggerKeyDown}
+        {...focusBind}
+        style={{ position: "relative", cursor: "pointer", outline: "none" }}
+      >
+        <SketchFocusHalo visible={keyboardFocus} overhang={3} />
         {trigger}
       </div>
       <AnimatePresence>
@@ -93,7 +131,14 @@ export const SketchDropdown = ({ trigger, children }: SketchDropdownProps) => {
           >
             <RoughFilledCard style={{ padding: "6px 0" }}>
               <div
+                role="menu"
                 onClick={() => setOpen(false)}
+                onKeyDown={(e) => {
+                  if (e.key === "Escape") {
+                    e.preventDefault();
+                    close();
+                  }
+                }}
                 style={{
                   display: "flex",
                   flexDirection: "column",
