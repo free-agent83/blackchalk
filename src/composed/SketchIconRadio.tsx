@@ -34,6 +34,7 @@ export const SketchIconRadio = forwardRef<HTMLDivElement, SketchIconRadioProps>(
         elevation={checked ? 2 : 1}
         fill={checked ? colors.light : undefined}
         className="sketch-interactive"
+        padding={0}
         style={{ cursor: "pointer", minWidth: 80 }}
         onClick={() => onChange?.(value)}
       >
@@ -41,7 +42,9 @@ export const SketchIconRadio = forwardRef<HTMLDivElement, SketchIconRadioProps>(
           ref={ref}
           role="radio"
           aria-checked={checked}
-          tabIndex={tabIndex}
+          // Standalone (outside a group) defaults to a tab stop; the group sets
+          // an explicit roving tabindex (0 for the checked option, -1 otherwise).
+          tabIndex={tabIndex ?? 0}
           onKeyDown={handleKeyDown}
           {...focusBind}
           style={{

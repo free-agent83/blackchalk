@@ -6,6 +6,7 @@ import { sketchPanelSpring, sketchSpring } from "../animations";
 import { SketchIcon } from "./SketchIcon";
 import { useKeyboardFocus } from "../_focus/useKeyboardFocus";
 import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
+import { SketchRoughFill } from "../_focus/SketchRoughFill";
 
 interface SketchSelectOption {
   value: string;
@@ -306,14 +307,15 @@ export const SketchSelect = ({
                       onClick={() => handleSelect(opt.value)}
                       onMouseEnter={() => setActiveIndex(i)}
                       style={{
+                        position: "relative",
                         padding: "8px 12px",
                         cursor: "pointer",
                         color: isSelected ? FG : MUTED,
                         fontWeight: isSelected ? 700 : 400,
-                        background: isActive ? fills.ghost : "transparent",
                       }}
                     >
-                      {opt.label}
+                      <SketchRoughFill active={isActive} />
+                      <span style={{ position: "relative", zIndex: 1 }}>{opt.label}</span>
                     </div>
                   );
                 })}

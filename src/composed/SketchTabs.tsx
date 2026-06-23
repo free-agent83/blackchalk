@@ -47,8 +47,10 @@ export const SketchTabs = ({ tabs, activeIndex, onChange, "aria-label": ariaLabe
   return (
     <div style={{ fontFamily: "inherit" }}>
       {/* Horizontally scroll the tab strip when it can't fit (mobile pattern):
-          inner row is `max-content` so tabs keep their size, outer scrolls. */}
-      <div style={{ overflowX: "auto", scrollbarWidth: "none" }}>
+          inner row is `max-content` so tabs keep their size, outer scrolls.
+          NB: overflow-x:auto forces overflow-y to clip, so pad the strip to give
+          the keyboard-focus halo room on all sides instead of being cropped. */}
+      <div style={{ overflowX: "auto", scrollbarWidth: "none", padding: "5px 4px" }}>
         <div role="tablist" aria-label={ariaLabel} style={{ display: "flex", width: "max-content" }}>
           {tabs.map((tab, i) => (
             <SketchTab

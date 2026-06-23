@@ -2,7 +2,8 @@ import { useState, useRef, useEffect, useMemo, useId, type KeyboardEvent } from 
 import { AnimatePresence, motion } from "motion/react";
 import { SketchInput, SketchCard } from "../primitives";
 import { sketchPanelSpring } from "../animations";
-import { colors, fills } from "../tokens";
+import { colors } from "../tokens";
+import { SketchRoughFill } from "../_focus/SketchRoughFill";
 
 export interface SketchComboboxOption {
   label: string;
@@ -163,15 +164,16 @@ export const SketchCombobox = ({
                       onClick={() => select(opt.value)}
                       onMouseEnter={() => setActiveIndex(i)}
                       style={{
+                        position: "relative",
                         padding: "8px 10px",
                         cursor: "pointer",
                         fontSize: 14,
                         color: opt.value === currentValue ? colors.fg : colors.muted,
                         fontWeight: opt.value === currentValue ? 700 : 400,
-                        background: i === active ? fills.ghost : "transparent",
                       }}
                     >
-                      {opt.label}
+                      <SketchRoughFill active={i === active} />
+                      <span style={{ position: "relative", zIndex: 1 }}>{opt.label}</span>
                     </div>
                   ))}
                 </div>
