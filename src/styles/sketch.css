@@ -93,3 +93,17 @@
 .sketch-range-handle {
   outline: none;
 }
+
+/* CSS-driven focus halo (used when SketchFocusHalo gets no `visible` prop):
+ * hidden by default, revealed by the browser's native :focus-visible on a
+ * `.sketch-kb-focus` ancestor. The most reliable keyboard-focus cue for
+ * link-like controls. */
+.sketch-kb-focus {
+  outline: none;
+}
+.sketch-kb-focus .sketch-focus-halo {
+  opacity: 0;
+}
+.sketch-kb-focus:focus-visible .sketch-focus-halo {
+  opacity: 1;
+}

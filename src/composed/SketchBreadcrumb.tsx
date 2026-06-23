@@ -1,7 +1,6 @@
 import { useRef, useEffect, useState, type KeyboardEvent, type ReactNode } from "react";
 import rough from "roughjs";
 import { colors } from "../tokens";
-import { useKeyboardFocus } from "../_focus/useKeyboardFocus";
 import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
 
 const RoughUnderline = ({ children, color }: { children: ReactNode; color: string }) => {
@@ -50,9 +49,10 @@ interface SketchBreadcrumbProps {
 }
 
 const CrumbLink = ({ label, isLast, onClick }: { label: string; isLast: boolean; onClick: () => void }) => {
-  const { keyboardFocus, focusBind, revealFocus } = useKeyboardFocus();
+  // Native :focus-visible drives the halo here (see .sketch-kb-focus in
+  // sketch.css) — the browser's own keyboard heuristic is the most reliable cue
+  // for a link, and avoids any JS-modality edge cases.
   const onKeyDown = (e: KeyboardEvent<HTMLSpanElement>) => {
-    revealFocus();
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
       onClick();
@@ -60,13 +60,12 @@ const CrumbLink = ({ label, isLast, onClick }: { label: string; isLast: boolean;
   };
   return (
     <span
-      className="sketch-interactive"
+      className="sketch-interactive sketch-kb-focus"
       role="link"
       tabIndex={0}
       aria-current={isLast ? "page" : undefined}
       onClick={onClick}
       onKeyDown={onKeyDown}
-      {...focusBind}
       style={{
         position: "relative",
         display: "inline-block",
@@ -76,7 +75,7 @@ const CrumbLink = ({ label, isLast, onClick }: { label: string; isLast: boolean;
         outline: "none",
       }}
     >
-      <SketchFocusHalo visible={keyboardFocus} overhang={3} />
+      <SketchFocusHalo overhang={3} />
       {isLast ? label : <RoughUnderline color={colors.fg}>{label}</RoughUnderline>}
     </span>
   );

@@ -3,8 +3,14 @@ import rough from "roughjs";
 import { colors, strokes } from "../tokens";
 
 interface SketchFocusHaloProps {
-  /** Driven by useKeyboardFocus — shown only on keyboard focus. */
-  visible: boolean;
+  /**
+   * Driven by useKeyboardFocus — shown only on keyboard focus. Omit it entirely
+   * to let CSS control visibility instead: the halo carries the
+   * `sketch-focus-halo` class (hidden by default), and a `:focus-visible` rule on
+   * an ancestor reveals it. Use the CSS mode for native-ish controls (links) where
+   * the browser's own keyboard heuristic is the most reliable.
+   */
+  visible?: boolean;
   /** Outline shape around the focusable element. */
   shape?: "rect" | "circle";
   /** How far the halo overhangs the element on every side, in px. */
@@ -75,13 +81,16 @@ export const SketchFocusHalo = ({
       height={h}
       aria-hidden="true"
       focusable="false"
+      className="sketch-focus-halo"
       style={{
         position: "absolute",
         top: -overhang,
         left: -overhang,
         display: "block",
         pointerEvents: "none",
-        opacity: visible ? 1 : 0,
+        // JS-driven mode sets opacity inline; CSS mode (visible omitted) leaves it
+        // to the .sketch-focus-halo / :focus-visible rules in sketch.css.
+        ...(visible === undefined ? {} : { opacity: visible ? 1 : 0 }),
       }}
     />
   );
