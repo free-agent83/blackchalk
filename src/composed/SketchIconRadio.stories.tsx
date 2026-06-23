@@ -11,27 +11,43 @@ export default meta;
 
 type Story = StoryObj<typeof SketchIconRadio>;
 
+// A single, standalone SketchIconRadio (the atom). Keyboard: Tab to focus,
+// Space/Enter to select. Arrow-key navigation belongs to the group (see Pair) —
+// a lone radio has no siblings to rove between.
 export const Single: Story = {
+  render: () => {
+    const Wrapper = () => {
+      const [on, setOn] = useState(true);
+      return (
+        <SketchIconRadio
+          icon={<SketchIcon name="star" size={22} />}
+          label="Starred"
+          value="a"
+          checked={on}
+          onChange={() => setOn((v) => !v)}
+        />
+      );
+    };
+    return <Wrapper />;
+  },
+};
+
+// Two options as a proper radiogroup — Tab to focus the selected one, then
+// arrow keys move the selection between them (roving tabindex).
+export const Pair: Story = {
   render: () => {
     const Wrapper = () => {
       const [value, setValue] = useState("a");
       return (
-        <div style={{ display: "flex", gap: 8 }}>
-          <SketchIconRadio
-            icon={<SketchIcon name="star" size={22} />}
-            label="Starred"
-            value="a"
-            checked={value === "a"}
-            onChange={setValue}
-          />
-          <SketchIconRadio
-            icon={<SketchIcon name="bookmark" size={22} />}
-            label="Saved"
-            value="b"
-            checked={value === "b"}
-            onChange={setValue}
-          />
-        </div>
+        <SketchIconRadioGroup
+          name="bookmark-type"
+          value={value}
+          onChange={setValue}
+          options={[
+            { icon: <SketchIcon name="star" size={22} />, label: "Starred", value: "a" },
+            { icon: <SketchIcon name="bookmark" size={22} />, label: "Saved", value: "b" },
+          ]}
+        />
       );
     };
     return <Wrapper />;
