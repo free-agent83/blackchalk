@@ -1,7 +1,8 @@
 import type { KeyboardEvent, ReactNode } from "react";
-import { colors } from "../tokens";
+import { colors, fills } from "../tokens";
 import { useKeyboardFocus } from "../_focus/useKeyboardFocus";
 import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
+import { SketchRoughFill } from "../_focus/SketchRoughFill";
 
 interface SketchListItemProps {
   children?: ReactNode;
@@ -35,17 +36,18 @@ export const SketchListItem = ({ children, onClick, active }: SketchListItemProp
         position: "relative",
         padding: "10px 14px",
         cursor: interactive ? "pointer" : "default",
-        backgroundColor: active ? colors.light : "transparent",
         color: colors.fg,
         fontFamily: "inherit",
         fontSize: "0.95rem",
-        display: "flex",
-        alignItems: "center",
         outline: "none",
       }}
     >
+      {/* Active row highlight — rough-edged fill, never a flat CSS rectangle. */}
+      <SketchRoughFill active={!!active} fill={fills.light} />
       {interactive && <SketchFocusHalo visible={keyboardFocus} overhang={2} />}
-      {children}
+      <span style={{ position: "relative", zIndex: 1, display: "flex", alignItems: "center", width: "100%" }}>
+        {children}
+      </span>
     </div>
   );
 };
