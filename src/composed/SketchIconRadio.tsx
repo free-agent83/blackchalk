@@ -59,7 +59,7 @@ export const SketchIconRadio = forwardRef<HTMLDivElement, SketchIconRadioProps>(
             outline: "none",
           }}
         >
-          <SketchFocusHalo visible={keyboardFocus} overhang={5} />
+          <SketchFocusHalo visible={keyboardFocus} overhang={3} />
           <span style={{ display: "flex", fontSize: "1.4rem" }}>{icon}</span>
           <span>{label}</span>
         </div>

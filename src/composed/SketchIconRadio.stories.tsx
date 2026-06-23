@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
+import { SketchIcon } from "../primitives";
 import { SketchIconRadio, SketchIconRadioGroup } from "./SketchIconRadio";
 
 const meta: Meta<typeof SketchIconRadio> = {
@@ -17,15 +18,15 @@ export const Single: Story = {
       return (
         <div style={{ display: "flex", gap: 8 }}>
           <SketchIconRadio
-            icon={<span>★</span>}
+            icon={<SketchIcon name="star" size={22} />}
             label="Starred"
             value="a"
             checked={value === "a"}
             onChange={setValue}
           />
           <SketchIconRadio
-            icon={<span>☁</span>}
-            label="Cloud"
+            icon={<SketchIcon name="bookmark" size={22} />}
+            label="Saved"
             value="b"
             checked={value === "b"}
             onChange={setValue}
@@ -47,9 +48,9 @@ export const Group: Story = {
           value={value}
           onChange={setValue}
           options={[
-            { icon: <span>▦</span>, label: "Grid", value: "grid" },
-            { icon: <span>≣</span>, label: "List", value: "list" },
-            { icon: <span>▭</span>, label: "Cards", value: "cards" },
+            { icon: <SketchIcon name="grid" size={22} />, label: "Grid", value: "grid" },
+            { icon: <SketchIcon name="list" size={22} />, label: "List", value: "list" },
+            { icon: <SketchIcon name="layout" size={22} />, label: "Cards", value: "cards" },
           ]}
         />
       );

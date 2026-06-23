@@ -69,6 +69,7 @@ const CrumbLink = ({ label, isLast, onClick }: { label: string; isLast: boolean;
       {...focusBind}
       style={{
         position: "relative",
+        display: "inline-block",
         cursor: "pointer",
         color: colors.fg,
         fontWeight: isLast ? 700 : 400,

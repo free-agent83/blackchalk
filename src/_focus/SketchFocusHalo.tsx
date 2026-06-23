@@ -14,31 +14,46 @@ interface SketchFocusHaloProps {
 
 /**
  * Hand-drawn monochrome keyboard-focus halo — the on-brand replacement for the
- * browser's default focus ring. Absolutely positioned to overhang its
- * `position: relative` parent; self-measures and redraws on resize so it fits
- * any control width. Visibility is instant (no transition), matching the rest of
- * the sketch system. Mark the parent `position: relative` and ensure it does not
- * clip overflow.
+ * browser's default focus ring. Renders inside a `position: relative` focusable
+ * element and tightly wraps it: it measures the PARENT's border box (an inline
+ * <svg> has no reliable intrinsic size of its own, so we never size off the svg)
+ * and draws an explicit-size rough rectangle/circle `overhang` px larger on every
+ * side. Visibility is instant, matching the rest of the sketch system. The parent
+ * must be `position: relative` and must not clip overflow.
  */
 export const SketchFocusHalo = ({
   visible,
   shape = "rect",
-  overhang = 4,
+  overhang = 3,
   roughness = 1.8,
 }: SketchFocusHaloProps) => {
   const svgRef = useRef<SVGSVGElement>(null);
+  // Measured size of the parent's border box.
   const [size, setSize] = useState({ w: 0, h: 0 });
 
   useEffect(() => {
-    const el = svgRef.current;
-    if (!el) return;
-    const ro = new ResizeObserver(([entry]) => {
-      const { width, height } = entry.contentRect;
-      setSize({ w: Math.round(width), h: Math.round(height) });
-    });
-    ro.observe(el);
-    return () => ro.disconnect();
+    const svg = svgRef.current;
+    const parent = svg?.parentElement;
+    if (!parent) return;
+    let cancelled = false;
+    const measure = () => {
+      if (cancelled) return;
+      const r = parent.getBoundingClientRect();
+      setSize({ w: Math.ceil(r.width), h: Math.ceil(r.height) });
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(parent);
+    // Re-measure once the handwriting font settles — the swap reflows text width.
+    if (document.fonts?.ready) document.fonts.ready.then(measure);
+    return () => {
+      cancelled = true;
+      ro.disconnect();
+    };
   }, []);
+
+  const w = size.w + overhang * 2;
+  const h = size.h + overhang * 2;
 
   useEffect(() => {
     const svg = svgRef.current;
@@ -47,20 +62,23 @@ export const SketchFocusHalo = ({
     const rc = rough.svg(svg);
     const opts = { roughness, fill: "none", stroke: colors.fg, strokeWidth: strokes.surface };
     if (shape === "circle") {
-      svg.appendChild(rc.circle(size.w / 2, size.h / 2, Math.min(size.w, size.h) - 2, opts));
+      svg.appendChild(rc.circle(w / 2, h / 2, Math.min(w, h) - 2, opts));
     } else {
-      svg.appendChild(rc.rectangle(1, 1, size.w - 2, size.h - 2, opts));
+      svg.appendChild(rc.rectangle(1, 1, w - 2, h - 2, opts));
     }
-  }, [size.w, size.h, shape, roughness]);
+  }, [w, h, size.w, size.h, shape, roughness]);
 
   return (
     <svg
       ref={svgRef}
+      width={w}
+      height={h}
       aria-hidden="true"
       focusable="false"
       style={{
         position: "absolute",
-        inset: -overhang,
+        top: -overhang,
+        left: -overhang,
         display: "block",
         pointerEvents: "none",
         opacity: visible ? 1 : 0,
