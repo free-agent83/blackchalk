@@ -2,6 +2,7 @@ import { useState } from "react";
 import { SketchIcon, SketchDivider } from "../primitives";
 import type { IconName } from "../primitives/icon-paths";
 import { colors } from "../tokens";
+import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
 
 export interface SketchTabBarItem {
   icon: IconName;
@@ -39,8 +40,9 @@ export const SketchTabBar = ({ items, activeIndex = 0, onChange, style }: Sketch
               type="button"
               onClick={() => select(i)}
               aria-current={active ? "page" : undefined}
-              className="sketch-interactive"
+              className="sketch-interactive sketch-kb-focus"
               style={{
+                position: "relative",
                 flex: 1,
                 display: "flex",
                 flexDirection: "column",
@@ -55,6 +57,7 @@ export const SketchTabBar = ({ items, activeIndex = 0, onChange, style }: Sketch
                 opacity: active ? 1 : 0.75,
               }}
             >
+              <SketchFocusHalo overhang={2} />
               <SketchIcon name={item.icon} size={22} aria-hidden />
               <span style={{ fontSize: "0.7rem", fontWeight: active ? 700 : 400 }}>{item.label}</span>
             </button>

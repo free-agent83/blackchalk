@@ -1,6 +1,7 @@
 import { useRef, useEffect, useState, type ReactNode, type MouseEventHandler } from "react";
 import rough from "roughjs";
 import { colors, fills, strokes } from "../tokens";
+import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
 
 export type ButtonVariant = "primary" | "secondary" | "tertiary";
 
@@ -68,7 +69,7 @@ function PrimaryButton({
       ref={containerRef}
       disabled={disabled}
       onClick={onClick as MouseEventHandler<HTMLButtonElement>}
-      className={`sketch-interactive sketch-btn-primary${className ? ` ${className}` : ""}`}
+      className={`sketch-interactive sketch-btn-primary sketch-kb-focus${className ? ` ${className}` : ""}`}
       style={{
         position: "relative",
         cursor: disabled ? "default" : "pointer",
@@ -86,6 +87,7 @@ function PrimaryButton({
         height={size.h || 0}
         style={{ position: "absolute", top: 0, left: 0, pointerEvents: "none" }}
       />
+      {!disabled && <SketchFocusHalo overhang={3} />}
       <div
         style={{
           position: "relative",
@@ -157,7 +159,7 @@ function SecondaryButton({
       ref={containerRef}
       disabled={disabled}
       onClick={onClick as MouseEventHandler<HTMLButtonElement>}
-      className={`sketch-interactive${className ? ` ${className}` : ""}`}
+      className={`sketch-interactive sketch-kb-focus${className ? ` ${className}` : ""}`}
       style={{
         position: "relative",
         cursor: disabled ? "default" : "pointer",
@@ -175,6 +177,7 @@ function SecondaryButton({
         height={size.h || 0}
         style={{ position: "absolute", top: 0, left: 0, pointerEvents: "none" }}
       />
+      {!disabled && <SketchFocusHalo overhang={3} />}
       <div
         style={{
           position: "relative",
@@ -209,8 +212,9 @@ function TertiaryButton({
     <button
       disabled={disabled}
       onClick={onClick as MouseEventHandler<HTMLButtonElement>}
-      className={`sketch-interactive${className ? ` ${className}` : ""}`}
+      className={`sketch-interactive sketch-kb-focus${className ? ` ${className}` : ""}`}
       style={{
+        position: "relative",
         cursor: disabled ? "default" : "pointer",
         border: "none",
         background: "none",
@@ -227,6 +231,7 @@ function TertiaryButton({
         ...style,
       }}
     >
+      {!disabled && <SketchFocusHalo overhang={2} />}
       {children}
     </button>
   );

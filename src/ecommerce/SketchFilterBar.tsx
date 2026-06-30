@@ -1,6 +1,7 @@
 import { useRef, useEffect, useState } from "react";
 import rough from "roughjs";
 import { colors, strokes } from "../tokens";
+import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
 
 interface FilterChip {
   label: string;
@@ -49,7 +50,8 @@ function ChipButton({ label, active, onClick }: FilterChip) {
     <button
       ref={ref}
       onClick={onClick}
-      className="sketch-interactive"
+      aria-pressed={active}
+      className="sketch-interactive sketch-kb-focus"
       style={{
         position: "relative",
         border: "none",
@@ -68,6 +70,7 @@ function ChipButton({ label, active, onClick }: FilterChip) {
         height={size.h || 0}
         style={{ position: "absolute", top: 0, left: 0, pointerEvents: "none" }}
       />
+      <SketchFocusHalo overhang={3} />
       <span style={{ position: "relative", display: "inline-block", padding: "6px 14px", fontWeight: active ? 700 : 400 }}>
         {label}
       </span>
