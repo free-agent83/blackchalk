@@ -3,6 +3,8 @@ import { AnimatePresence, motion } from "motion/react";
 import rough from "roughjs";
 import { colors, fills, strokes } from "../tokens";
 import { sketchSpring } from "../animations";
+import { useKeyboardFocus } from "../_focus/useKeyboardFocus";
+import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
 
 interface SketchCheckboxProps {
   checked?: boolean;
@@ -69,8 +71,11 @@ export const SketchCheckbox = ({ checked, disabled, onChange, className, style }
     onChange?.(next);
   };
 
+  const { keyboardFocus, focusBind, revealFocus } = useKeyboardFocus();
+
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (disabled) return;
+    revealFocus();
     if (e.key === " " || e.key === "Enter") {
       e.preventDefault();
       toggle();
@@ -85,6 +90,7 @@ export const SketchCheckbox = ({ checked, disabled, onChange, className, style }
       tabIndex={disabled ? -1 : 0}
       onClick={toggle}
       onKeyDown={onKeyDown}
+      {...focusBind}
       className={`sketch-interactive${className ? ` ${className}` : ""}`}
       style={{
         position: "relative",
@@ -92,10 +98,12 @@ export const SketchCheckbox = ({ checked, disabled, onChange, className, style }
         width: 24,
         height: 24,
         cursor: disabled ? "default" : "pointer",
+        outline: "none",
         ...(disabled ? { opacity: 0.45 } : {}),
         ...style,
       }}
     >
+      {!disabled && <SketchFocusHalo visible={keyboardFocus} overhang={3} />}
       <svg
         ref={boxRef}
         width={24}

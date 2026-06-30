@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import rough from "roughjs";
 import { colors, fills, strokes } from "../tokens";
+import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
 
 // Hand-drawn radio mark: a rough outer circle, with a filled inner dot when selected.
 function RadioMark({ checked }: { checked: boolean }) {
@@ -82,7 +83,7 @@ export const SketchRadioGroup = ({ name, options, value, onChange, orientation =
         return (
         <label
           key={opt.value}
-          className="sketch-interactive"
+          className="sketch-interactive sketch-kb-focus"
           style={{
             display: "flex",
             alignItems: "center",
@@ -100,7 +101,13 @@ export const SketchRadioGroup = ({ name, options, value, onChange, orientation =
             onChange={() => select(opt.value)}
             style={{ position: "absolute", opacity: 0, width: 0, height: 0 }}
           />
-          <RadioMark checked={checked} />
+          {/* The real <input> is visually hidden, so the keyboard-focus halo
+              renders around the hand-drawn mark instead (revealed via the
+              input's :focus-visible — see .sketch-kb-focus in sketch.css). */}
+          <span style={{ position: "relative", display: "inline-flex", flexShrink: 0 }}>
+            <SketchFocusHalo shape="circle" overhang={3} />
+            <RadioMark checked={checked} />
+          </span>
           <span style={{ color: colors.fg }}>{opt.label}</span>
         </label>
       );
