@@ -37,11 +37,17 @@ land. The loop escalates here instead of guessing._
 - _(resolved 2026-06-30: SketchTabBar contrast → darkened shared `--sketch-muted`
   to 0.55 + removed the local inactive-tab opacity over-fade; SketchTab role →
   wrapped the demo in a `role="tablist"`. Both committed, axe-green.)_
-- **SketchScrollRow focus halo (non-blocking, still open)** — PASSES axe + keyboard + vision-
-  judge, committed. But the vision-judge + maker both note the full-row hand-drawn
-  halo encloses dead space and will read as "selected region" (not "focused") if
-  the row gets very wide. Optional refinement: tighten the halo to hug the card-
-  strip height, and/or add a localized leading-edge cue for wide rows. Your call.
+- _(resolved 2026-06-30: SketchScrollRow "dead band" — investigated with DOM
+  measurement and found the halo was NOT buggy. It correctly hugs the scroll
+  region; the band was a STORY artifact — the demo's two-digit cards ("Card 10/11/
+  12") wrapped to two lines (118px) while single-digit cards were 83px, so the
+  region (and halo) sized to the tallest card and overhung the visible short ones.
+  Fixed the story (uniform single-line cards via `whiteSpace:nowrap`); halo now
+  hugs at 89px region. Component left UNCHANGED.)_
+- **Wide/uneven scroll rows (non-blocking, open)** — a genuinely full-bleed or
+  uneven-height scroll row still gets a wide/tall enclosing halo (the region's true
+  size). Now that it hugs tightly it reads as a thin focus outline, but a localized
+  leading-edge cue would be more robust for carousels. Design call if it comes up.
 
 ## Done
 _Components confirmed axe-clean (light + dark) + keyboard-operable + focus-judged,

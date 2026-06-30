@@ -16,7 +16,11 @@ export const Default: Story = {
       <SketchScrollRow>
         {Array.from({ length: 12 }).map((_, i) => (
           <div key={i} style={{ marginRight: 12 }}>
-            <SketchCard style={{ width: 120, padding: 24, textAlign: "center" }}>
+            {/* whiteSpace:nowrap keeps every card a single line so the row is a
+                uniform height — otherwise two-digit labels wrap and the taller
+                cards make the scroll region (and its focus halo) overhang the
+                shorter ones. */}
+            <SketchCard style={{ width: 120, padding: 24, textAlign: "center", whiteSpace: "nowrap" }}>
               Card {i + 1}
             </SketchCard>
           </div>
