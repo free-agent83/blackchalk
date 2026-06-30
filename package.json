@@ -25,7 +25,9 @@
     "build": "tsup",
     "typecheck": "tsc --noEmit",
     "storybook": "storybook dev -p 6006",
-    "build-storybook": "storybook build"
+    "build-storybook": "storybook build",
+    "a11y": "node scripts/a11y/discover.mjs",
+    "a11y:fast": "node scripts/a11y/discover.mjs --skip-build"
   },
   "peerDependencies": {
     "react": ">=18",
@@ -41,6 +43,8 @@
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "^4.7.0",
+    "axe-core": "^4.12.1",
+    "puppeteer-core": "^25.2.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "storybook": "^8.6.18",

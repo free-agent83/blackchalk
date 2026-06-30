@@ -1,6 +1,7 @@
 node_modules
 dist
 storybook-static
+a11y-report.json
 .vercel
 *.log
 .DS_Store
