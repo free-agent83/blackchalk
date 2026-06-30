@@ -13,9 +13,9 @@ and `npm run typecheck` + `npm run build` stay green.
 ## Now
 _Component(s) currently being worked. Empty = idle / awaiting a human go-ahead._
 
-- **Batch 2 (structural/keyboard):** SketchDropdown, SketchDatePicker,
-  SketchScrollRow, SketchAlert — about to run maker→checker→vision-judge.
-- Deferred pending design calls: SketchTabBar, SketchTab (see "Waiting on me").
+- **Idle.** All 10 actionable components fixed + verified + committed. Only the 2
+  deferred design-call components remain: **SketchTabBar** (contrast) and
+  **SketchTab** (role-in-isolation) — both need a human decision (see "Waiting on me").
 
 ## Queue snapshot
 _From `npm run a11y` on 2026-06-30 — 81 components, **69 pass / 12 fail**, 52 axe
@@ -25,13 +25,8 @@ violations (light + dark). Worst-first. Authoritative copy: `a11y-report.json`._
 | --- | --- | --- | --- | --- |
 | SketchTab | 10 | critical | `aria-required-parent` | DEFERRED (design call) — `role="tab"` outside a `tablist`. |
 | SketchTabBar | 6 | serious | `color-contrast` | DEFERRED (design call) — monochrome contrast. |
-| SketchDatePicker | 2 | critical | `aria-required-children` | grid/listbox missing required child roles |
-| SketchDropdown | 2 | serious | `nested-interactive` | focusable nested inside focusable |
-| SketchScrollRow | 2 | serious | `scrollable-region-focusable` | scroll container not keyboard-reachable |
-| SketchAlert | 0 | — | _(keyboard)_ | "Error Dismissible" dismiss control has a role but is not keyboard-focusable |
 
-Remaining: 4 actionable (Dropdown, DatePicker, ScrollRow, Alert) + 2 deferred design
-calls (TabBar, Tab).
+Remaining: **2 deferred design calls only** (TabBar, Tab). The other 10 are Done.
 
 ## Tried
 _Approaches that FAILED — especially focus-visible attempts — so we don't repeat
@@ -48,11 +43,25 @@ land. The loop escalates here instead of guessing._
 - **SketchTab `aria-required-parent`** — is standalone `SketchTab` meant to carry
   `role="tab"` at all, or only inside `SketchTabs`? Affects whether this is a
   component fix or a story fix.
+- **SketchScrollRow focus halo (non-blocking)** — PASSES axe + keyboard + vision-
+  judge, committed. But the vision-judge + maker both note the full-row hand-drawn
+  halo encloses dead space and will read as "selected region" (not "focused") if
+  the row gets very wide. Optional refinement: tighten the halo to hug the card-
+  strip height, and/or add a localized leading-edge cue for wide rows. Your call.
 
 ## Done
 _Components confirmed axe-clean (light + dark) + keyboard-operable + focus-judged,
 committed locally. Newest first._
 
+- **2026-06-30 — structural/keyboard batch (4):** SketchDropdown (nested-interactive
+  → outer `div[role=button]` is the single control, inner trigger content wrapped
+  `inert`, named via `aria-label`), SketchDatePicker (grid→row→gridcell/columnheader,
+  dropped `aria-hidden` on headers), SketchScrollRow (scroll container now
+  `role="group"` + `tabIndex=0` + arrow-key scroll + CSS-mode focus halo),
+  SketchAlert (dismiss → real `<button aria-label="Dismiss">` with focus halo).
+  Independently re-scanned → 4/4 axe-clean light+dark; typecheck green; **vision-
+  judge confirmed the focus halo on all 4 screenshots (light+dark)**. Took 2 maker
+  passes (Dropdown name + DatePicker header roles needed a second iteration).
 - **2026-06-30 — accessible-name batch (6):** SketchInput, SketchTextarea,
   SketchSelect, SketchSlider, SketchCheckbox, SketchToast. Added `aria-label`/
   `aria-labelledby` (Input/Textarea fall back to `placeholder`; Checkbox gains a

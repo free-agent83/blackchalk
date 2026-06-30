@@ -111,7 +111,13 @@ export const SketchDropdown = ({ trigger, children, "aria-label": ariaLabel }: S
         style={{ position: "relative", cursor: "pointer", outline: "none" }}
       >
         <SketchFocusHalo visible={keyboardFocus} overhang={3} />
-        {trigger}
+        {/* The outer div is the single interactive trigger. Render the supplied
+            trigger content as inert presentation so any focusable control inside
+            it (e.g. a SketchButton's real <button>) is removed from the tab order
+            and a11y tree — otherwise axe flags nested-interactive controls. */}
+        <span inert style={{ display: "contents" }}>
+          {trigger}
+        </span>
       </div>
       <AnimatePresence>
         {open && (

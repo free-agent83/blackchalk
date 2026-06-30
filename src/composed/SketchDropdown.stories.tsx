@@ -14,7 +14,7 @@ type Story = StoryObj<typeof SketchDropdown>;
 export const Default: Story = {
   render: () => (
     <div style={{ padding: 24 }}>
-      <SketchDropdown trigger={<SketchButton>Options</SketchButton>}>
+      <SketchDropdown aria-label="Options" trigger={<SketchButton>Options</SketchButton>}>
         <SketchListItem onClick={() => alert("Edit")}>Edit</SketchListItem>
         <SketchListItem onClick={() => alert("Duplicate")}>Duplicate</SketchListItem>
         <SketchListItem onClick={() => alert("Delete")}>Delete</SketchListItem>

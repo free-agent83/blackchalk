@@ -88,6 +88,7 @@ const SketchDayCell = forwardRef<
       {...focusBind}
       style={{
         position: "relative",
+        width: "100%",
         textAlign: "center",
         padding: "6px 0",
         fontSize: 13,
@@ -169,6 +170,11 @@ export const SketchDatePicker = ({ value, onChange, style }: SketchDatePickerPro
     ...Array.from({ length: firstWeekday }, () => null),
     ...Array.from({ length: daysInMonth }, (_, i) => i + 1),
   ];
+  // Pad to a whole number of weeks, then chunk into rows of 7 so the grid can
+  // emit role="row" → role="gridcell" (a valid WAI-ARIA grid).
+  while (cells.length % 7 !== 0) cells.push(null);
+  const weeks: (number | null)[][] = [];
+  for (let i = 0; i < cells.length; i += 7) weeks.push(cells.slice(i, i + 7));
 
   // Roving tabindex: the focused day, else the selected day in view, else day 1.
   const selectedDayInView =
@@ -259,31 +265,44 @@ export const SketchDatePicker = ({ value, onChange, style }: SketchDatePickerPro
         <NavButton icon="chevron-right" onClick={() => step(1)} label="Next month" />
       </div>
 
-      <div role="grid" style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 2 }}>
-        {WEEKDAYS.map((d, i) => (
-          <div key={`wd-${i}`} aria-hidden="true" style={{ textAlign: "center", fontSize: 11, color: colors.muted, padding: "2px 0" }}>
-            {d}
+      <div role="grid" style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+        {/* Weekday header — a grid row of column headers (a grid's direct
+            children must be rows; days live in gridcells inside rows). */}
+        <div role="row" style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 2 }}>
+          {WEEKDAYS.map((d, i) => (
+            <div
+              key={`wd-${i}`}
+              role="columnheader"
+              style={{ textAlign: "center", fontSize: 11, color: colors.muted, padding: "2px 0" }}
+            >
+              {d}
+            </div>
+          ))}
+        </div>
+        {weeks.map((week, wi) => (
+          <div key={`w-${wi}`} role="row" style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 2 }}>
+            {week.map((day, di) => {
+              if (day === null) return <div key={`b-${wi}-${di}`} role="gridcell" />;
+              const date = new Date(view.year, view.month, day);
+              const selected = currentValue ? sameDay(date, currentValue) : false;
+              return (
+                <div key={`d-${day}`} role="gridcell" style={{ display: "flex" }}>
+                  <SketchDayCell
+                    ref={(el) => {
+                      cellRefs.current.set(day, el);
+                    }}
+                    day={day}
+                    date={date}
+                    selected={selected}
+                    tabIndex={day === rovingDay ? 0 : -1}
+                    onPick={pick}
+                    onKeyDown={onCellKeyDown(day)}
+                  />
+                </div>
+              );
+            })}
           </div>
         ))}
-        {cells.map((day, i) => {
-          if (day === null) return <div key={`b-${i}`} />;
-          const date = new Date(view.year, view.month, day);
-          const selected = currentValue ? sameDay(date, currentValue) : false;
-          return (
-            <SketchDayCell
-              key={`d-${day}`}
-              ref={(el) => {
-                cellRefs.current.set(day, el);
-              }}
-              day={day}
-              date={date}
-              selected={selected}
-              tabIndex={day === rovingDay ? 0 : -1}
-              onPick={pick}
-              onKeyDown={onCellKeyDown(day)}
-            />
-          );
-        })}
       </div>
     </SketchCard>
   );

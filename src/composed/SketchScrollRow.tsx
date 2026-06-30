@@ -1,13 +1,16 @@
-import { useRef, useState, useEffect, useCallback, type ReactNode, type RefCallback, type MutableRefObject } from "react";
+import { useRef, useState, useEffect, useCallback, type KeyboardEvent, type ReactNode, type RefCallback, type MutableRefObject } from "react";
 import { colors } from "../tokens";
+import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
 
 interface SketchScrollRowProps {
   children: ReactNode;
   scrollRef?: MutableRefObject<HTMLDivElement | null> | RefCallback<HTMLDivElement | null>;
   onScroll?: (e: Event) => void;
+  /** Accessible name for the scrollable region (keyboard users tab to it). */
+  "aria-label"?: string;
 }
 
-export const SketchScrollRow = ({ children, scrollRef: externalRef, onScroll }: SketchScrollRowProps) => {
+export const SketchScrollRow = ({ children, scrollRef: externalRef, onScroll, "aria-label": ariaLabel = "Scrollable row" }: SketchScrollRowProps) => {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
@@ -91,17 +94,48 @@ export const SketchScrollRow = ({ children, scrollRef: externalRef, onScroll }: 
     });
   }, []);
 
+  const handleKeyDown = useCallback((e: KeyboardEvent<HTMLDivElement>) => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const page = el.clientWidth * 0.8;
+    let delta = 0;
+    if (e.key === "ArrowRight") delta = 60;
+    else if (e.key === "ArrowLeft") delta = -60;
+    else if (e.key === "PageDown") delta = page;
+    else if (e.key === "PageUp") delta = -page;
+    else if (e.key === "Home") {
+      e.preventDefault();
+      el.scrollTo({ left: 0, behavior: "smooth" });
+      return;
+    } else if (e.key === "End") {
+      e.preventDefault();
+      el.scrollTo({ left: el.scrollWidth, behavior: "smooth" });
+      return;
+    } else return;
+    e.preventDefault();
+    el.scrollBy({ left: delta, behavior: "smooth" });
+  }, []);
+
   return (
-    <div style={{ position: "relative" }}>
+    // `.sketch-kb-focus` reveals the hand-drawn halo on this wrapper via
+    // `:has(:focus-visible)` when the (focusable) scroll container is keyboard-
+    // focused — the wrapper doesn't clip, so the halo can overhang the row.
+    <div className="sketch-kb-focus" style={{ position: "relative" }}>
+      <SketchFocusHalo overhang={4} />
       <div
         ref={scrollRef}
         onClick={handleClick}
+        onKeyDown={handleKeyDown}
+        role="group"
+        aria-label={ariaLabel}
+        tabIndex={0}
         style={{
           overflowX: "auto",
           overflowY: "hidden",
           scrollbarWidth: "none",
           msOverflowStyle: "none",
           paddingBottom: 6,
+          outline: "none",
         } as React.CSSProperties}
       >
         <div style={{ display: "flex", flexWrap: "nowrap", width: "max-content" }}>

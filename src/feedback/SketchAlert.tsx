@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { SketchCard, SketchIcon } from "../primitives";
 import type { IconName } from "../primitives/icon-paths";
 import { colors, fills } from "../tokens";
+import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
 
 export type SketchAlertVariant = "info" | "success" | "warning" | "error";
 
@@ -42,15 +43,30 @@ export const SketchAlert = ({ variant = "info", title, children, icon, onClose, 
         {children && <div style={{ color: colors.muted, fontSize: "0.9rem", lineHeight: 1.4 }}>{children}</div>}
       </div>
       {onClose && (
-        <span
-          className="sketch-interactive"
+        // eslint-disable-next-line no-restricted-syntax
+        <button
+          type="button"
+          className="sketch-interactive sketch-kb-focus"
           onClick={onClose}
-          role="button"
           aria-label="Dismiss"
-          style={{ cursor: "pointer", color: colors.muted, lineHeight: 1, flexShrink: 0 }}
+          style={{
+            position: "relative",
+            display: "inline-flex",
+            alignItems: "center",
+            border: "none",
+            background: "none",
+            padding: 0,
+            margin: 0,
+            cursor: "pointer",
+            color: colors.muted,
+            lineHeight: 1,
+            flexShrink: 0,
+            outline: "none",
+          }}
         >
+          <SketchFocusHalo overhang={3} />
           <SketchIcon name="close" size={16} />
-        </span>
+        </button>
       )}
     </div>
   </SketchCard>
