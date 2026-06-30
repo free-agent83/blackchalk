@@ -1,9 +1,11 @@
-import { useEffect, type ReactNode } from "react";
+import { useId, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
 import { colors } from "../tokens";
-import { SketchCard } from "../primitives";
+import { SketchCard, SketchIcon } from "../primitives";
 import { sketchPanelSpring } from "../animations";
+import { useDialogA11y } from "../_focus/useDialogA11y";
+import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
 
 type DrawerSide = "left" | "right" | "bottom";
 
@@ -16,6 +18,8 @@ interface SketchDrawerProps {
   size?: number;
   title?: string;
   children?: ReactNode;
+  /** Accessible name when no `title` is shown. */
+  "aria-label"?: string;
 }
 
 const slide = (side: DrawerSide) => {
@@ -32,15 +36,10 @@ const panelPos = (side: DrawerSide, size: number): React.CSSProperties => {
 
 /** Slide-in side/bottom sheet for filters, detail panes or mobile nav. Portalled
  *  over a dimmed backdrop; closes on backdrop click or Escape. */
-export const SketchDrawer = ({ open, onClose, side = "right", size = 360, title, children }: SketchDrawerProps) => {
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
+export const SketchDrawer = ({ open, onClose, side = "right", size = 360, title, children, "aria-label": ariaLabel }: SketchDrawerProps) => {
+  const panelRef = useRef<HTMLDivElement>(null);
+  const titleId = `sketch-drawer-title-${useId().replace(/:/g, "")}`;
+  useDialogA11y(panelRef, open, onClose);
 
   const anim = slide(side);
 
@@ -56,26 +55,33 @@ export const SketchDrawer = ({ open, onClose, side = "right", size = 360, title,
           style={{ position: "fixed", inset: 0, backgroundColor: colors.overlay, zIndex: 9999, fontFamily: "inherit" }}
         >
           <motion.div
+            ref={panelRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={title ? titleId : undefined}
+            aria-label={title ? undefined : ariaLabel}
+            tabIndex={-1}
             onClick={(e) => e.stopPropagation()}
             initial={anim.initial}
             animate={anim.animate}
             exit={anim.exit}
             transition={sketchPanelSpring}
-            style={{ position: "absolute", ...panelPos(side, size) }}
+            style={{ position: "absolute", outline: "none", ...panelPos(side, size) }}
           >
             <SketchCard surface block padding={20} style={{ width: "100%", height: "100%", boxSizing: "border-box", overflow: "auto" }}>
               {title && (
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
-                  <span style={{ fontSize: "1.15rem", fontWeight: 700, color: colors.fg }}>{title}</span>
-                  <span
-                    className="sketch-interactive"
+                  <span id={titleId} style={{ fontSize: "1.15rem", fontWeight: 700, color: colors.fg }}>{title}</span>
+                  {/* eslint-disable-next-line no-restricted-syntax */}
+                  <button
+                    className="sketch-interactive sketch-kb-focus"
                     onClick={onClose}
-                    role="button"
                     aria-label="Close"
-                    style={{ cursor: "pointer", fontSize: "1.3rem", color: colors.muted, lineHeight: 1, padding: "0 4px" }}
+                    style={{ position: "relative", display: "flex", alignItems: "center", cursor: "pointer", color: colors.muted, padding: 4, border: "none", background: "none" }}
                   >
-                    &times;
-                  </span>
+                    <SketchFocusHalo overhang={2} />
+                    <SketchIcon name="close" size={18} />
+                  </button>
                 </div>
               )}
               {children}

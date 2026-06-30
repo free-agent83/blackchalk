@@ -1,26 +1,25 @@
-import { useEffect, type ReactNode } from "react";
+import { useId, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
 import { colors } from "../tokens";
 import { SketchCard, SketchIcon } from "../primitives";
 import { sketchPanelSpring } from "../animations";
+import { useDialogA11y } from "../_focus/useDialogA11y";
+import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
 
 interface SketchModalProps {
   open: boolean;
   onClose: () => void;
   title?: string;
   children?: ReactNode;
+  /** Accessible name when no `title` is shown. */
+  "aria-label"?: string;
 }
 
-export const SketchModal = ({ open, onClose, title, children }: SketchModalProps) => {
-  useEffect(() => {
-    if (!open) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [open, onClose]);
+export const SketchModal = ({ open, onClose, title, children, "aria-label": ariaLabel }: SketchModalProps) => {
+  const panelRef = useRef<HTMLDivElement>(null);
+  const titleId = `sketch-modal-title-${useId().replace(/:/g, "")}`;
+  useDialogA11y(panelRef, open, onClose);
 
   return createPortal(
     <AnimatePresence>
@@ -43,11 +42,18 @@ export const SketchModal = ({ open, onClose, title, children }: SketchModalProps
           }}
         >
           <motion.div
+            ref={panelRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={title ? titleId : undefined}
+            aria-label={title ? undefined : ariaLabel}
+            tabIndex={-1}
             onClick={(e) => e.stopPropagation()}
             initial={{ opacity: 0, y: 20, scale: 0.92, rotate: -0.5 }}
             animate={{ opacity: 1, y: 0, scale: 1, rotate: 0 }}
             exit={{ opacity: 0, y: 12, scale: 0.96 }}
             transition={sketchPanelSpring}
+            style={{ outline: "none" }}
           >
             <SketchCard
               surface
@@ -68,23 +74,28 @@ export const SketchModal = ({ open, onClose, title, children }: SketchModalProps
                     marginBottom: 16,
                   }}
                 >
-                  <span style={{ fontSize: "1.15rem", fontWeight: 700, color: colors.fg }}>
+                  <span id={titleId} style={{ fontSize: "1.15rem", fontWeight: 700, color: colors.fg }}>
                     {title}
                   </span>
-                  <span
-                    className="sketch-interactive"
+                  {/* eslint-disable-next-line no-restricted-syntax */}
+                  <button
+                    className="sketch-interactive sketch-kb-focus"
                     onClick={onClose}
-                    role="button"
                     aria-label="Close"
                     style={{
+                      position: "relative",
                       cursor: "pointer",
                       display: "flex",
                       alignItems: "center",
                       padding: 4,
+                      border: "none",
+                      background: "none",
+                      color: "inherit",
                     }}
                   >
+                    <SketchFocusHalo overhang={2} />
                     <SketchIcon name="close" size={18} />
-                  </span>
+                  </button>
                 </div>
               )}
               {children}
