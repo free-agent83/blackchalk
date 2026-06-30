@@ -1,4 +1,14 @@
-import { useState, useRef, useEffect, type ReactNode } from "react";
+import {
+  useState,
+  useRef,
+  useEffect,
+  useId,
+  cloneElement,
+  isValidElement,
+  type KeyboardEvent,
+  type ReactElement,
+  type ReactNode,
+} from "react";
 import { AnimatePresence, motion } from "motion/react";
 import rough from "roughjs";
 import { colors, fills, strokes } from "../tokens";
@@ -10,6 +20,7 @@ interface SketchTooltipProps {
 }
 
 export const SketchTooltip = ({ content, children }: SketchTooltipProps) => {
+  const tooltipId = `sketch-tooltip-${useId().replace(/:/g, "")}`;
   const [visible, setVisible] = useState(false);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -24,6 +35,19 @@ export const SketchTooltip = ({ content, children }: SketchTooltipProps) => {
   const hideTip = () => {
     timeoutRef.current = setTimeout(() => setVisible(false), 100);
   };
+
+  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === "Escape" && visible) {
+      clearTimeout(timeoutRef.current);
+      setVisible(false);
+    }
+  };
+
+  // Associate the description with the actual trigger element when possible.
+  const describedChild =
+    isValidElement(children) && visible
+      ? cloneElement(children as ReactElement<{ "aria-describedby"?: string }>, { "aria-describedby": tooltipId })
+      : children;
 
   // Measure tooltip size
   useEffect(() => {
@@ -57,13 +81,18 @@ export const SketchTooltip = ({ content, children }: SketchTooltipProps) => {
     <div
       onMouseEnter={showTip}
       onMouseLeave={hideTip}
+      onFocus={showTip}
+      onBlur={hideTip}
+      onKeyDown={onKeyDown}
       style={{ position: "relative", display: "inline-block" }}
     >
-      {children}
+      {describedChild}
       <AnimatePresence>
         {visible && (
           <motion.div
             ref={containerRef}
+            role="tooltip"
+            id={tooltipId}
             initial={{ opacity: 0, x: "-50%", y: 5, scale: 0.92 }}
             animate={{ opacity: 1, x: "-50%", y: 0, scale: 1 }}
             exit={{ opacity: 0, x: "-50%", y: 3, scale: 0.96 }}

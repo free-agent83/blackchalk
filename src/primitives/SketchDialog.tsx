@@ -9,9 +9,24 @@ interface SketchDialogProps {
   children?: ReactNode;
   className?: string;
   style?: React.CSSProperties;
+  /** Accessible name for the dialog (or use aria-labelledby). */
+  "aria-label"?: string;
+  "aria-labelledby"?: string;
 }
 
-export const SketchDialog = ({ open, children, className, style }: SketchDialogProps) => {
+/**
+ * Low-level non-modal dialog shell: a centred, click-through (pointer-events:none
+ * backdrop) panel. It carries `role="dialog"` and a label, but does NOT trap focus
+ * or lock scroll — for a true modal with focus management use SketchModal.
+ */
+export const SketchDialog = ({
+  open,
+  children,
+  className,
+  style,
+  "aria-label": ariaLabel,
+  "aria-labelledby": ariaLabelledby,
+}: SketchDialogProps) => {
   return createPortal(
     <AnimatePresence>
       {open && (
@@ -31,6 +46,9 @@ export const SketchDialog = ({ open, children, className, style }: SketchDialogP
           }}
         >
           <motion.div
+            role="dialog"
+            aria-label={ariaLabel}
+            aria-labelledby={ariaLabelledby}
             initial={{ opacity: 0, y: 18, scale: 0.92, rotate: -0.4 }}
             animate={{ opacity: 1, y: 0, scale: 1, rotate: 0 }}
             exit={{ opacity: 0, y: 10, scale: 0.96 }}
