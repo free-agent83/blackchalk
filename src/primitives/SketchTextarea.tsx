@@ -1,6 +1,7 @@
 import { useRef, useEffect, useState } from "react";
 import rough from "roughjs";
 import { colors, fills, strokes } from "../tokens";
+import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
 
 interface SketchTextareaProps {
   value?: string;
@@ -53,7 +54,7 @@ export const SketchTextarea = ({ value, placeholder, disabled, rows = 4, onChang
   return (
     <div
       ref={containerRef}
-      className={`sketch-field${className ? ` ${className}` : ""}`}
+      className={`sketch-field sketch-kb-focus${className ? ` ${className}` : ""}`}
       style={{
         position: "relative",
         width: "100%",
@@ -67,6 +68,7 @@ export const SketchTextarea = ({ value, placeholder, disabled, rows = 4, onChang
         height={size.h}
         style={{ position: "absolute", top: 0, left: 0, pointerEvents: "none" }}
       />
+      {!disabled && <SketchFocusHalo overhang={4} />}
       <textarea
         value={current}
         placeholder={placeholder}

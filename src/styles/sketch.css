@@ -95,15 +95,19 @@
 }
 
 /* CSS-driven focus halo (used when SketchFocusHalo gets no `visible` prop):
- * hidden by default, revealed by the browser's native :focus-visible on a
- * `.sketch-kb-focus` ancestor. The most reliable keyboard-focus cue for
- * link-like controls. */
+ * hidden by default, revealed by the browser's native :focus-visible. The most
+ * reliable keyboard-focus cue for native/link-like controls. Two cases:
+ *   - the `.sketch-kb-focus` element is itself focusable (a link/button), or
+ *   - it wraps the focusable element (a native <input>/<textarea>) — :has().
+ * Native elements don't suffer the tabindex-div :focus-visible misfire, so this
+ * is safe for them; genuine custom <div> widgets keep the JS-hook halo. */
 .sketch-kb-focus {
   outline: none;
 }
 .sketch-kb-focus .sketch-focus-halo {
   opacity: 0;
 }
-.sketch-kb-focus:focus-visible .sketch-focus-halo {
+.sketch-kb-focus:focus-visible .sketch-focus-halo,
+.sketch-kb-focus:has(:focus-visible) .sketch-focus-halo {
   opacity: 1;
 }

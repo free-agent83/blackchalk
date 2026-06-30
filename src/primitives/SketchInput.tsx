@@ -1,6 +1,7 @@
 import { useRef, useEffect, useState, type InputHTMLAttributes } from "react";
 import rough from "roughjs";
 import { colors, fills, strokes } from "../tokens";
+import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
 
 interface SketchInputProps {
   value?: string;
@@ -56,7 +57,7 @@ export const SketchInput = ({ value, placeholder, disabled, type, onChange, clas
   return (
     <div
       ref={containerRef}
-      className={`sketch-field${className ? ` ${className}` : ""}`}
+      className={`sketch-field sketch-kb-focus${className ? ` ${className}` : ""}`}
       style={{
         position: "relative",
         width: "100%",
@@ -70,6 +71,7 @@ export const SketchInput = ({ value, placeholder, disabled, type, onChange, clas
         height={size.h}
         style={{ position: "absolute", top: 0, left: 0, pointerEvents: "none" }}
       />
+      {!disabled && <SketchFocusHalo overhang={4} />}
       <input
         {...inputProps}
         value={current}

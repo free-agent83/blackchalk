@@ -2,6 +2,7 @@ import { useRef, useEffect, useState } from "react";
 import rough from "roughjs";
 import { colors, fills, strokes } from "../tokens";
 import { SketchIcon } from "./SketchIcon";
+import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
 
 interface SketchSearchInputProps {
   value?: string;
@@ -53,7 +54,7 @@ export const SketchSearchInput = ({ value, placeholder, disabled, onChange, clas
   return (
     <div
       ref={containerRef}
-      className={`sketch-field${className ? ` ${className}` : ""}`}
+      className={`sketch-field sketch-kb-focus${className ? ` ${className}` : ""}`}
       style={{
         position: "relative",
         width: "100%",
@@ -67,6 +68,7 @@ export const SketchSearchInput = ({ value, placeholder, disabled, onChange, clas
         height={size.h}
         style={{ position: "absolute", top: 0, left: 0, pointerEvents: "none" }}
       />
+      {!disabled && <SketchFocusHalo overhang={4} />}
       <div
         style={{
           position: "relative",
@@ -76,7 +78,9 @@ export const SketchSearchInput = ({ value, placeholder, disabled, onChange, clas
           gap: 8,
         }}
       >
-        <SketchIcon name="search" size={14} />
+        <span aria-hidden="true" style={{ display: "inline-flex" }}>
+          <SketchIcon name="search" size={14} />
+        </span>
         <input
           value={current}
           placeholder={placeholder ?? "Search…"}

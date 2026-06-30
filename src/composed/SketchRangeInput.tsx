@@ -1,6 +1,7 @@
 import { useRef, useEffect, useState } from "react";
 import rough from "roughjs";
 import { colors, fills, strokes } from "../tokens";
+import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
 
 interface SketchRangeInputProps {
   min?: string;
@@ -20,12 +21,14 @@ const RangeCell = ({
   unit,
   disabled,
   onChange,
+  ariaLabel,
 }: {
   value?: string;
   placeholder?: string;
   unit?: string;
   disabled?: boolean;
   onChange?: (value: string) => void;
+  ariaLabel: string;
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
@@ -67,7 +70,7 @@ const RangeCell = ({
   return (
     <div
       ref={containerRef}
-      className="sketch-field"
+      className="sketch-field sketch-kb-focus"
       style={{
         position: "relative",
         flex: 1,
@@ -82,10 +85,12 @@ const RangeCell = ({
         height={size.h}
         style={{ position: "absolute", top: 0, left: 0, pointerEvents: "none" }}
       />
+      {!disabled && <SketchFocusHalo overhang={4} />}
       <div style={{ position: "relative", display: "flex", alignItems: "center" }}>
         <input
           value={current}
           placeholder={placeholder}
+          aria-label={ariaLabel}
           disabled={disabled}
           type="text"
           inputMode="numeric"
@@ -152,11 +157,13 @@ export const SketchRangeInput = ({
       <RangeCell
         value={min}
         placeholder={minPlaceholder}
+        ariaLabel="Minimum"
         unit={unit}
         disabled={disabled}
         onChange={onMinChange}
       />
       <span
+        aria-hidden="true"
         style={{
           fontSize: 16,
           color: colors.border,
@@ -169,6 +176,7 @@ export const SketchRangeInput = ({
       <RangeCell
         value={max}
         placeholder={maxPlaceholder}
+        ariaLabel="Maximum"
         unit={unit}
         disabled={disabled}
         onChange={onMaxChange}
