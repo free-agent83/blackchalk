@@ -11,12 +11,16 @@ interface SketchInputProps {
   onChange?: (value: string) => void;
   className?: string;
   style?: React.CSSProperties;
+  /** Accessible name for the input when there's no visible label. Falls back to
+   *  the placeholder so a static sketch (placeholder-only) is named for free. */
+  "aria-label"?: string;
+  "aria-labelledby"?: string;
   /** Escape hatch for native input attributes (onKeyDown, role, aria-*, etc.) —
    *  used by composers like SketchCombobox to add keyboard + ARIA wiring. */
   inputProps?: InputHTMLAttributes<HTMLInputElement>;
 }
 
-export const SketchInput = ({ value, placeholder, disabled, type, onChange, className, style, inputProps }: SketchInputProps) => {
+export const SketchInput = ({ value, placeholder, disabled, type, onChange, className, style, "aria-label": ariaLabel, "aria-labelledby": ariaLabelledby, inputProps }: SketchInputProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
@@ -73,6 +77,8 @@ export const SketchInput = ({ value, placeholder, disabled, type, onChange, clas
       />
       {!disabled && <SketchFocusHalo overhang={4} />}
       <input
+        aria-label={ariaLabel ?? (ariaLabelledby ? undefined : placeholder)}
+        aria-labelledby={ariaLabelledby}
         {...inputProps}
         value={current}
         placeholder={placeholder}

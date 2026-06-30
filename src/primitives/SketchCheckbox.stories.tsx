@@ -11,20 +11,20 @@ export default meta;
 type Story = StoryObj<typeof SketchCheckbox>;
 
 export const Unchecked: Story = {
-  args: { checked: false },
+  args: { checked: false, label: "Subscribe to newsletter" },
 };
 
 export const Checked: Story = {
-  args: { checked: true },
+  args: { checked: true, label: "Subscribe to newsletter" },
 };
 
 export const Disabled: Story = {
-  args: { checked: true, disabled: true },
+  args: { checked: true, disabled: true, label: "Subscribe to newsletter" },
 };
 
 export const Controlled: Story = {
   render: () => {
     const [checked, setChecked] = useState(false);
-    return <SketchCheckbox checked={checked} onChange={setChecked} />;
+    return <SketchCheckbox checked={checked} onChange={setChecked} label="Accept terms" />;
   },
 };

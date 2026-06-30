@@ -11,12 +11,15 @@ interface SketchSliderProps {
   onChange?: (value: number) => void;
   className?: string;
   style?: React.CSSProperties;
+  /** Accessible name for the slider — sliders rarely have a visible label. */
+  "aria-label"?: string;
+  "aria-labelledby"?: string;
 }
 
 const TRACK_Y = 14;
 const TRACK_H = 10;
 
-export const SketchSlider = ({ value, min, max, onChange, className, style }: SketchSliderProps) => {
+export const SketchSlider = ({ value, min, max, onChange, className, style, "aria-label": ariaLabel, "aria-labelledby": ariaLabelledby }: SketchSliderProps) => {
   const rootRef = useRef<HTMLDivElement>(null);
   const trackSvgRef = useRef<SVGSVGElement>(null);
   const fillSvgRef = useRef<SVGSVGElement>(null);
@@ -145,6 +148,8 @@ export const SketchSlider = ({ value, min, max, onChange, className, style }: Sk
       <div
         ref={rootRef}
         role="slider"
+        aria-label={ariaLabel}
+        aria-labelledby={ariaLabelledby}
         aria-valuemin={minValue}
         aria-valuemax={maxValue}
         aria-valuenow={Math.round(clamped)}

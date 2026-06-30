@@ -18,7 +18,7 @@ const options = [
 ];
 
 export const Default: Story = {
-  args: { options, selected: "apple" },
+  args: { options, selected: "apple", "aria-label": "Fruit" },
   render: (args) => (
     <div style={{ width: 240 }}>
       <SketchSelect {...args} />
@@ -27,7 +27,7 @@ export const Default: Story = {
 };
 
 export const Disabled: Story = {
-  args: { options, selected: "banana", disabled: true },
+  args: { options, selected: "banana", disabled: true, "aria-label": "Fruit" },
   render: (args) => (
     <div style={{ width: 240 }}>
       <SketchSelect {...args} />
@@ -40,7 +40,7 @@ export const Controlled: Story = {
     const [selected, setSelected] = useState("cherry");
     return (
       <div style={{ width: 240 }}>
-        <SketchSelect options={options} selected={selected} onChange={setSelected} />
+        <SketchSelect options={options} selected={selected} onChange={setSelected} aria-label="Fruit" />
       </div>
     );
   },

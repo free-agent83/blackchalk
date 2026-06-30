@@ -13,9 +13,9 @@ and `npm run typecheck` + `npm run build` stay green.
 ## Now
 _Component(s) currently being worked. Empty = idle / awaiting a human go-ahead._
 
-- Harness built and first discovery scan run. **No component fixes started yet** —
-  awaiting human go-ahead on whether to begin the maker→checker→vision-judge loop
-  and in what order. See the queue snapshot below + `a11y-report.json`.
+- **Batch 2 (structural/keyboard):** SketchDropdown, SketchDatePicker,
+  SketchScrollRow, SketchAlert — about to run maker→checker→vision-judge.
+- Deferred pending design calls: SketchTabBar, SketchTab (see "Waiting on me").
 
 ## Queue snapshot
 _From `npm run a11y` on 2026-06-30 — 81 components, **69 pass / 12 fail**, 52 axe
@@ -23,22 +23,15 @@ violations (light + dark). Worst-first. Authoritative copy: `a11y-report.json`._
 
 | Component | axe | worst | rule(s) | note |
 | --- | --- | --- | --- | --- |
-| SketchTab | 10 | critical | `aria-required-parent` | + keyboard-unreachable. Likely partly a **story-isolation artifact** — a `role="tab"` rendered outside a `tablist`. Decide: wrap the story in a tablist, or rethink standalone `SketchTab`'s role. |
-| SketchCheckbox | 8 | serious | `aria-toggle-field-name` | checkbox has no accessible name |
-| SketchTabBar | 6 | serious | `color-contrast` | monochrome text/contrast fails — may force a token/design call |
-| SketchSelect | 6 | serious | `aria-input-field-name` | combobox/select missing accessible name |
-| SketchSlider | 6 | serious | `aria-input-field-name` | slider missing accessible name |
-| SketchInput | 4 | critical | `label` | input not associated with a label |
-| SketchTextarea | 4 | critical | `label` | textarea not associated with a label |
+| SketchTab | 10 | critical | `aria-required-parent` | DEFERRED (design call) — `role="tab"` outside a `tablist`. |
+| SketchTabBar | 6 | serious | `color-contrast` | DEFERRED (design call) — monochrome contrast. |
 | SketchDatePicker | 2 | critical | `aria-required-children` | grid/listbox missing required child roles |
 | SketchDropdown | 2 | serious | `nested-interactive` | focusable nested inside focusable |
 | SketchScrollRow | 2 | serious | `scrollable-region-focusable` | scroll container not keyboard-reachable |
-| SketchToast | 2 | critical | `button-name` | dismiss button has no accessible name |
-| SketchAlert | 0 | — | _(keyboard)_ | **real:** "Error Dismissible" dismiss control has a role but is not keyboard-focusable |
+| SketchAlert | 0 | — | _(keyboard)_ | "Error Dismissible" dismiss control has a role but is not keyboard-focusable |
 
-Most are **accessible-name / label** gaps — mechanical, low-risk fixes. Two need a
-likely design/judgement call: **SketchTabBar** (monochrome contrast) and **SketchTab**
-(role-in-isolation). The 4 inputs/labels are the highest-value quick wins.
+Remaining: 4 actionable (Dropdown, DatePicker, ScrollRow, Alert) + 2 deferred design
+calls (TabBar, Tab).
 
 ## Tried
 _Approaches that FAILED — especially focus-visible attempts — so we don't repeat
@@ -60,7 +53,12 @@ land. The loop escalates here instead of guessing._
 _Components confirmed axe-clean (light + dark) + keyboard-operable + focus-judged,
 committed locally. Newest first._
 
-- _(none yet — fixes not started)_
+- **2026-06-30 — accessible-name batch (6):** SketchInput, SketchTextarea,
+  SketchSelect, SketchSlider, SketchCheckbox, SketchToast. Added `aria-label`/
+  `aria-labelledby` (Input/Textarea fall back to `placeholder`; Checkbox gains a
+  `label` prop; Toast dismiss → `aria-label="Dismiss"`); stories now pass real
+  names. Independently re-scanned → 6/6 axe-clean light+dark; typecheck green.
+  Focus visuals unchanged (name-only), so no vision-judge needed.
 
 ---
 

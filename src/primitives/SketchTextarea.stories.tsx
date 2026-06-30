@@ -15,11 +15,11 @@ export const Default: Story = {
 };
 
 export const WithValue: Story = {
-  args: { value: "The quick brown fox jumps over the lazy dog.", rows: 4 },
+  args: { value: "The quick brown fox jumps over the lazy dog.", rows: 4, "aria-label": "Message" },
 };
 
 export const Disabled: Story = {
-  args: { value: "Read only content", disabled: true },
+  args: { value: "Read only content", disabled: true, "aria-label": "Read only field" },
 };
 
 export const Controlled: Story = {
@@ -27,7 +27,7 @@ export const Controlled: Story = {
     const [value, setValue] = useState("");
     return (
       <div style={{ width: 320 }}>
-        <SketchTextarea value={value} placeholder="Notes" rows={5} onChange={setValue} />
+        <SketchTextarea value={value} placeholder="Notes" rows={5} onChange={setValue} aria-label="Notes" />
       </div>
     );
   },

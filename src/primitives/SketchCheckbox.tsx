@@ -12,9 +12,14 @@ interface SketchCheckboxProps {
   onChange?: (checked: boolean) => void;
   className?: string;
   style?: React.CSSProperties;
+  /** Accessible name for the checkbox. `label` is the friendly source (a static
+   *  sketch with a label is named for free); `aria-label` is an explicit override. */
+  label?: string;
+  "aria-label"?: string;
+  "aria-labelledby"?: string;
 }
 
-export const SketchCheckbox = ({ checked, disabled, onChange, className, style }: SketchCheckboxProps) => {
+export const SketchCheckbox = ({ checked, disabled, onChange, className, style, label, "aria-label": ariaLabel, "aria-labelledby": ariaLabelledby }: SketchCheckboxProps) => {
   const boxRef = useRef<SVGSVGElement>(null);
   const checkRef = useRef<SVGSVGElement>(null);
   // Controlled only when both `checked` and `onChange` are supplied; otherwise
@@ -86,6 +91,8 @@ export const SketchCheckbox = ({ checked, disabled, onChange, className, style }
     <div
       role="checkbox"
       aria-checked={isChecked}
+      aria-label={ariaLabel ?? (ariaLabelledby ? undefined : label)}
+      aria-labelledby={ariaLabelledby}
       aria-disabled={disabled || undefined}
       tabIndex={disabled ? -1 : 0}
       onClick={toggle}

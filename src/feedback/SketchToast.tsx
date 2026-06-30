@@ -48,6 +48,7 @@ export const SketchToast = ({
             <SketchButton
               variant="tertiary"
               onClick={onClose}
+              aria-label="Dismiss"
               style={{ display: "flex", alignItems: "center", padding: 8 }}
             >
               <SketchIcon name="close" size={16} />

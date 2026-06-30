@@ -11,9 +11,13 @@ interface SketchTextareaProps {
   onChange?: (value: string) => void;
   className?: string;
   style?: React.CSSProperties;
+  /** Accessible name when there's no visible label. Falls back to the placeholder
+   *  so a static sketch (placeholder-only) is named for free. */
+  "aria-label"?: string;
+  "aria-labelledby"?: string;
 }
 
-export const SketchTextarea = ({ value, placeholder, disabled, rows = 4, onChange, className, style }: SketchTextareaProps) => {
+export const SketchTextarea = ({ value, placeholder, disabled, rows = 4, onChange, className, style, "aria-label": ariaLabel, "aria-labelledby": ariaLabelledby }: SketchTextareaProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
@@ -70,6 +74,8 @@ export const SketchTextarea = ({ value, placeholder, disabled, rows = 4, onChang
       />
       {!disabled && <SketchFocusHalo overhang={4} />}
       <textarea
+        aria-label={ariaLabel ?? (ariaLabelledby ? undefined : placeholder)}
+        aria-labelledby={ariaLabelledby}
         value={current}
         placeholder={placeholder}
         disabled={disabled}

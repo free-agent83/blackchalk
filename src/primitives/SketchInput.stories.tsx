@@ -15,11 +15,11 @@ export const Default: Story = {
 };
 
 export const WithValue: Story = {
-  args: { value: "Hello world" },
+  args: { value: "Hello world", "aria-label": "Greeting" },
 };
 
 export const Disabled: Story = {
-  args: { value: "Can't touch this", disabled: true },
+  args: { value: "Can't touch this", disabled: true, "aria-label": "Locked field" },
 };
 
 export const Controlled: Story = {
@@ -27,7 +27,7 @@ export const Controlled: Story = {
     const [value, setValue] = useState("");
     return (
       <div style={{ width: 280 }}>
-        <SketchInput value={value} placeholder="Your name" onChange={setValue} />
+        <SketchInput value={value} placeholder="Your name" onChange={setValue} aria-label="Your name" />
       </div>
     );
   },

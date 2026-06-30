@@ -11,7 +11,7 @@ export default meta;
 type Story = StoryObj<typeof SketchSlider>;
 
 export const Default: Story = {
-  args: { value: 50, min: 0, max: 100 },
+  args: { value: 50, min: 0, max: 100, "aria-label": "Volume" },
   render: (args) => (
     <div style={{ width: 320 }}>
       <SketchSlider {...args} />
@@ -20,7 +20,7 @@ export const Default: Story = {
 };
 
 export const CustomRange: Story = {
-  args: { value: 7, min: 0, max: 10 },
+  args: { value: 7, min: 0, max: 10, "aria-label": "Rating" },
   render: (args) => (
     <div style={{ width: 320 }}>
       <SketchSlider {...args} />
@@ -33,7 +33,7 @@ export const Controlled: Story = {
     const [value, setValue] = useState(30);
     return (
       <div style={{ width: 320 }}>
-        <SketchSlider value={value} min={0} max={100} onChange={setValue} />
+        <SketchSlider value={value} min={0} max={100} onChange={setValue} aria-label="Volume" />
         <p style={{ fontFamily: "inherit", marginTop: 8 }}>Value: {value}</p>
       </div>
     );
