@@ -36,6 +36,8 @@ const THEMES = ["light", "dark"];
 
 const argv = process.argv.slice(2);
 const SKIP_BUILD = argv.includes("--skip-build");
+// --gate: exit non-zero if ANY component has violations (for the prepublish guard).
+const GATE = argv.includes("--gate");
 const onlyIdx = argv.indexOf("--only");
 const ONLY = onlyIdx >= 0 ? (argv[onlyIdx + 1] || "").split(",").filter(Boolean) : null;
 
@@ -235,6 +237,14 @@ async function main() {
     console.log(`\n✓ all components axe-clean in light + dark.`);
   }
   console.log(`\nfull report → a11y-report.json`);
+
+  if (GATE && failing.length) {
+    console.error(
+      `\n✖ a11y gate: ${failing.length} component(s) with violations — ` +
+        `${failing.join(", ")}.\n  Publish aborted. Fix them (see a11y-report.json) or run \`npm run a11y\` for the queue.`,
+    );
+    process.exit(1);
+  }
 }
 
 main().catch((e) => { console.error(e); process.exit(1); });

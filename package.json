@@ -27,7 +27,9 @@
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "a11y": "node scripts/a11y/discover.mjs",
-    "a11y:fast": "node scripts/a11y/discover.mjs --skip-build"
+    "a11y:fast": "node scripts/a11y/discover.mjs --skip-build",
+    "a11y:gate": "node scripts/a11y/discover.mjs --gate",
+    "prepublishOnly": "npm run typecheck && npm run a11y:gate"
   },
   "peerDependencies": {
     "react": ">=18",

@@ -15,8 +15,12 @@ _Component(s) currently being worked. Empty = idle / awaiting a human go-ahead._
 
 - **Idle — full library is GREEN.** `npm run a11y`: 81/81 components, 0 axe
   violations, light + dark; typecheck + storybook build clean. All 12 original
-  failures fixed and committed. Loop is now a pure regression guard — re-run
-  `npm run a11y` on component change / pre-publish.
+  failures fixed and committed.
+- **Regression guard is now event-based (not a cron):** a `prepublishOnly` script
+  runs `npm run typecheck && npm run a11y:gate` automatically on `npm publish` and
+  **aborts the publish (exit 1) if ANY component has a violation**. It runs before
+  publish and can block it — it never publishes. Verified both paths (blocks on a
+  violation, passes when clean). The gate does not itself ship anything.
 
 ## Queue snapshot
 _From `npm run a11y` on 2026-06-30 — 81 components, **81 pass / 0 fail**, 0 axe
@@ -88,3 +92,7 @@ committed locally. Newest first._
 
 Budget: ≤5 components/run; only spawn agents for `fail` components.
 Hard rule: **never publish/deploy** — commit locally and stop.
+
+**Guard (event-based trigger):** `npm publish` → `prepublishOnly` →
+`typecheck && a11y:gate` (`discover.mjs --gate`, exit 1 on any violation). This is
+the loop's heartbeat in guard mode — it fires on the ship event, not a clock.
