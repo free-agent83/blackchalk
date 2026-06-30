@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import rough from "roughjs";
 import { colors, fills, strokes } from "../tokens";
+import { useKeyboardFocus } from "../_focus/useKeyboardFocus";
 import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
 
 // Hand-drawn radio mark: a rough outer circle, with a filled inner dot when selected.
@@ -50,9 +51,60 @@ interface SketchRadioGroupProps {
   style?: React.CSSProperties;
 }
 
+// One option. A visually-hidden native <input type="radio"> backs it (free
+// keyboard roving + screen-reader support); the halo is gated to keyboard focus
+// by the JS modality hook rather than :focus-visible, which misfires on a radio
+// mouse-click in some Chrome versions (a "rogue" halo after clicking).
+function RadioOption({
+  opt,
+  name,
+  checked,
+  onSelect,
+}: {
+  opt: SketchRadioOption;
+  name: string;
+  checked: boolean;
+  onSelect: (value: string) => void;
+}) {
+  const { keyboardFocus, focusBind, revealFocus } = useKeyboardFocus();
+  return (
+    <label
+      className="sketch-interactive"
+      onPointerDown={focusBind.onPointerDown}
+      style={{
+        display: "flex",
+        alignItems: "center",
+        gap: 8,
+        cursor: opt.disabled ? "default" : "pointer",
+        opacity: opt.disabled ? 0.45 : 1,
+      }}
+    >
+      <input
+        type="radio"
+        name={name}
+        value={opt.value}
+        checked={checked}
+        disabled={opt.disabled}
+        onChange={() => onSelect(opt.value)}
+        onFocus={focusBind.onFocus}
+        onBlur={focusBind.onBlur}
+        onKeyDown={revealFocus}
+        style={{ position: "absolute", opacity: 0, width: 0, height: 0 }}
+      />
+      <span style={{ position: "relative", display: "inline-flex", flexShrink: 0 }}>
+        <SketchFocusHalo visible={keyboardFocus} shape="circle" overhang={3} />
+        <RadioMark checked={checked} />
+      </span>
+      <span style={{ color: colors.fg }}>{opt.label}</span>
+    </label>
+  );
+}
+
 /** Text radio buttons with a hand-drawn indicator. A visually-hidden native
  *  <input type="radio"> backs each option for keyboard + screen-reader support.
- *  Uncontrolled (selects on its own) unless both value and onChange are supplied. */
+ *  The group is one tab stop; arrow keys move between options (ARIA radio
+ *  pattern). Uncontrolled (selects on its own) unless both value and onChange
+ *  are supplied. */
 export const SketchRadioGroup = ({ name, options, value, onChange, orientation = "vertical", style }: SketchRadioGroupProps) => {
   const [internal, setInternal] = useState(value);
   const isControlled = value !== undefined && onChange !== undefined;
@@ -78,40 +130,9 @@ export const SketchRadioGroup = ({ name, options, value, onChange, orientation =
         ...style,
       }}
     >
-      {options.map((opt) => {
-        const checked = opt.value === current;
-        return (
-        <label
-          key={opt.value}
-          className="sketch-interactive sketch-kb-focus"
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: 8,
-            cursor: opt.disabled ? "default" : "pointer",
-            opacity: opt.disabled ? 0.45 : 1,
-          }}
-        >
-          <input
-            type="radio"
-            name={name}
-            value={opt.value}
-            checked={checked}
-            disabled={opt.disabled}
-            onChange={() => select(opt.value)}
-            style={{ position: "absolute", opacity: 0, width: 0, height: 0 }}
-          />
-          {/* The real <input> is visually hidden, so the keyboard-focus halo
-              renders around the hand-drawn mark instead (revealed via the
-              input's :focus-visible — see .sketch-kb-focus in sketch.css). */}
-          <span style={{ position: "relative", display: "inline-flex", flexShrink: 0 }}>
-            <SketchFocusHalo shape="circle" overhang={3} />
-            <RadioMark checked={checked} />
-          </span>
-          <span style={{ color: colors.fg }}>{opt.label}</span>
-        </label>
-      );
-      })}
+      {options.map((opt) => (
+        <RadioOption key={opt.value} opt={opt} name={name} checked={opt.value === current} onSelect={select} />
+      ))}
     </div>
   );
 };
