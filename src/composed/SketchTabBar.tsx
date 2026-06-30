@@ -54,7 +54,9 @@ export const SketchTabBar = ({ items, activeIndex = 0, onChange, style }: Sketch
                 cursor: "pointer",
                 fontFamily: "inherit",
                 color: active ? colors.fg : colors.muted,
-                opacity: active ? 1 : 0.75,
+                // No extra opacity on inactive tabs — it stacked on top of `muted`
+                // and pushed the label below AA contrast. Active/inactive stay
+                // distinct via colour (fg vs muted) + font weight.
               }}
             >
               <SketchFocusHalo overhang={2} />

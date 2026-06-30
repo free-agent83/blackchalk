@@ -18,7 +18,9 @@
 :root {
   --sketch-bg: hsl(0, 0%, 97%);
   --sketch-fg: hsl(0, 0%, 13%);
-  --sketch-muted: rgba(0, 0, 0, 0.4);
+  /* Secondary/inactive text. Darkened to 0.55 so muted text meets WCAG AA (4.5:1)
+   * on the paper bg — still monochrome, just readable. */
+  --sketch-muted: rgba(0, 0, 0, 0.55);
   --sketch-border: rgba(0, 0, 0, 0.2);
   --sketch-light: rgba(0, 0, 0, 0.07);
   --sketch-accent: hsl(0, 0%, 35%);
@@ -43,7 +45,8 @@
 [data-theme="dark"] {
   --sketch-bg: hsl(0, 0%, 10%);
   --sketch-fg: hsl(0, 0%, 93%);
-  --sketch-muted: rgba(255, 255, 255, 0.45);
+  /* Brightened to 0.55 so muted text meets WCAG AA (4.5:1) on the dark bg. */
+  --sketch-muted: rgba(255, 255, 255, 0.55);
   --sketch-border: rgba(255, 255, 255, 0.3);
   --sketch-light: rgba(255, 255, 255, 0.08);
   --sketch-accent: hsl(0, 0%, 78%);

@@ -10,11 +10,15 @@ export default meta;
 
 type Story = StoryObj<typeof SketchTab>;
 
+// SketchTab is a building block that lives inside a tablist (SketchTabs supplies
+// one in real use). The stories wrap it in role="tablist" so the demo is a valid
+// tab widget — a lone role="tab" has no required tablist parent — and pass a roving
+// tabIndex so the active tab is keyboard-reachable.
 export const Active: Story = {
   args: { active: true, children: "Overview" },
   render: (args) => (
-    <div style={{ display: "flex", width: 320 }}>
-      <SketchTab {...args} />
+    <div role="tablist" aria-label="Example tabs" style={{ display: "flex", width: 320 }}>
+      <SketchTab {...args} tabIndex={0} />
     </div>
   ),
 };
@@ -22,8 +26,8 @@ export const Active: Story = {
 export const Inactive: Story = {
   args: { active: false, children: "Settings" },
   render: (args) => (
-    <div style={{ display: "flex", width: 320 }}>
-      <SketchTab {...args} />
+    <div role="tablist" aria-label="Example tabs" style={{ display: "flex", width: 320 }}>
+      <SketchTab {...args} tabIndex={0} />
     </div>
   ),
 };
@@ -33,9 +37,14 @@ export const TabRow: Story = {
     const tabs = ["Overview", "Activity", "Settings"];
     const [active, setActive] = useState(0);
     return (
-      <div style={{ display: "flex", width: 360 }}>
+      <div role="tablist" aria-label="Example tabs" style={{ display: "flex", width: 360 }}>
         {tabs.map((label, i) => (
-          <SketchTab key={label} active={i === active} onClick={() => setActive(i)}>
+          <SketchTab
+            key={label}
+            active={i === active}
+            tabIndex={i === active ? 0 : -1}
+            onClick={() => setActive(i)}
+          >
             {label}
           </SketchTab>
         ))}

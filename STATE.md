@@ -13,20 +13,16 @@ and `npm run typecheck` + `npm run build` stay green.
 ## Now
 _Component(s) currently being worked. Empty = idle / awaiting a human go-ahead._
 
-- **Idle.** All 10 actionable components fixed + verified + committed. Only the 2
-  deferred design-call components remain: **SketchTabBar** (contrast) and
-  **SketchTab** (role-in-isolation) — both need a human decision (see "Waiting on me").
+- **Idle — full library is GREEN.** `npm run a11y`: 81/81 components, 0 axe
+  violations, light + dark; typecheck + storybook build clean. All 12 original
+  failures fixed and committed. Loop is now a pure regression guard — re-run
+  `npm run a11y` on component change / pre-publish.
 
 ## Queue snapshot
-_From `npm run a11y` on 2026-06-30 — 81 components, **69 pass / 12 fail**, 52 axe
-violations (light + dark). Worst-first. Authoritative copy: `a11y-report.json`._
+_From `npm run a11y` on 2026-06-30 — 81 components, **81 pass / 0 fail**, 0 axe
+violations (light + dark). The queue is EMPTY. Authoritative copy: `a11y-report.json`._
 
-| Component | axe | worst | rule(s) | note |
-| --- | --- | --- | --- | --- |
-| SketchTab | 10 | critical | `aria-required-parent` | DEFERRED (design call) — `role="tab"` outside a `tablist`. |
-| SketchTabBar | 6 | serious | `color-contrast` | DEFERRED (design call) — monochrome contrast. |
-
-Remaining: **2 deferred design calls only** (TabBar, Tab). The other 10 are Done.
+Nothing failing. New failures will reappear here on the next `npm run a11y`.
 
 ## Tried
 _Approaches that FAILED — especially focus-visible attempts — so we don't repeat
@@ -38,12 +34,10 @@ them. Format: component → what was tried → why it failed._
 _Design calls / aesthetic trade-offs that need a human decision before a fix can
 land. The loop escalates here instead of guessing._
 
-- **SketchTabBar `color-contrast`** — fixing may require nudging a monochrome token
-  (e.g. muted text opacity) which is an aesthetic call. Confirm before changing tokens.
-- **SketchTab `aria-required-parent`** — is standalone `SketchTab` meant to carry
-  `role="tab"` at all, or only inside `SketchTabs`? Affects whether this is a
-  component fix or a story fix.
-- **SketchScrollRow focus halo (non-blocking)** — PASSES axe + keyboard + vision-
+- _(resolved 2026-06-30: SketchTabBar contrast → darkened shared `--sketch-muted`
+  to 0.55 + removed the local inactive-tab opacity over-fade; SketchTab role →
+  wrapped the demo in a `role="tablist"`. Both committed, axe-green.)_
+- **SketchScrollRow focus halo (non-blocking, still open)** — PASSES axe + keyboard + vision-
   judge, committed. But the vision-judge + maker both note the full-row hand-drawn
   halo encloses dead space and will read as "selected region" (not "focused") if
   the row gets very wide. Optional refinement: tighten the halo to hug the card-
@@ -53,6 +47,13 @@ land. The loop escalates here instead of guessing._
 _Components confirmed axe-clean (light + dark) + keyboard-operable + focus-judged,
 committed locally. Newest first._
 
+- **2026-06-30 — design-call batch (2):** SketchTabBar (`color-contrast`) — darkened
+  the shared `--sketch-muted` token (light 0.4→0.55, dark 0.45→0.55) to meet WCAG AA
+  4.5:1, and removed SketchTabBar's local `opacity: 0.75` on inactive tabs that was
+  stacking under-AA on top of muted. SketchTab (`aria-required-parent`) — wrapped the
+  stories in `role="tablist"` + roving `tabIndex` (story-only; component unchanged).
+  Full re-scan after the global token change → **81/81 axe-clean light+dark**;
+  typecheck green; TabBar active/inactive hierarchy visually confirmed intact.
 - **2026-06-30 — structural/keyboard batch (4):** SketchDropdown (nested-interactive
   → outer `div[role=button]` is the single control, inner trigger content wrapped
   `inert`, named via `aria-label`), SketchDatePicker (grid→row→gridcell/columnheader,
