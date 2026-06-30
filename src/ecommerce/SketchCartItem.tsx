@@ -47,6 +47,7 @@ export const SketchCartItem = ({
       </div>
       <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
         <SketchButton
+          aria-label="Decrease quantity"
           onClick={() => onQuantityChange?.(Math.max(0, quantity - 1))}
         >
           -
@@ -64,17 +65,18 @@ export const SketchCartItem = ({
         >
           {quantity}
         </span>
-        <SketchButton onClick={() => onQuantityChange?.(quantity + 1)}>
+        <SketchButton aria-label="Increase quantity" onClick={() => onQuantityChange?.(quantity + 1)}>
           +
         </SketchButton>
       </div>
       {onRemove && (
         <SketchButton
           variant="tertiary"
+          aria-label={`Remove ${name}`}
           onClick={onRemove}
           style={{ display: "flex", alignItems: "center", padding: 8 }}
         >
-          <SketchIcon name="close" size={16} />
+          <SketchIcon name="close" size={16} aria-hidden />
         </SketchButton>
       )}
     </div>

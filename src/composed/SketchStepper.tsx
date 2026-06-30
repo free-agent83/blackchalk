@@ -140,12 +140,14 @@ function SketchStepperHorizontal({
   // to track the end nodes; middle labels center. maxWidth:100% on the SVG keeps
   // it from overflowing before the ResizeObserver settles its width.
   return (
-    <div ref={containerRef} style={{ fontFamily: "inherit", width: "100%", maxWidth: "100%", ...style }}>
-      <svg ref={svgRef} width={svgWidth} height={svgHeight} style={{ display: "block", maxWidth: "100%" }} />
-      <div style={{ display: "flex", width: "100%" }}>
+    <div ref={containerRef} role="group" aria-label="Progress" style={{ fontFamily: "inherit", width: "100%", maxWidth: "100%", ...style }}>
+      <svg ref={svgRef} width={svgWidth} height={svgHeight} aria-hidden="true" style={{ display: "block", maxWidth: "100%" }} />
+      <div role="list" style={{ display: "flex", width: "100%" }}>
         {steps.map((step, i) => (
           <div
             key={i}
+            role="listitem"
+            aria-current={i === currentStep ? "step" : undefined}
             style={{
               flex: "1 1 0",
               minWidth: 0,
@@ -239,12 +241,14 @@ function SketchStepperVertical({
   }, [steps, currentStep, nodeContent]);
 
   return (
-    <div style={{ display: "flex", fontFamily: "inherit", ...style }}>
-      <svg ref={svgRef} width={svgWidth} height={svgHeight} style={{ flexShrink: 0 }} />
-      <div style={{ display: "flex", flexDirection: "column" }}>
+    <div role="group" aria-label="Progress" style={{ display: "flex", fontFamily: "inherit", ...style }}>
+      <svg ref={svgRef} width={svgWidth} height={svgHeight} aria-hidden="true" style={{ flexShrink: 0 }} />
+      <div role="list" style={{ display: "flex", flexDirection: "column" }}>
         {steps.map((step, i) => (
           <div
             key={i}
+            role="listitem"
+            aria-current={i === currentStep ? "step" : undefined}
             style={{
               height: ROW_HEIGHT,
               display: "flex",

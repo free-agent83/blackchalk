@@ -36,16 +36,16 @@ export const SketchPagination = ({ currentPage, totalPages, onPageChange }: Sket
   }
 
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: 4, fontFamily: "inherit" }}>
+    <nav aria-label="Pagination" style={{ display: "flex", alignItems: "center", gap: 4, fontFamily: "inherit" }}>
       <div style={{ width: 36, height: 32 }}>
-        <SketchButton disabled={current <= 1} onClick={() => goTo(current - 1)} style={{ fontSize: "0.85rem" }}>
+        <SketchButton aria-label="Previous page" disabled={current <= 1} onClick={() => goTo(current - 1)} style={{ fontSize: "0.85rem" }}>
           &lsaquo;
         </SketchButton>
       </div>
 
       {pages.map((page, i) =>
         typeof page === "string" ? (
-          <span key={`ellipsis-${i}`} style={{ padding: "0 4px", color: colors.muted, fontSize: "0.9rem" }}>
+          <span key={`ellipsis-${i}`} aria-hidden="true" style={{ padding: "0 4px", color: colors.muted, fontSize: "0.9rem" }}>
             ...
           </span>
         ) : (
@@ -53,6 +53,8 @@ export const SketchPagination = ({ currentPage, totalPages, onPageChange }: Sket
             <SketchButton
               onClick={() => goTo(page)}
               fill={page === current ? fills.mid : undefined}
+              aria-label={`Page ${page}`}
+              aria-current={page === current ? "page" : undefined}
               style={{ fontSize: "0.85rem", fontWeight: page === current ? 700 : 400 }}
             >
               {page}
@@ -62,10 +64,10 @@ export const SketchPagination = ({ currentPage, totalPages, onPageChange }: Sket
       )}
 
       <div style={{ width: 36, height: 32 }}>
-        <SketchButton disabled={current >= totalPages} onClick={() => goTo(current + 1)} style={{ fontSize: "0.85rem" }}>
+        <SketchButton aria-label="Next page" disabled={current >= totalPages} onClick={() => goTo(current + 1)} style={{ fontSize: "0.85rem" }}>
           &rsaquo;
         </SketchButton>
       </div>
-    </div>
+    </nav>
   );
 };

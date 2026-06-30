@@ -14,7 +14,16 @@ interface SketchButtonProps {
   style?: React.CSSProperties;
   /** Override the default fills.faint background (e.g. pagination active page) */
   fill?: string;
+  /** Accessible name — required for icon-only buttons. */
+  "aria-label"?: string;
+  /** e.g. "page" for the active pagination button. */
+  "aria-current"?: React.AriaAttributes["aria-current"];
 }
+
+type VariantProps = Pick<
+  SketchButtonProps,
+  "children" | "disabled" | "onClick" | "className" | "style" | "fill" | "aria-label" | "aria-current"
+>;
 
 // ---------------------------------------------------------------------------
 // Primary — rough.js solid fill on a real <button> for full a11y
@@ -25,7 +34,9 @@ function PrimaryButton({
   onClick,
   className,
   style,
-}: Pick<SketchButtonProps, "children" | "disabled" | "onClick" | "className" | "style">) {
+  "aria-label": ariaLabel,
+  "aria-current": ariaCurrent,
+}: VariantProps) {
   const containerRef = useRef<HTMLButtonElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
@@ -69,6 +80,8 @@ function PrimaryButton({
       ref={containerRef}
       disabled={disabled}
       onClick={onClick as MouseEventHandler<HTMLButtonElement>}
+      aria-label={ariaLabel}
+      aria-current={ariaCurrent}
       className={`sketch-interactive sketch-btn-primary sketch-kb-focus${className ? ` ${className}` : ""}`}
       style={{
         position: "relative",
@@ -117,7 +130,9 @@ function SecondaryButton({
   className,
   style,
   fill,
-}: Pick<SketchButtonProps, "children" | "disabled" | "onClick" | "className" | "style" | "fill">) {
+  "aria-label": ariaLabel,
+  "aria-current": ariaCurrent,
+}: VariantProps) {
   const containerRef = useRef<HTMLButtonElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
@@ -159,6 +174,8 @@ function SecondaryButton({
       ref={containerRef}
       disabled={disabled}
       onClick={onClick as MouseEventHandler<HTMLButtonElement>}
+      aria-label={ariaLabel}
+      aria-current={ariaCurrent}
       className={`sketch-interactive sketch-kb-focus${className ? ` ${className}` : ""}`}
       style={{
         position: "relative",
@@ -206,12 +223,16 @@ function TertiaryButton({
   onClick,
   className,
   style,
-}: Pick<SketchButtonProps, "children" | "disabled" | "onClick" | "className" | "style">) {
+  "aria-label": ariaLabel,
+  "aria-current": ariaCurrent,
+}: VariantProps) {
   return (
     // eslint-disable-next-line no-restricted-syntax
     <button
       disabled={disabled}
       onClick={onClick as MouseEventHandler<HTMLButtonElement>}
+      aria-label={ariaLabel}
+      aria-current={ariaCurrent}
       className={`sketch-interactive sketch-kb-focus${className ? ` ${className}` : ""}`}
       style={{
         position: "relative",

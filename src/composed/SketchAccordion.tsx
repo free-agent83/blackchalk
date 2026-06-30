@@ -1,4 +1,4 @@
-import { useState, type ReactNode, type KeyboardEvent } from "react";
+import { useId, useState, type ReactNode, type KeyboardEvent } from "react";
 import { motion } from "motion/react";
 import { SketchIcon, SketchDivider } from "../primitives";
 import { colors } from "../tokens";
@@ -22,6 +22,7 @@ interface SketchAccordionProps {
  *  rotates, smooth height animation. Single-open by default. */
 export const SketchAccordion = ({ items, allowMultiple = false, defaultOpen = [], style }: SketchAccordionProps) => {
   const [open, setOpen] = useState<Set<number>>(() => new Set(defaultOpen));
+  const baseId = useId().replace(/:/g, "");
 
   const toggle = (i: number) =>
     setOpen((prev) => {
@@ -47,8 +48,10 @@ export const SketchAccordion = ({ items, allowMultiple = false, defaultOpen = []
             {i > 0 && <SketchDivider />}
             <div
               role="button"
+              id={`${baseId}-header-${i}`}
               tabIndex={0}
               aria-expanded={isOpen}
+              aria-controls={`${baseId}-panel-${i}`}
               className="sketch-interactive"
               onClick={() => toggle(i)}
               onKeyDown={(e) => onKeyDown(e, i)}
@@ -73,6 +76,12 @@ export const SketchAccordion = ({ items, allowMultiple = false, defaultOpen = []
               </motion.span>
             </div>
             <motion.div
+              id={`${baseId}-panel-${i}`}
+              role="region"
+              aria-labelledby={`${baseId}-header-${i}`}
+              // Collapsed content stays in the DOM for the height animation, but
+              // `inert` keeps it out of the tab order and the accessibility tree.
+              inert={!isOpen ? true : undefined}
               initial={false}
               animate={isOpen ? { height: "auto", opacity: 1 } : { height: 0, opacity: 0 }}
               transition={sketchPanelSpring}
