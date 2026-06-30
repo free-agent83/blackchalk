@@ -93,6 +93,7 @@ committed locally. Newest first._
 Budget: ≤5 components/run; only spawn agents for `fail` components.
 Hard rule: **never publish/deploy** — commit locally and stop.
 
-**Guard (event-based trigger):** `npm publish` → `prepublishOnly` →
-`typecheck && a11y:gate` (`discover.mjs --gate`, exit 1 on any violation). This is
-the loop's heartbeat in guard mode — it fires on the ship event, not a clock.
+**Guard (event-based trigger):** `npm publish` → `prepublishOnly`
+(`typecheck && a11y:gate`, exit 1 on any violation) → `prepack` (`npm run build`,
+rebuilds `dist/` from current src so the tarball is never stale) → pack → publish.
+This is the loop's heartbeat in guard mode — it fires on the ship event, not a clock.

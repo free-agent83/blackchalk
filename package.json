@@ -29,7 +29,8 @@
     "a11y": "node scripts/a11y/discover.mjs",
     "a11y:fast": "node scripts/a11y/discover.mjs --skip-build",
     "a11y:gate": "node scripts/a11y/discover.mjs --gate",
-    "prepublishOnly": "npm run typecheck && npm run a11y:gate"
+    "prepublishOnly": "npm run typecheck && npm run a11y:gate",
+    "prepack": "npm run build"
   },
   "peerDependencies": {
     "react": ">=18",
