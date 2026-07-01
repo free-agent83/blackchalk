@@ -1,5 +1,6 @@
 import { useMemo, type ReactNode, type CSSProperties } from "react";
-import { deriveTokens, type SketchTheme } from "./contract";
+import { deriveTokens, type SketchTheme, type SketchMode } from "./contract";
+import { ThemeScopeContext, type ThemeScopeValue } from "./ThemeScopeContext";
 
 interface SketchThemeProviderProps {
   theme: SketchTheme;
@@ -17,10 +18,14 @@ interface SketchThemeProviderProps {
  */
 export function SketchThemeProvider({ theme, paper = true, className, style, children }: SketchThemeProviderProps) {
   const vars = useMemo(() => deriveTokens(theme) as CSSProperties, [theme]);
+  const mode: SketchMode = theme.mode === "dark" ? "dark" : "light";
+  const scope = useMemo<ThemeScopeValue>(() => ({ vars, mode }), [vars, mode]);
   const cls = `${paper ? "sketch-paper" : ""}${className ? ` ${className}` : ""}`.trim();
   return (
-    <div data-theme={theme.mode === "dark" ? "dark" : undefined} className={cls || undefined} style={{ ...vars, ...style }}>
-      {children}
-    </div>
+    <ThemeScopeContext.Provider value={scope}>
+      <div data-theme={mode === "dark" ? "dark" : undefined} className={cls || undefined} style={{ ...vars, ...style }}>
+        {children}
+      </div>
+    </ThemeScopeContext.Provider>
   );
 }

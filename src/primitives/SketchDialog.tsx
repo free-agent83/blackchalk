@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
 import { SketchCard } from "./SketchCard";
 import { sketchPanelSpring } from "../animations";
+import { PortalThemeScope } from "../theme/PortalThemeScope";
 
 interface SketchDialogProps {
   open?: boolean;
@@ -28,6 +29,7 @@ export const SketchDialog = ({
   "aria-labelledby": ariaLabelledby,
 }: SketchDialogProps) => {
   return createPortal(
+    <PortalThemeScope>
     <AnimatePresence>
       {open && (
         <motion.div
@@ -62,7 +64,8 @@ export const SketchDialog = ({
           </motion.div>
         </motion.div>
       )}
-    </AnimatePresence>,
+    </AnimatePresence>
+    </PortalThemeScope>,
     document.body,
   );
 };

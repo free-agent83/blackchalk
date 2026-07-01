@@ -6,6 +6,7 @@ import { SketchCard, SketchIcon } from "../primitives";
 import { sketchPanelSpring } from "../animations";
 import { useDialogA11y } from "../_focus/useDialogA11y";
 import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
+import { PortalThemeScope } from "../theme/PortalThemeScope";
 
 interface SketchModalProps {
   open: boolean;
@@ -22,6 +23,7 @@ export const SketchModal = ({ open, onClose, title, children, "aria-label": aria
   useDialogA11y(panelRef, open, onClose);
 
   return createPortal(
+    <PortalThemeScope>
     <AnimatePresence>
       {open && (
         <motion.div
@@ -103,7 +105,8 @@ export const SketchModal = ({ open, onClose, title, children, "aria-label": aria
           </motion.div>
         </motion.div>
       )}
-    </AnimatePresence>,
+    </AnimatePresence>
+    </PortalThemeScope>,
     document.body,
   );
 };

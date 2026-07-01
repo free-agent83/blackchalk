@@ -6,6 +6,7 @@ import { SketchCard, SketchIcon } from "../primitives";
 import { sketchPanelSpring } from "../animations";
 import { useDialogA11y } from "../_focus/useDialogA11y";
 import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
+import { PortalThemeScope } from "../theme/PortalThemeScope";
 
 type DrawerSide = "left" | "right" | "bottom";
 
@@ -44,6 +45,7 @@ export const SketchDrawer = ({ open, onClose, side = "right", size = 360, title,
   const anim = slide(side);
 
   return createPortal(
+    <PortalThemeScope>
     <AnimatePresence>
       {open && (
         <motion.div
@@ -89,7 +91,8 @@ export const SketchDrawer = ({ open, onClose, side = "right", size = 360, title,
           </motion.div>
         </motion.div>
       )}
-    </AnimatePresence>,
+    </AnimatePresence>
+    </PortalThemeScope>,
     document.body,
   );
 };
