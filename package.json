@@ -24,7 +24,10 @@
   "scripts": {
     "build": "tsup",
     "typecheck": "tsc --noEmit",
+    "gen:stories": "node scripts/gen-sweep.mjs && node scripts/gen-responsive.mjs",
+    "prestorybook": "npm run gen:stories",
     "storybook": "storybook dev -p 6006",
+    "prebuild-storybook": "npm run gen:stories",
     "build-storybook": "storybook build",
     "a11y": "node scripts/a11y/discover.mjs",
     "a11y:fast": "node scripts/a11y/discover.mjs --skip-build",
