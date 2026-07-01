@@ -40,7 +40,9 @@ const SPECS: { name: string; render: (n: number) => React.ReactNode }[] = [
   { name: "Pagination", render: (n) => <SketchPagination currentPage={1} totalPages={n} onPageChange={() => {}} /> },
 ];
 
-const meta: Meta = { title: "_Responsive/CountStress", parameters: { layout: "fullscreen" } };
+// tags: ["!dev"] hides this machine-only harness from the sidebar while keeping it
+// reachable by URL/id for the headless count-stress audit.
+const meta: Meta = { title: "_Responsive/CountStress", tags: ["!dev"], parameters: { layout: "fullscreen" } };
 export default meta;
 type Story = StoryObj;
 

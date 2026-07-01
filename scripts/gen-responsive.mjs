@@ -53,7 +53,9 @@ function renderFirst(mod: Record<string, any>) {
   return <em>no render</em>;
 }
 
-const meta: Meta = { title: "_Responsive/Probes", parameters: { layout: "fullscreen" } };
+// tags: ["!dev"] hides this machine-only harness from the sidebar while keeping it
+// reachable by URL/id, so the headless responsive-audit scripts can still load it.
+const meta: Meta = { title: "_Responsive/Probes", tags: ["!dev"], parameters: { layout: "fullscreen" } };
 export default meta;
 type Story = StoryObj;
 

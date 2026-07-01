@@ -11,12 +11,22 @@ function walk(dir) {
   const out = [];
   for (const name of readdirSync(dir)) {
     const p = join(dir, name);
-    if (statSync(p).isDirectory()) out.push(...walk(p));
+    if (statSync(p).isDirectory()) {
+      // Skip internal harness dirs (_sweep, _responsive, _focus). They hold
+      // aggregators/harnesses, not real components — and re-mounting the Probes
+      // aggregator here would recursively drag every fullscreen overlay back into
+      // the gallery (the very floaters we exclude by name below).
+      if (name.startsWith("_")) continue;
+      out.push(...walk(p));
+    }
     // Exclude fixed/portal overlay components — they cover the whole page and
-    // poison the aggregate gallery. Reviewed individually instead.
+    // poison the aggregate gallery. Reviewed individually instead. Theme.stories
+    // is the SketchThemeProvider demo: it mounts its OWN hardcoded-theme panels
+    // (e.g. a dark card), which render dark inside the light column and read as
+    // broken — it's a theming demo, not a component, so keep it out of the gallery.
     else if (
       name.endsWith(".stories.tsx") &&
-      !name.startsWith("Sweep") &&
+      name !== "Theme.stories.tsx" &&
       !/^(SketchModal|SketchToast|SketchDialog)\./.test(name)
     )
       out.push(p);
@@ -24,7 +34,39 @@ function walk(dir) {
   return out;
 }
 
-const files = walk(srcDir).sort();
+// Order the gallery by how common each component is in real interfaces (most
+// common first): buttons and form controls at the top, then display primitives,
+// navigation, feedback, data, composed inputs, charts, ecommerce, and layout /
+// patterns last. Anything not listed falls to the end in alphabetical order.
+const COMMONALITY = [
+  "SketchButton", "SketchButtonGroup", "SketchInput", "SketchTextarea", "SketchSelect",
+  "SketchCheckbox", "SketchToggle", "SketchRadioGroup", "SketchIconRadio", "SketchSlider",
+  "SketchRangeInput", "SketchSearchInput",
+  "SketchIcon", "SketchCard", "SketchBadge", "SketchAvatar", "SketchDivider", "SketchShape",
+  "SketchPaper",
+  "SketchTabs", "SketchTabBar", "SketchTab", "SketchNavBar", "SketchBreadcrumb",
+  "SketchPagination", "SketchSidebar", "SketchDropdown", "SketchDrawer",
+  "SketchTooltip", "SketchAlert", "SketchProgress", "SketchSpinner", "SketchSkeleton",
+  "SketchEmptyState", "SketchImagePlaceholder",
+  "SketchList", "SketchListItem", "SketchTable", "SketchAccordion", "SketchMetricTile",
+  "SketchStepper", "SketchScrollRow",
+  "SketchCombobox", "SketchDatePicker", "SketchSortSelect", "SketchSearchBar",
+  "SketchFilterBar", "SketchForm", "SketchFormField", "SketchFormRow",
+  "SketchBarChart", "SketchLineChart", "SketchPieChart", "SketchSparkline",
+  "SketchStackedBarChart",
+  "SketchProductCard", "SketchProductGrid", "SketchPriceTag", "SketchRating",
+  "SketchCartItem", "SketchCartSummary", "SketchOrderStatus", "SketchInventoryBadge",
+  "SketchCompareTable",
+  "SketchGrid", "SketchPanel", "SketchPageLayout", "SketchPageHeader", "SketchPageContainer",
+  "SketchSection", "SketchSplitLayout", "SketchSettingsLayout", "SketchAppShell",
+  "SketchCardGrid", "SketchFrame", "SketchThemeToggle",
+];
+const baseName = (f) => f.split("/").pop().replace(/\.stories\.tsx$/, "");
+const rankOf = (f) => {
+  const i = COMMONALITY.indexOf(baseName(f));
+  return i === -1 ? COMMONALITY.length : i;
+};
+const files = walk(srcDir).sort((a, b) => rankOf(a) - rankOf(b) || a.localeCompare(b));
 const outDir = join(srcDir, "_sweep");
 mkdirSync(outDir, { recursive: true });
 
@@ -91,6 +133,10 @@ function Gallery() {
   );
 }
 
+// Visible in the sidebar on purpose: a human-facing "kitchen sink" of the whole
+// library at a glance (light + dark), so you don't have to click into each story.
+// Fixed/portal overlays (Modal/Toast/Dialog) are excluded in walk() above so they
+// can't cover the gallery. Also consumed by the headless visual-sweep scripts.
 const meta: Meta = { title: "_Sweep/All Components", parameters: { layout: "fullscreen" } };
 export default meta;
 type Story = StoryObj;
