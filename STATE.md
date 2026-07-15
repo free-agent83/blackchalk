@@ -69,8 +69,30 @@ _Component(s) currently being worked. Empty = idle / awaiting a human go-ahead._
     viewport edges. New story `SketchScrollRow › FullBleed`; axe-green; typecheck+build
     green. (Partly addresses the open "Wide/uneven scroll rows" note below — the
     fade-masking half; the wide enclosing-halo half is still an open design call.)
+  - **BC-6 ✅ (2026-07-15) — spiked, decided: DO NOT build. No blackchalk change.**
+    Checked the diamantic reference spec (read-only: `parity/spec/{feed,divergences,
+    reference-recon}.*`, `docs/scope/2026-07-15-design-system-replacement-note.md`):
+    - *Live facet counts next to options* — the reference has NO per-option counts; it
+      shows a single "Results - N Diamonds" line (+ a mobile "View N results" CTA,
+      divergences L224). That's diamantic-rendered text. If per-chip counts were ever
+      wanted, `SketchFilterBar`'s existing `label` prop composes them
+      (`label: "Round (93)"`) with zero change. → **leave blackchalk alone.**
+    - *Histogram-backed range slider* — NO reference basis anywhere. Range facets are
+      from/to numerics (`sizes{from,to}`, `dollar_value{from,to}`), which
+      `SketchRangeInput` already covers exactly. → **leave blackchalk alone.**
+    - *Diamond-shape glyphs* — domain content; belongs in diamantic's `packages/ui`
+      per the symmetric rule, NOT blackchalk. (The replacement-note also states
+      diamantic wraps blackchalk behind its own neutral-prop `<FilterBar>` etc. and
+      "do not leak Blackchalk past packages/ui" — composition is already their model.)
+    No components touched; honors "don't build speculatively."
 
-- **Idle — full library is GREEN.** `npm run a11y`: 81/81 components, 0 axe
+  **Embeddability stream COMPLETE** — BC-1…BC-7 all resolved (BC-6 = no-build). Final
+  full `npm run a11y` = **83/83 axe-clean** (81 original + ShadowRoot harness +
+  SketchSpinViewer); typecheck + build green throughout. The diamantic-embed gate
+  (BC-1+BC-2+BC-4) was reported to the human mid-run. Publishing the next version stays
+  the human's call (never auto-published).
+
+- **Idle — full library is GREEN.** `npm run a11y`: 83/83 components, 0 axe
   violations, light + dark; typecheck + storybook build clean. All 12 original
   failures fixed and committed.
 - **Regression guard is now event-based (not a cron):** a `prepublishOnly` script
@@ -80,7 +102,7 @@ _Component(s) currently being worked. Empty = idle / awaiting a human go-ahead._
   violation, passes when clean). The gate does not itself ship anything.
 
 ## Queue snapshot
-_From `npm run a11y` on 2026-06-30 — 81 components, **81 pass / 0 fail**, 0 axe
+_From `npm run a11y` on 2026-07-15 — 83 components, **83 pass / 0 fail**, 0 axe
 violations (light + dark). The queue is EMPTY. Authoritative copy: `a11y-report.json`._
 
 Nothing failing. New failures will reappear here on the next `npm run a11y`.
