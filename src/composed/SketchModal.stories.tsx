@@ -34,6 +34,28 @@ export const Default: Story = {
   },
 };
 
+/**
+ * `lockScroll={false}` — the modal does NOT freeze `document.body` scroll. For embeds
+ * that shouldn't touch the host page's scrolling. Default (`lockScroll` omitted) locks.
+ */
+export const NoScrollLock: Story = {
+  render: () => {
+    const Wrapper = () => {
+      const [open, setOpen] = useState(true);
+      return (
+        <div>
+          <SketchButton onClick={() => setOpen(true)}>Open modal</SketchButton>
+          <SketchModal open={open} onClose={() => setOpen(false)} lockScroll={false} title="Scroll stays free">
+            <p style={{ marginTop: 0 }}>The page behind this modal can still scroll.</p>
+            <SketchButton onClick={() => setOpen(false)}>Close</SketchButton>
+          </SketchModal>
+        </div>
+      );
+    };
+    return <Wrapper />;
+  },
+};
+
 export const NoTitle: Story = {
   render: () => {
     const Wrapper = () => {

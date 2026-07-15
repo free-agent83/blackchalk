@@ -26,6 +26,11 @@ interface SketchDrawerProps {
    * drawer within an embed's stylesheet scope.
    */
   container?: Element | null;
+  /**
+   * Freeze `document.body` scroll while open (default `true`). Set `false` in an
+   * embed so the drawer doesn't touch the host page's scroll.
+   */
+  lockScroll?: boolean;
   /** Accessible name when no `title` is shown. */
   "aria-label"?: string;
 }
@@ -44,10 +49,10 @@ const panelPos = (side: DrawerSide, size: number): React.CSSProperties => {
 
 /** Slide-in side/bottom sheet for filters, detail panes or mobile nav. Portalled
  *  over a dimmed backdrop; closes on backdrop click or Escape. */
-export const SketchDrawer = ({ open, onClose, side = "right", size = 360, title, children, container, "aria-label": ariaLabel }: SketchDrawerProps) => {
+export const SketchDrawer = ({ open, onClose, side = "right", size = 360, title, children, container, lockScroll = true, "aria-label": ariaLabel }: SketchDrawerProps) => {
   const panelRef = useRef<HTMLDivElement>(null);
   const titleId = `sketch-drawer-title-${useId().replace(/:/g, "")}`;
-  useDialogA11y(panelRef, open, onClose);
+  useDialogA11y(panelRef, open, onClose, { lockScroll });
   const target = useResolvedPortalContainer(container);
 
   const anim = slide(side);

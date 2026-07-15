@@ -20,14 +20,19 @@ interface SketchModalProps {
    * within an embed's stylesheet scope.
    */
   container?: Element | null;
+  /**
+   * Freeze `document.body` scroll while open (default `true`). Set `false` in an
+   * embed so the modal doesn't touch the host page's scroll.
+   */
+  lockScroll?: boolean;
   /** Accessible name when no `title` is shown. */
   "aria-label"?: string;
 }
 
-export const SketchModal = ({ open, onClose, title, children, container, "aria-label": ariaLabel }: SketchModalProps) => {
+export const SketchModal = ({ open, onClose, title, children, container, lockScroll = true, "aria-label": ariaLabel }: SketchModalProps) => {
   const panelRef = useRef<HTMLDivElement>(null);
   const titleId = `sketch-modal-title-${useId().replace(/:/g, "")}`;
-  useDialogA11y(panelRef, open, onClose);
+  useDialogA11y(panelRef, open, onClose, { lockScroll });
   const target = useResolvedPortalContainer(container);
   if (!target) return null;
 

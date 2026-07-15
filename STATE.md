@@ -44,6 +44,11 @@ _Component(s) currently being worked. Empty = idle / awaiting a human go-ahead._
     `:root` reliance). axe-green light+dark; **vision-judge PASS** (halo visible both
     themes; modals legibly themed). This is the diamantic-embed gate — **BC-1+BC-2+BC-4
     all green.**
+  - **BC-3 ✅ (2026-07-15)** — scroll-lock opt-out. `useDialogA11y` takes
+    `{ lockScroll = true }`; `SketchModal`/`SketchDrawer` expose `lockScroll?: boolean`
+    (default true). Verified (puppeteer): default modal sets
+    `document.body.style.overflow="hidden"`; `lockScroll={false}` leaves it untouched
+    (empty). New story `SketchModal › NoScrollLock`; axe-green. typecheck+build green.
 
 - **Idle — full library is GREEN.** `npm run a11y`: 81/81 components, 0 axe
   violations, light + dark; typecheck + storybook build clean. All 12 original
