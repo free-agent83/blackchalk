@@ -7,6 +7,9 @@ a11y-report.json
 .DS_Store
 .claude-dev
 
+# Generated shadow-DOM-ready CSS twin (regenerate via scripts/gen-host-css.mjs)
+src/styles/sketch.host.css
+
 # Generated visual-sweep aggregator story (regenerate via scripts/gen-sweep.mjs)
 src/_sweep/
 

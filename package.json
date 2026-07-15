@@ -19,15 +19,18 @@
       "import": "./dist/index.js"
     },
     "./styles.css": "./dist/sketch.css",
+    "./styles.host.css": "./dist/sketch.host.css",
     "./fonts.css": "./dist/fonts.css"
   },
   "scripts": {
+    "prebuild": "npm run gen:host",
     "build": "tsup",
     "typecheck": "tsc --noEmit",
     "gen:stories": "node scripts/gen-sweep.mjs && node scripts/gen-responsive.mjs",
-    "prestorybook": "npm run gen:stories",
+    "gen:host": "node scripts/gen-host-css.mjs",
+    "prestorybook": "npm run gen:stories && npm run gen:host",
     "storybook": "storybook dev -p 6006",
-    "prebuild-storybook": "npm run gen:stories",
+    "prebuild-storybook": "npm run gen:stories && npm run gen:host",
     "build-storybook": "storybook build",
     "a11y": "node scripts/a11y/discover.mjs",
     "a11y:fast": "node scripts/a11y/discover.mjs --skip-build",
