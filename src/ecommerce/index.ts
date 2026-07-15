@@ -10,3 +10,4 @@ export { SketchSearchBar } from "./SketchSearchBar";
 export { SketchRating } from "./SketchRating";
 export { SketchInventoryBadge } from "./SketchInventoryBadge";
 export { SketchCompareTable } from "./SketchCompareTable";
+export { SketchSpinViewer } from "./SketchSpinViewer";

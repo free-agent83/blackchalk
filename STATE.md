@@ -49,6 +49,16 @@ _Component(s) currently being worked. Empty = idle / awaiting a human go-ahead._
     (default true). Verified (puppeteer): default modal sets
     `document.body.style.overflow="hidden"`; `lockScroll={false}` leaves it untouched
     (empty). New story `SketchModal › NoScrollLock`; axe-green. typecheck+build green.
+  - **BC-5 ✅ (2026-07-15)** — `SketchSpinViewer` (`ecommerce/`), a frame-scrub 360
+    viewer. Accepts `frames: string[]` or `frameCount + srcFor(i)`; drag (one turn per
+    width) / ←→ ±1 frame (wraps) / Home-End ends / optional `autoPlay` (reduced-motion
+    aware, yields on first interaction); `SketchImagePlaceholder` fallback while the
+    current frame loads; hand-drawn rough frame + JS-mode focus halo. `role="slider"`
+    over the frame index (`aria-valuemin/max/now` + `aria-valuetext` "Frame N of M").
+    Verified (puppeteer): arrows ±1, Home/End, wrap both ways, valuenow/valuetext
+    correct, halo shows on keyboard focus. axe-green light+dark; **vision-judge PASS**
+    (frame + distinct focus halo visible both themes, dial rotates). typecheck+build
+    green.
 
 - **Idle — full library is GREEN.** `npm run a11y`: 81/81 components, 0 axe
   violations, light + dark; typecheck + storybook build clean. All 12 original
