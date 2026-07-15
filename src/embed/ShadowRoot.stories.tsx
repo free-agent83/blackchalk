@@ -1,0 +1,152 @@
+import type { Meta, StoryObj } from "@storybook/react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import { SketchModal } from "../composed/SketchModal";
+import { SketchButton } from "../primitives";
+import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
+import { applyTheme, darkTheme, defaultTheme } from "../theme";
+// The shadow-DOM-ready CSS twin, as text — adopted into the shadow root below.
+// Generated (gitignored) by scripts/gen-host-css.mjs; present after the prestorybook
+// / prebuild-storybook hook runs.
+import sketchHostCss from "../styles/sketch.host.css?inline";
+
+/**
+ * BC-4 — shadow-root a11y harness (see docs/embedding.md, SKILL.md).
+ *
+ * Renders blackchalk INSIDE a real open shadow root, the way the Diamantic embed
+ * mounts it: `sketch.host.css` adopted via `adoptedStyleSheets`, the theme applied to
+ * the shadow host, and content portalled *into* the shadow root. This keeps BC-1
+ * (`container` prop) and BC-2 (`:host` theming) gated by the normal a11y sweep —
+ * axe-core flattens open shadow DOM, so `#storybook-root` scanning reaches inside.
+ */
+
+/** Attach an open shadow root to a host element, adopt the host stylesheet, and give
+ *  back a themed mount point inside it. Theme follows the Storybook `theme` global. */
+function useShadowStage(dark: boolean) {
+  const hostRef = useRef<HTMLDivElement>(null);
+  const [stage, setStage] = useState<{ shadow: ShadowRoot; mount: HTMLElement } | null>(null);
+
+  useLayoutEffect(() => {
+    const host = hostRef.current;
+    if (!host) return;
+    const shadow = host.shadowRoot ?? host.attachShadow({ mode: "open" });
+    // Adopt the shadow-ready stylesheet (constructable sheet), with a <style> fallback.
+    try {
+      const sheet = new CSSStyleSheet();
+      sheet.replaceSync(sketchHostCss);
+      shadow.adoptedStyleSheets = [sheet];
+    } catch {
+      const style = document.createElement("style");
+      style.textContent = sketchHostCss;
+      shadow.appendChild(style);
+    }
+    let mount = shadow.querySelector<HTMLElement>("#bc-shadow-mount");
+    if (!mount) {
+      mount = document.createElement("div");
+      mount.id = "bc-shadow-mount";
+      mount.className = "sketch-paper";
+      mount.style.padding = "24px";
+      mount.style.minHeight = "220px";
+      shadow.appendChild(mount);
+    }
+    setStage({ shadow, mount });
+  }, []);
+
+  // Theme the HOST element: applyTheme sets --sketch-* inline (they inherit across the
+  // boundary and win over the :host defaults) + toggles data-theme on the host.
+  useLayoutEffect(() => {
+    if (hostRef.current) applyTheme(dark ? darkTheme : defaultTheme, hostRef.current);
+  }, [dark]);
+
+  return { hostRef, stage };
+}
+
+/** Host wrapper — renders `children` into the shadow root via a portal. */
+function ShadowStage({ dark, children }: { dark: boolean; children: (shadow: ShadowRoot) => ReactNode }) {
+  const { hostRef, stage } = useShadowStage(dark);
+  return <div ref={hostRef}>{stage && createPortal(children(stage.shadow), stage.mount)}</div>;
+}
+
+/** Reports whether a role="dialog" actually lives inside the shadow root. */
+function RootNodeAssertion({ shadow }: { shadow: ShadowRoot }) {
+  const [result, setResult] = useState<"pending" | "pass" | "fail">("pending");
+  useEffect(() => {
+    const check = () => {
+      const dialog = shadow.querySelector('[role="dialog"]');
+      if (!dialog) return;
+      setResult(dialog.getRootNode() === shadow ? "pass" : "fail");
+    };
+    const raf = requestAnimationFrame(check);
+    return () => cancelAnimationFrame(raf);
+  }, [shadow]);
+  return (
+    <p data-testid="rootnode-assertion" style={{ margin: "0 0 16px", color: "var(--sketch-fg)" }}>
+      overlay.getRootNode() === shadowRoot:{" "}
+      {result === "pass" ? "✓ pass" : result === "fail" ? "✗ FAIL" : "…"}
+    </p>
+  );
+}
+
+const meta: Meta = {
+  title: "Embed/ShadowRoot",
+  parameters: { layout: "fullscreen" },
+};
+export default meta;
+
+type Story = StoryObj;
+
+/**
+ * A hand-drawn focus halo rendered inside the shadow root. `visible` is pinned true so
+ * the rough.js halo is unconditionally painted — proving it draws across the shadow
+ * boundary (finding G) for the vision-judge — alongside a CSS-mode (`.sketch-kb-focus`)
+ * button that exercises the `:focus-visible` reveal inside the shadow root.
+ */
+export const FocusHaloInShadowRoot: Story = {
+  render: (_args, { globals }) => (
+    <ShadowStage dark={globals.theme === "dark"}>
+      {() => (
+        <div style={{ display: "flex", gap: 24, alignItems: "center" }}>
+          <span style={{ position: "relative", display: "inline-flex" }}>
+            <SketchFocusHalo visible overhang={4} />
+            <SketchButton>Always-haloed</SketchButton>
+          </span>
+          <span className="sketch-kb-focus" style={{ position: "relative", display: "inline-flex" }}>
+            <SketchFocusHalo overhang={4} />
+            <SketchButton>Focus me (Tab)</SketchButton>
+          </span>
+        </div>
+      )}
+    </ShadowStage>
+  ),
+};
+
+/**
+ * A modal portalled INTO the shadow root via `container={shadowRoot}` (BC-1). It stays
+ * within the embed's adopted stylesheet scope (BC-2) and self-asserts its root node.
+ */
+export const OverlayInShadowRoot: Story = {
+  render: (_args, { globals }) => (
+    <ShadowStage dark={globals.theme === "dark"}>
+      {(shadow) => (
+        <>
+          <RootNodeAssertion shadow={shadow} />
+          <SketchModal
+            open
+            onClose={() => {}}
+            container={shadow as unknown as Element}
+            title="In-scope modal"
+          >
+            <p style={{ marginTop: 0 }}>
+              This modal is portalled into the shadow root, not document.body.
+            </p>
+            <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
+              <SketchButton variant="primary" onClick={() => {}}>
+                OK
+              </SketchButton>
+            </div>
+          </SketchModal>
+        </>
+      )}
+    </ShadowStage>
+  ),
+};

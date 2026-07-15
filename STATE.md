@@ -26,7 +26,24 @@ _Component(s) currently being worked. Empty = idle / awaiting a human go-ahead._
     document.body`. `src/_portal/`. typecheck + build green; a11y `--only
     SketchModal,SketchDrawer,SketchDialog` → 3/3 axe-clean light+dark (default path
     unchanged). Shadow-root mount assertion is proven by the BC-4 harness.
-  - BC-2, BC-4 — next.
+  - **BC-2 ✅ (2026-07-15)** — `:host`-ready theming. New generated artefact
+    `dist/sketch.host.css` (export `blackchalk/styles.host.css`) emits token defaults
+    for `:root, :host` and dark for `[data-theme="dark"], :host([data-theme="dark"])`.
+    Generated from `sketch.css` by `scripts/gen-host-css.mjs` (selector-only transform,
+    gitignored, regenerated in `prebuild`/`prestorybook`/`prebuild-storybook`) so the
+    two can't drift; **`dist/sketch.css` stays byte-identical** (5118 B). Recipe in
+    `docs/embedding.md`: adopt `sketch.host.css` via `adoptedStyleSheets`, theme the
+    host with `applyTheme(theme, hostEl)`; `@font-face` stays document-level (fonts.css,
+    documented why). Tested by BC-4.
+  - **BC-4 ✅ (2026-07-15)** — shadow-root harness `src/embed/ShadowRoot.stories.tsx`
+    (two stories, in the normal sweep — not under `src/_`, so gated like everything
+    else). Renders the rough.js halo + a `SketchModal` INSIDE a real open shadow root
+    with `sketch.host.css` adopted. Independently verified (puppeteer, light+dark):
+    `adoptedSheets=1`, modal `getRootNode() === shadowRoot`, halo `<svg>` drawn inside
+    the shadow with 2 rough paths, mount `color` resolves to fg in both themes (no
+    `:root` reliance). axe-green light+dark; **vision-judge PASS** (halo visible both
+    themes; modals legibly themed). This is the diamantic-embed gate — **BC-1+BC-2+BC-4
+    all green.**
 
 - **Idle — full library is GREEN.** `npm run a11y`: 81/81 components, 0 axe
   violations, light + dark; typecheck + storybook build clean. All 12 original
