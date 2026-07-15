@@ -6,11 +6,21 @@ interface SketchScrollRowProps {
   children: ReactNode;
   scrollRef?: MutableRefObject<HTMLDivElement | null> | RefCallback<HTMLDivElement | null>;
   onScroll?: (e: Event) => void;
+  /**
+   * Full-bleed carousel mode. Renders content edge-to-edge with items spilling off
+   * BOTH edges (leading peek = more ahead, trailing peek = where you scrolled from)
+   * instead of the contained fade-to-bg edge masks — the raw spill IS the
+   * affordance, and it doesn't assume the row sits on the page background. The
+   * component never forces side padding in either mode; breaking the row out to the
+   * viewport width (negative margins / `100vw`) stays the consumer's job. Default
+   * `false` (contained mode with the fade + chevron edge cues).
+   */
+  fullBleed?: boolean;
   /** Accessible name for the scrollable region (keyboard users tab to it). */
   "aria-label"?: string;
 }
 
-export const SketchScrollRow = ({ children, scrollRef: externalRef, onScroll, "aria-label": ariaLabel = "Scrollable row" }: SketchScrollRowProps) => {
+export const SketchScrollRow = ({ children, scrollRef: externalRef, onScroll, fullBleed = false, "aria-label": ariaLabel = "Scrollable row" }: SketchScrollRowProps) => {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
@@ -143,7 +153,10 @@ export const SketchScrollRow = ({ children, scrollRef: externalRef, onScroll, "a
         </div>
       </div>
 
-      {canScrollLeft && (
+      {/* Contained-mode edge cues: a fade-to-bg mask + chevron on each scrollable
+          side. Suppressed in full-bleed mode, where the raw both-edge spill is the
+          affordance and there may be no page-bg to fade into. */}
+      {!fullBleed && canScrollLeft && (
         <div
           style={{
             position: "absolute",
@@ -163,7 +176,7 @@ export const SketchScrollRow = ({ children, scrollRef: externalRef, onScroll, "a
         </div>
       )}
 
-      {canScrollRight && (
+      {!fullBleed && canScrollRight && (
         <div
           style={{
             position: "absolute",

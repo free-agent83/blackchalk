@@ -59,6 +59,16 @@ _Component(s) currently being worked. Empty = idle / awaiting a human go-ahead._
     correct, halo shows on keyboard focus. axe-green light+dark; **vision-judge PASS**
     (frame + distinct focus halo visible both themes, dial rotates). typecheck+build
     green.
+  - **BC-7 ✅ (2026-07-15)** — full-bleed `SketchScrollRow` (promoted from DIV-013).
+    New `fullBleed?: boolean` (default false): drops the contained fade-to-bg + chevron
+    edge masks so content spills raw off BOTH edges (leading + trailing peek) and
+    doesn't assume a page bg to fade into. Neither mode forces side padding (verified
+    `padding-left/right: 0px` both); viewport-breakout wrapping stays the consumer's
+    job. Verified (puppeteer): full-bleed pre-scrolled → 0 fade overlays,
+    `spillLeft && spillRight` both true; screenshot shows partial cards cut off at both
+    viewport edges. New story `SketchScrollRow › FullBleed`; axe-green; typecheck+build
+    green. (Partly addresses the open "Wide/uneven scroll rows" note below — the
+    fade-masking half; the wide enclosing-halo half is still an open design call.)
 
 - **Idle — full library is GREEN.** `npm run a11y`: 81/81 components, 0 axe
   violations, light + dark; typecheck + storybook build clean. All 12 original
