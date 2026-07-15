@@ -20,7 +20,7 @@ interface SketchTabProps {
   onKeyDown?: (e: KeyboardEvent<HTMLDivElement>) => void;
 }
 
-export const SketchTab = forwardRef<HTMLDivElement, SketchTabProps>(
+export const SketchTab = /* @__PURE__ */ forwardRef<HTMLDivElement, SketchTabProps>(
   ({ active, children, onClick, style, tabIndex, id, "aria-controls": ariaControls, onKeyDown }, ref) => {
     const { keyboardFocus, focusBind, revealFocus } = useKeyboardFocus();
 

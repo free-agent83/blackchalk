@@ -15,7 +15,7 @@ interface SketchIconRadioProps {
   onKeyDown?: (e: KeyboardEvent<HTMLDivElement>) => void;
 }
 
-export const SketchIconRadio = forwardRef<HTMLDivElement, SketchIconRadioProps>(
+export const SketchIconRadio = /* @__PURE__ */ forwardRef<HTMLDivElement, SketchIconRadioProps>(
   ({ icon, label, value, checked, onChange, tabIndex, onKeyDown }, ref) => {
     const { keyboardFocus, focusBind, revealFocus } = useKeyboardFocus();
 

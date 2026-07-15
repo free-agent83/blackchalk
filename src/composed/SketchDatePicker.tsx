@@ -20,7 +20,7 @@ const MONTHS = [
 const sameDay = (a: Date, b: Date) =>
   a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 
-const SketchDayCell = forwardRef<
+const SketchDayCell = /* @__PURE__ */ forwardRef<
   HTMLDivElement,
   {
     day: number;

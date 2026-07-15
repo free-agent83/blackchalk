@@ -16,6 +16,9 @@ Three pieces make an embed self-contained:
    adopted into a shadow root, so `blackchalk/fonts.css` (or your own face) loads in
    the page `<head>`.
 
+On a tight byte budget, also see [motion.md](motion.md): import from `blackchalk/static`
+to drop the `motion` runtime (~55 KB gz) entirely while keeping the sketch look.
+
 ---
 
 ## Why `styles.host.css`

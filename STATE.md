@@ -13,6 +13,32 @@ and `npm run typecheck` + `npm run build` stay green.
 ## Now
 _Component(s) currently being worked. Empty = idle / awaiting a human go-ahead._
 
+- **BC-8 ✅ (2026-07-16) — motion is a consumer-selectable feature (on by default,
+  build-time OFF path).** framer-motion was an unconditional top-level import, so any
+  blackchalk import dragged the whole ~motion runtime into the consumer bundle.
+  - **Mechanism (additive):** components keep importing `"motion/react"` unchanged
+    (default `blackchalk` build byte-for-byte the real thing). A second tsup build emits
+    **`dist/static/`** (export **`blackchalk/static`**) that aliases `motion/react` →
+    `src/_motion/motionStub.tsx` (with `noExternal:[/^motion/]` so the alias resolves and
+    the stub, not framer-motion, is bundled). The stub renders `motion.*` as plain
+    elements applying the `animate` object as **resting inline style** (transform
+    shorthands folded), `AnimatePresence`/`MotionConfig` as passthrough,
+    `useReducedMotion`→true — so steady-state geometry (slider fill/thumb, toggle knob,
+    accordion height) lands correctly with no animation and the rough.js look is intact.
+  - Also added `/* @__PURE__ */` to the 3 `forwardRef` sites (SketchTab, SketchIconRadio,
+    SketchDayCell) for general tree-shaking hygiene.
+  - **Verified.** Consumer bundle (esbuild, minify, 8 components incl. Modal/Accordion/
+    Toggle/Slider/Tabs): motion-**ON** gz **79.1 KB** (framer present) vs motion-**OFF**
+    gz **38.8 KB** (framer ABSENT) → **40.2 KB gz smaller (~51%)**; `grep` confirms no
+    `motion/react`/`AnimatePresence`/framer internals in `dist/static/index.js`. (Brief
+    estimated ~55 KB; motion v12 tree-shakes to ~40 KB gz for this imported surface,
+    incl. layout projection via SketchTab's `layoutId` — the full-exclusion mechanism is
+    what R2 requires, and framer=false proves it.) Static consumer axe-green light+dark
+    (gallery + open modal); **vision-judge PASS** (rough look intact, toggle-on / slider-
+    40% / checkbox-checked resting states correct, both themes). Default suite unaffected:
+    full `npm run a11y` = **83/83 axe-clean**; typecheck + build green. Docs: new
+    `docs/motion.md` + pointer from `docs/embedding.md`.
+
 - **Embeddability work stream (Diamantic brief, started 2026-07-15).** Making
   blackchalk mountable in an open shadow root on third-party pages, per
   `docs/blackchalk-embeddable-brief.md`. Every change additive & default-preserving

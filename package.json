@@ -18,6 +18,10 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./static": {
+      "types": "./dist/static/index.d.ts",
+      "import": "./dist/static/index.js"
+    },
     "./styles.css": "./dist/sketch.css",
     "./styles.host.css": "./dist/sketch.host.css",
     "./fonts.css": "./dist/fonts.css"
