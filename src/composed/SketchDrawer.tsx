@@ -7,6 +7,7 @@ import { sketchPanelSpring } from "../animations";
 import { useDialogA11y } from "../_focus/useDialogA11y";
 import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
 import { PortalThemeScope } from "../theme/PortalThemeScope";
+import { useResolvedPortalContainer } from "../_portal/PortalContainerContext";
 
 type DrawerSide = "left" | "right" | "bottom";
 
@@ -19,6 +20,12 @@ interface SketchDrawerProps {
   size?: number;
   title?: string;
   children?: ReactNode;
+  /**
+   * Element the drawer portals into. Defaults to `document.body` (or the nearest
+   * `SketchPortalProvider`). Pass an element inside a shadow root to keep the
+   * drawer within an embed's stylesheet scope.
+   */
+  container?: Element | null;
   /** Accessible name when no `title` is shown. */
   "aria-label"?: string;
 }
@@ -37,12 +44,15 @@ const panelPos = (side: DrawerSide, size: number): React.CSSProperties => {
 
 /** Slide-in side/bottom sheet for filters, detail panes or mobile nav. Portalled
  *  over a dimmed backdrop; closes on backdrop click or Escape. */
-export const SketchDrawer = ({ open, onClose, side = "right", size = 360, title, children, "aria-label": ariaLabel }: SketchDrawerProps) => {
+export const SketchDrawer = ({ open, onClose, side = "right", size = 360, title, children, container, "aria-label": ariaLabel }: SketchDrawerProps) => {
   const panelRef = useRef<HTMLDivElement>(null);
   const titleId = `sketch-drawer-title-${useId().replace(/:/g, "")}`;
   useDialogA11y(panelRef, open, onClose);
+  const target = useResolvedPortalContainer(container);
 
   const anim = slide(side);
+
+  if (!target) return null;
 
   return createPortal(
     <PortalThemeScope>
@@ -93,6 +103,6 @@ export const SketchDrawer = ({ open, onClose, side = "right", size = 360, title,
       )}
     </AnimatePresence>
     </PortalThemeScope>,
-    document.body,
+    target,
   );
 };

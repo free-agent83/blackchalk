@@ -13,6 +13,21 @@ and `npm run typecheck` + `npm run build` stay green.
 ## Now
 _Component(s) currently being worked. Empty = idle / awaiting a human go-ahead._
 
+- **Embeddability work stream (Diamantic brief, started 2026-07-15).** Making
+  blackchalk mountable in an open shadow root on third-party pages, per
+  `docs/blackchalk-embeddable-brief.md`. Every change additive & default-preserving
+  (existing `document.body`/`:root` consumers unchanged). Order: BC-1 → BC-2 → BC-4
+  (the diamantic-embed gate; **pause & report when all three green**) → BC-3 → BC-5
+  → BC-7 → BC-6.
+  - **BC-1 ✅ (2026-07-15)** — optional `container?: Element | null` on
+    `SketchDialog`/`SketchModal`/`SketchDrawer` (the only three
+    `createPortal(…, document.body)` call sites); new `SketchPortalProvider` context
+    sets the target once for a subtree; resolution is `explicit prop ?? provider ??
+    document.body`. `src/_portal/`. typecheck + build green; a11y `--only
+    SketchModal,SketchDrawer,SketchDialog` → 3/3 axe-clean light+dark (default path
+    unchanged). Shadow-root mount assertion is proven by the BC-4 harness.
+  - BC-2, BC-4 — next.
+
 - **Idle — full library is GREEN.** `npm run a11y`: 81/81 components, 0 axe
   violations, light + dark; typecheck + storybook build clean. All 12 original
   failures fixed and committed.

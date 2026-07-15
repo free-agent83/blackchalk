@@ -4,12 +4,19 @@ import { AnimatePresence, motion } from "motion/react";
 import { SketchCard } from "./SketchCard";
 import { sketchPanelSpring } from "../animations";
 import { PortalThemeScope } from "../theme/PortalThemeScope";
+import { useResolvedPortalContainer } from "../_portal/PortalContainerContext";
 
 interface SketchDialogProps {
   open?: boolean;
   children?: ReactNode;
   className?: string;
   style?: React.CSSProperties;
+  /**
+   * Element the dialog portals into. Defaults to `document.body` (or the nearest
+   * `SketchPortalProvider`). Pass an element inside a shadow root to keep the
+   * dialog within an embed's stylesheet scope.
+   */
+  container?: Element | null;
   /** Accessible name for the dialog (or use aria-labelledby). */
   "aria-label"?: string;
   "aria-labelledby"?: string;
@@ -25,9 +32,12 @@ export const SketchDialog = ({
   children,
   className,
   style,
+  container,
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledby,
 }: SketchDialogProps) => {
+  const target = useResolvedPortalContainer(container);
+  if (!target) return null;
   return createPortal(
     <PortalThemeScope>
     <AnimatePresence>
@@ -66,6 +76,6 @@ export const SketchDialog = ({
       )}
     </AnimatePresence>
     </PortalThemeScope>,
-    document.body,
+    target,
   );
 };

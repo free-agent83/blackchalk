@@ -7,20 +7,29 @@ import { sketchPanelSpring } from "../animations";
 import { useDialogA11y } from "../_focus/useDialogA11y";
 import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
 import { PortalThemeScope } from "../theme/PortalThemeScope";
+import { useResolvedPortalContainer } from "../_portal/PortalContainerContext";
 
 interface SketchModalProps {
   open: boolean;
   onClose: () => void;
   title?: string;
   children?: ReactNode;
+  /**
+   * Element the modal portals into. Defaults to `document.body` (or the nearest
+   * `SketchPortalProvider`). Pass an element inside a shadow root to keep the modal
+   * within an embed's stylesheet scope.
+   */
+  container?: Element | null;
   /** Accessible name when no `title` is shown. */
   "aria-label"?: string;
 }
 
-export const SketchModal = ({ open, onClose, title, children, "aria-label": ariaLabel }: SketchModalProps) => {
+export const SketchModal = ({ open, onClose, title, children, container, "aria-label": ariaLabel }: SketchModalProps) => {
   const panelRef = useRef<HTMLDivElement>(null);
   const titleId = `sketch-modal-title-${useId().replace(/:/g, "")}`;
   useDialogA11y(panelRef, open, onClose);
+  const target = useResolvedPortalContainer(container);
+  if (!target) return null;
 
   return createPortal(
     <PortalThemeScope>
@@ -107,6 +116,6 @@ export const SketchModal = ({ open, onClose, title, children, "aria-label": aria
       )}
     </AnimatePresence>
     </PortalThemeScope>,
-    document.body,
+    target,
   );
 };

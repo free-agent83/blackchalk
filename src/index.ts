@@ -7,3 +7,5 @@ export * from "./feedback";
 export * from "./patterns";
 export { colors, fills, strokes, typography } from "./tokens";
 export * from "./theme";
+export { SketchPortalProvider } from "./_portal/SketchPortalProvider";
+export { useSketchPortalContainer } from "./_portal/PortalContainerContext";
