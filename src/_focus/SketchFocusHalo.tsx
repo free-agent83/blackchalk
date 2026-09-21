@@ -15,6 +15,9 @@ interface SketchFocusHaloProps {
   shape?: "rect" | "circle";
   /** How far the halo overhangs the element on every side, in px. */
   overhang?: number;
+  /** Left/right overhang in px when it should differ from `overhang` — e.g. a
+   *  text-hugging tab that needs side room but can't grow vertically. */
+  overhangX?: number;
   roughness?: number;
 }
 
@@ -31,6 +34,7 @@ export const SketchFocusHalo = ({
   visible,
   shape = "rect",
   overhang = 3,
+  overhangX = overhang,
   roughness = 1.8,
 }: SketchFocusHaloProps) => {
   const svgRef = useRef<SVGSVGElement>(null);
@@ -58,7 +62,7 @@ export const SketchFocusHalo = ({
     };
   }, []);
 
-  const w = size.w + overhang * 2;
+  const w = size.w + overhangX * 2;
   const h = size.h + overhang * 2;
 
   useEffect(() => {
@@ -85,7 +89,7 @@ export const SketchFocusHalo = ({
       style={{
         position: "absolute",
         top: -overhang,
-        left: -overhang,
+        left: -overhangX,
         display: "block",
         pointerEvents: "none",
         // JS-driven mode sets opacity inline; CSS mode (visible omitted) leaves it

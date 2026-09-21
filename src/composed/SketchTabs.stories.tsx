@@ -29,3 +29,35 @@ export const Controlled: Story = {
     return <Wrapper />;
   },
 };
+
+// Short one-word labels are the case that used to run together
+// ("OpenClosedMineArchived"): the strip's gap keeps them reading as separate tabs,
+// and each active underline stays centred under its own label.
+export const ShortLabels: Story = {
+  render: () => (
+    <SketchTabs
+      aria-label="Issues"
+      tabs={[
+        { label: "Open", content: <p>12 open issues.</p> },
+        { label: "Closed", content: <p>48 closed issues.</p> },
+        { label: "Mine", content: <p>3 assigned to you.</p> },
+        { label: "Archived", content: <p>Nothing archived yet.</p> },
+      ]}
+    />
+  ),
+};
+
+// Multi-word labels stay on one line — the strip is max-content, so a tab never
+// wraps to share the row.
+export const MultiWordLabels: Story = {
+  render: () => (
+    <SketchTabs
+      aria-label="Account"
+      tabs={[
+        { label: "Order history", content: <p>Your past orders.</p> },
+        { label: "Saved", content: <p>Items you saved.</p> },
+        { label: "Payment methods", content: <p>Cards on file.</p> },
+      ]}
+    />
+  ),
+};

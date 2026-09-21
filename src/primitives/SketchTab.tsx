@@ -50,7 +50,14 @@ export const SketchTab = /* @__PURE__ */ forwardRef<HTMLDivElement, SketchTabPro
           flex: 1,
           textAlign: "center",
           cursor: "pointer",
-          padding: "0.5rem 0.875rem",
+          // No horizontal padding: the tab box hugs its label so the active
+          // underline (80% of the box) sits under the text. Spacing between tabs
+          // is the row's job — SketchTabs gaps its strip — so a hand-built gapped
+          // row of SketchTab doesn't get double spacing.
+          padding: "0.5rem 0",
+          // One-line labels. Without this, flex:1 in a max-content row shares the
+          // spare width out evenly and multi-word labels wrap into equal columns.
+          whiteSpace: "nowrap",
           fontSize: "1.3rem",
           fontFamily: "inherit",
           fontWeight: active ? 700 : 400,
@@ -60,7 +67,9 @@ export const SketchTab = /* @__PURE__ */ forwardRef<HTMLDivElement, SketchTabPro
           ...style,
         }}
       >
-        <SketchFocusHalo visible={keyboardFocus} overhang={2} />
+        {/* The box hugs the label, so give the halo side room; vertical overhang
+            stays at 2 so SketchTabs' scrolling strip doesn't crop it. */}
+        <SketchFocusHalo visible={keyboardFocus} overhang={2} overhangX={8} />
         <motion.span
           initial={false}
           animate={{ y: active ? -1 : 0, scale: active ? 1.03 : 1 }}

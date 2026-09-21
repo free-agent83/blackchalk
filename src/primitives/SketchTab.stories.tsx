@@ -52,3 +52,27 @@ export const TabRow: Story = {
     );
   },
 };
+
+// A hand-built tab row with its own gap (how generated sketches lay out SketchTab
+// outside SketchTabs). SketchTab carries no horizontal padding, so the row's gap is
+// the whole spacing between labels — not gap + padding.
+export const GappedRow: Story = {
+  render: () => {
+    const tabs = ["Open", "Closed", "Mine", "Archived"];
+    const [active, setActive] = useState(0);
+    return (
+      <div role="tablist" aria-label="Issues" style={{ display: "flex", width: "max-content", gap: 24 }}>
+        {tabs.map((label, i) => (
+          <SketchTab
+            key={label}
+            active={i === active}
+            tabIndex={i === active ? 0 : -1}
+            onClick={() => setActive(i)}
+          >
+            {label}
+          </SketchTab>
+        ))}
+      </div>
+    );
+  },
+};
