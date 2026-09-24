@@ -1,6 +1,6 @@
 import { useRef, useEffect, useState } from "react";
 import rough from "roughjs";
-import { colors, strokes } from "../tokens";
+import { colors, strokes, roughness, space, typography } from "../tokens";
 import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
 
 interface FilterChip {
@@ -37,7 +37,7 @@ function ChipButton({ label, active, onClick }: FilterChip) {
     const rc = rough.svg(svg);
     svg.appendChild(
       rc.rectangle(2, 2, size.w - 4, size.h - 4, {
-        roughness: 1.5,
+        roughness: roughness.interactive,
         fill: "none",
         stroke: colors.fg,
         strokeWidth: active ? strokes.interactive : strokes.surface,
@@ -59,7 +59,7 @@ function ChipButton({ label, active, onClick }: FilterChip) {
         cursor: "pointer",
         padding: 0,
         fontFamily: "inherit",
-        fontSize: "0.85rem",
+        fontSize: typography.size.sm,
         color: colors.fg,
         whiteSpace: "nowrap",
       }}
@@ -71,7 +71,7 @@ function ChipButton({ label, active, onClick }: FilterChip) {
         style={{ position: "absolute", top: 0, left: 0, pointerEvents: "none" }}
       />
       <SketchFocusHalo overhang={3} />
-      <span style={{ position: "relative", display: "inline-block", padding: "6px 14px", fontWeight: active ? 700 : 400 }}>
+      <span style={{ position: "relative", display: "inline-block", padding: `${space[1.5]} ${space[3.5]}`, fontWeight: active ? 700 : 400 }}>
         {label}
       </span>
     </button>
@@ -84,7 +84,7 @@ export const SketchFilterBar = ({ filters }: SketchFilterBarProps) => {
       style={{
         display: "flex",
         flexWrap: "wrap",
-        gap: 8,
+        gap: space[2],
         alignItems: "center",
         fontFamily: "inherit",
       }}

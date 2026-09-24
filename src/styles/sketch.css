@@ -53,13 +53,16 @@
   --sketch-space-6: 24px;
   --sketch-space-8: 32px;
   --sketch-space-10: 40px;
+  --sketch-space-20: 80px;
 
   /* Type scale. Read by `typography.size`; never a raw font size in a component. */
   --sketch-text-xs: 0.75rem;
   --sketch-text-sm: 0.85rem;
   --sketch-text-md: 0.95rem;
   --sketch-text-lg: 1.15rem;
-  --sketch-text-xl: 1.4rem;
+  --sketch-text-xl: 1.3rem;
+  --sketch-text-2xl: 1.5rem;
+  --sketch-text-3xl: 1.75rem;
 }
 
 /* Dark mode — monochrome, white-based opacity so fills lift off the dark bg.

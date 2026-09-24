@@ -1,6 +1,6 @@
 import { useRef, useEffect, useState } from "react";
 import rough from "roughjs";
-import { colors, fills, strokes } from "../tokens";
+import { colors, fills, strokes, roughness, typography } from "../tokens";
 
 interface SketchProgressProps {
   value?: number;
@@ -66,7 +66,7 @@ export const SketchProgress = ({
     if (fillW > 1) {
       svg.appendChild(
         rc.rectangle(pad, pad, fillW, innerH, {
-          roughness: 1.4,
+          roughness: roughness.interactive,
           stroke: "transparent",
           fill: fills.light,
           fillStyle: "solid",
@@ -76,7 +76,7 @@ export const SketchProgress = ({
 
     svg.appendChild(
       rc.rectangle(pad, pad, innerW, innerH, {
-        roughness: 1.6,
+        roughness: roughness.interactive,
         stroke: colors.fg,
         strokeWidth: strokes.surface,
         fill: undefined,
@@ -122,7 +122,7 @@ export const SketchProgress = ({
           display: "flex",
           alignItems: "center",
           fontFamily: "var(--sketch-font)",
-          fontSize: 14,
+          fontSize: typography.size.sm,
           color: labelColor,
           pointerEvents: "none",
           whiteSpace: "nowrap",

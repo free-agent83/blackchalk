@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { SketchToggle } from "../primitives";
+import { typography } from "../tokens";
 
 type Theme = "light" | "dark";
 
@@ -46,7 +47,7 @@ export const SketchThemeToggle = ({ label = "Dark mode", style }: SketchThemeTog
       onChange={onChange}
       label={label}
       style={{
-        fontSize: "0.85rem",
+        fontSize: typography.size.sm,
         color: "var(--sketch-fg)",
         ...style,
       }}

@@ -1,7 +1,7 @@
 import { useId, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
-import { colors } from "../tokens";
+import { colors, space, typography } from "../tokens";
 import { SketchCard, SketchIcon } from "../primitives";
 import { sketchPanelSpring } from "../animations";
 import { useDialogA11y } from "../_focus/useDialogA11y";
@@ -85,16 +85,16 @@ export const SketchDrawer = ({ open, onClose, side = "right", size = 360, title,
             transition={sketchPanelSpring}
             style={{ position: "absolute", outline: "none", ...panelPos(side, size) }}
           >
-            <SketchCard surface block padding={20} style={{ width: "100%", height: "100%", boxSizing: "border-box", overflow: "auto" }}>
+            <SketchCard surface block padding={space[5]} style={{ width: "100%", height: "100%", boxSizing: "border-box", overflow: "auto" }}>
               {title && (
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
-                  <span id={titleId} style={{ fontSize: "1.15rem", fontWeight: 700, color: colors.fg }}>{title}</span>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: space[4] }}>
+                  <span id={titleId} style={{ fontSize: typography.size.lg, fontWeight: 700, color: colors.fg }}>{title}</span>
                   {/* eslint-disable-next-line no-restricted-syntax */}
                   <button
                     className="sketch-interactive sketch-kb-focus"
                     onClick={onClose}
                     aria-label="Close"
-                    style={{ position: "relative", display: "flex", alignItems: "center", cursor: "pointer", color: colors.muted, padding: 4, border: "none", background: "none" }}
+                    style={{ position: "relative", display: "flex", alignItems: "center", cursor: "pointer", color: colors.muted, padding: space[1], border: "none", background: "none" }}
                   >
                     <SketchFocusHalo overhang={2} />
                     <SketchIcon name="close" size={18} />

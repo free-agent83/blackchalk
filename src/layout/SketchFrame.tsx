@@ -1,6 +1,7 @@
 import { useRef, type ReactNode } from "react";
 import { SketchCard } from "../primitives";
 import { FrameContainerContext } from "./FrameContainerContext";
+import { colors, space } from "../tokens";
 
 interface SketchFrameProps {
   children: ReactNode;
@@ -17,7 +18,7 @@ export const SketchFrame = ({ children, maxWidth = 1280 }: SketchFrameProps) => 
         justifyContent: "center",
         alignItems: "center",
         height: "100dvh",
-        padding: 16,
+        padding: space[4],
         boxSizing: "border-box",
       }}
     >
@@ -27,7 +28,7 @@ export const SketchFrame = ({ children, maxWidth = 1280 }: SketchFrameProps) => 
           maxWidth,
           height: "95dvh",
           overflow: "hidden",
-          background: "var(--sketch-bg)",
+          background: colors.bg,
         }}
       >
         <div ref={containerRef} style={{ height: "calc(95dvh - 16px)", overflow: "hidden", display: "flex", flexDirection: "column" }}>

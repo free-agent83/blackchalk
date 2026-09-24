@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { SketchCard, SketchIcon } from "../primitives";
 import type { IconName } from "../primitives/icon-paths";
-import { colors, fills } from "../tokens";
+import { colors, fills, space, typography } from "../tokens";
 import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
 
 export type SketchAlertVariant = "info" | "success" | "warning" | "error";
@@ -29,18 +29,18 @@ interface SketchAlertProps {
  *  emphasis variants, leading icon to convey severity (no colour — monochrome). */
 export const SketchAlert = ({ variant = "info", title, children, icon, onClose, style }: SketchAlertProps) => (
   <SketchCard block fill={variant === "info" ? undefined : fills.ghost} style={{ width: "100%", ...style }}>
-    <div style={{ display: "flex", gap: 12, alignItems: "flex-start", fontFamily: "inherit" }}>
+    <div style={{ display: "flex", gap: space[3], alignItems: "flex-start", fontFamily: "inherit" }}>
       <SketchIcon
         name={icon ?? VARIANT_ICON[variant]}
         size={20}
-        style={{ flexShrink: 0, marginTop: 1 }}
+        style={{ flexShrink: 0, marginTop: space[0.5] }}
         aria-label={variant}
       />
       <div style={{ flex: 1, minWidth: 0 }}>
         {title && (
-          <div style={{ fontWeight: 700, color: colors.fg, marginBottom: children ? 4 : 0 }}>{title}</div>
+          <div style={{ fontWeight: 700, color: colors.fg, marginBottom: children ? space[1] : 0 }}>{title}</div>
         )}
-        {children && <div style={{ color: colors.muted, fontSize: "0.9rem", lineHeight: 1.4 }}>{children}</div>}
+        {children && <div style={{ color: colors.muted, fontSize: typography.size.md, lineHeight: 1.4 }}>{children}</div>}
       </div>
       {onClose && (
         // eslint-disable-next-line no-restricted-syntax

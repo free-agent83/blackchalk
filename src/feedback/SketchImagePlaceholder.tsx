@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import rough from "roughjs";
-import { colors, fills, strokes } from "../tokens";
+import { colors, fills, strokes, roughness, typography } from "../tokens";
 
 interface SketchImagePlaceholderProps {
   /** Fixed pixel width for thumbnails. Omit (or pass "100%") for fluid display images that fill their parent. */
@@ -49,7 +49,7 @@ export const SketchImagePlaceholder = ({
     // Outer frame
     svg.appendChild(
       rc.rectangle(2, 2, w - 4, h - 4, {
-        roughness: 2.5,
+        roughness: roughness.loose,
         fill: fills.faint,
         fillStyle: "solid",
         stroke: "none",
@@ -66,7 +66,7 @@ export const SketchImagePlaceholder = ({
       rc.circle(cx + iconScale * 0.4, cy - iconScale * 0.5, iconScale * 0.5, {
         stroke: colors.muted,
         strokeWidth: strokes.surface,
-        roughness: 1.5,
+        roughness: roughness.interactive,
         fill: "none",
       })
     );
@@ -84,7 +84,7 @@ export const SketchImagePlaceholder = ({
         {
           stroke: colors.muted,
           strokeWidth: strokes.surface,
-          roughness: 1.2,
+          roughness: roughness.surface,
         }
       )
     );
@@ -96,8 +96,8 @@ export const SketchImagePlaceholder = ({
       text.setAttribute("y", String(cy + iconScale * 1.4));
       text.setAttribute("text-anchor", "middle");
       text.setAttribute("fill", colors.muted);
-      text.setAttribute("font-size", "13");
       text.setAttribute("font-family", "inherit");
+      text.style.fontSize = typography.size.sm;
       text.textContent = label;
       svg.appendChild(text);
     }

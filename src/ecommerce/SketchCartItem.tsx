@@ -1,6 +1,6 @@
 import { SketchButton, SketchIcon } from "../primitives";
 import { SketchImagePlaceholder } from "../feedback";
-import { colors } from "../tokens";
+import { colors, space, typography } from "../tokens";
 
 interface SketchCartItemProps {
   name: string;
@@ -22,8 +22,8 @@ export const SketchCartItem = ({
       style={{
         display: "flex",
         alignItems: "center",
-        gap: 16,
-        padding: "8px 0",
+        gap: space[4],
+        padding: `${space[2]} 0`,
         fontFamily: "inherit",
       }}
     >
@@ -31,7 +31,7 @@ export const SketchCartItem = ({
       <div style={{ flex: 1, minWidth: 0 }}>
         <div
           style={{
-            fontSize: "0.95rem",
+            fontSize: typography.size.md,
             fontWeight: 600,
             color: colors.fg,
             overflow: "hidden",
@@ -41,11 +41,11 @@ export const SketchCartItem = ({
         >
           {name}
         </div>
-        <div style={{ fontSize: "0.85rem", color: colors.muted, marginTop: 2 }}>
+        <div style={{ fontSize: typography.size.sm, color: colors.muted, marginTop: space[0.5] }}>
           ${price}
         </div>
       </div>
-      <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: space[1] }}>
         <SketchButton
           aria-label="Decrease quantity"
           onClick={() => onQuantityChange?.(Math.max(0, quantity - 1))}
@@ -59,7 +59,7 @@ export const SketchCartItem = ({
             justifyContent: "center",
             alignSelf: "stretch",
             minWidth: 28,
-            fontSize: "0.95rem",
+            fontSize: typography.size.md,
             color: colors.fg,
           }}
         >
@@ -74,7 +74,7 @@ export const SketchCartItem = ({
           variant="tertiary"
           aria-label={`Remove ${name}`}
           onClick={onRemove}
-          style={{ display: "flex", alignItems: "center", padding: 8 }}
+          style={{ display: "flex", alignItems: "center", padding: space[2] }}
         >
           <SketchIcon name="close" size={16} aria-hidden />
         </SketchButton>

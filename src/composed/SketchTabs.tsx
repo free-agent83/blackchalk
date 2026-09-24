@@ -2,6 +2,7 @@ import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "rea
 import { AnimatePresence, motion } from "motion/react";
 import { SketchTab, SketchDivider } from "../primitives";
 import { sketchPanelSpring } from "../animations";
+import { space } from "../tokens";
 
 interface SketchTabItem {
   label: string;
@@ -52,8 +53,8 @@ export const SketchTabs = ({ tabs, activeIndex, onChange, "aria-label": ariaLabe
           NB: overflow-x:auto forces overflow-y to clip, so pad the strip to give
           the keyboard-focus halo room on all sides instead of being cropped
           (8px sideways = SketchTab's halo overhangX). */}
-      <div style={{ overflowX: "auto", scrollbarWidth: "none", padding: "5px 8px" }}>
-        <div role="tablist" aria-label={ariaLabel} style={{ display: "flex", width: "max-content", gap: 24 }}>
+      <div style={{ overflowX: "auto", scrollbarWidth: "none", padding: `${space[1.5]} ${space[2]}` }}>
+        <div role="tablist" aria-label={ariaLabel} style={{ display: "flex", width: "max-content", gap: space[6] }}>
           {tabs.map((tab, i) => (
             <SketchTab
               key={i}
@@ -78,7 +79,7 @@ export const SketchTabs = ({ tabs, activeIndex, onChange, "aria-label": ariaLabe
         id={`${baseId}-panel-${current}`}
         aria-labelledby={`${baseId}-tab-${current}`}
         tabIndex={0}
-        style={{ padding: "16px 0", overflow: "hidden", outline: "none" }}
+        style={{ padding: `${space[4]} 0`, overflow: "hidden", outline: "none" }}
       >
         <AnimatePresence mode="wait" initial={false}>
           <motion.div

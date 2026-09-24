@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import rough from "roughjs";
-import { colors, strokes } from "../tokens";
+import { colors, strokes, roughness as roughnessScale } from "../tokens";
 
 interface SketchFocusHaloProps {
   /**
@@ -35,7 +35,7 @@ export const SketchFocusHalo = ({
   shape = "rect",
   overhang = 3,
   overhangX = overhang,
-  roughness = 1.8,
+  roughness = roughnessScale.halo,
 }: SketchFocusHaloProps) => {
   const svgRef = useRef<SVGSVGElement>(null);
   // Measured size of the parent's border box.

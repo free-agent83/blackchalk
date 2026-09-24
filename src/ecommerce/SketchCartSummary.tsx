@@ -1,5 +1,5 @@
 import { SketchCard, SketchDivider, SketchButton } from "../primitives";
-import { colors } from "../tokens";
+import { colors, space, typography } from "../tokens";
 
 interface SketchCartSummaryProps {
   subtotal: string;
@@ -23,9 +23,9 @@ const Row = ({
       display: "flex",
       justifyContent: "space-between",
       alignItems: "center",
-      padding: "6px 0",
+      padding: `${space[1.5]} 0`,
       fontFamily: "inherit",
-      fontSize: bold ? "1.05rem" : "0.95rem",
+      fontSize: typography.size.md,
       fontWeight: bold ? 700 : 400,
       color: colors.fg,
     }}
@@ -43,14 +43,14 @@ export const SketchCartSummary = ({
   onCheckout,
 }: SketchCartSummaryProps) => {
   return (
-    <SketchCard style={{ padding: 20 }}>
+    <SketchCard style={{ padding: space[5] }}>
       <div
         style={{
           fontFamily: "inherit",
           fontWeight: 700,
-          fontSize: "1.05rem",
+          fontSize: typography.size.md,
           color: colors.fg,
-          marginBottom: 8,
+          marginBottom: space[2],
         }}
       >
         Order Summary
@@ -58,9 +58,9 @@ export const SketchCartSummary = ({
       <Row label="Subtotal" value={subtotal} />
       {tax && <Row label="Tax" value={tax} />}
       {shipping && <Row label="Shipping" value={shipping} />}
-      <SketchDivider style={{ margin: "8px 0" }} />
+      <SketchDivider style={{ margin: `${space[2]} 0` }} />
       <Row label="Total" value={total} bold />
-      <div style={{ marginTop: 16 }}>
+      <div style={{ marginTop: space[4] }}>
         <SketchButton variant="primary" onClick={onCheckout}>Checkout</SketchButton>
       </div>
     </SketchCard>

@@ -1,7 +1,7 @@
 import { forwardRef, useState, useEffect, useRef, type KeyboardEvent } from "react";
 import rough from "roughjs";
 import { SketchCard, SketchIcon } from "../primitives";
-import { colors, fills } from "../tokens";
+import { colors, fills, roughness, space, typography } from "../tokens";
 import { useKeyboardFocus } from "../_focus/useKeyboardFocus";
 import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
 
@@ -53,7 +53,7 @@ const SketchDayCell = /* @__PURE__ */ forwardRef<
     const rc = rough.svg(svg);
     svg.appendChild(
       rc.rectangle(2, 2, size.w - 4, size.h - 4, {
-        roughness: 2.5,
+        roughness: roughness.loose,
         fill: fills.ghost,
         fillStyle: "solid",
         stroke: "none",
@@ -90,8 +90,8 @@ const SketchDayCell = /* @__PURE__ */ forwardRef<
         position: "relative",
         width: "100%",
         textAlign: "center",
-        padding: "6px 0",
-        fontSize: 13,
+        padding: `${space[1.5]} 0`,
+        fontSize: typography.size.sm,
         cursor: "pointer",
         color: selected ? colors.fg : colors.muted,
         fontWeight: selected ? 700 : 400,
@@ -138,7 +138,7 @@ const NavButton = ({
         }
       }}
       {...focusBind}
-      style={{ position: "relative", cursor: "pointer", display: "inline-flex", padding: 4, color: colors.fg, outline: "none" }}
+      style={{ position: "relative", cursor: "pointer", display: "inline-flex", padding: space[1], color: colors.fg, outline: "none" }}
     >
       <SketchFocusHalo visible={keyboardFocus} shape="circle" overhang={3} />
       <SketchIcon name={icon} size={18} />
@@ -257,7 +257,7 @@ export const SketchDatePicker = ({ value, onChange, style }: SketchDatePickerPro
 
   return (
     <SketchCard surface style={{ width: 280, fontFamily: "inherit", ...style }}>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: space[2.5] }}>
         <NavButton icon="chevron-left" onClick={() => step(-1)} label="Previous month" />
         <span aria-live="polite" style={{ fontWeight: 700, color: colors.fg }}>
           {MONTHS[view.month]} {view.year}
@@ -265,22 +265,22 @@ export const SketchDatePicker = ({ value, onChange, style }: SketchDatePickerPro
         <NavButton icon="chevron-right" onClick={() => step(1)} label="Next month" />
       </div>
 
-      <div role="grid" style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+      <div role="grid" style={{ display: "flex", flexDirection: "column", gap: space[0.5] }}>
         {/* Weekday header — a grid row of column headers (a grid's direct
             children must be rows; days live in gridcells inside rows). */}
-        <div role="row" style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 2 }}>
+        <div role="row" style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: space[0.5] }}>
           {WEEKDAYS.map((d, i) => (
             <div
               key={`wd-${i}`}
               role="columnheader"
-              style={{ textAlign: "center", fontSize: 11, color: colors.muted, padding: "2px 0" }}
+              style={{ textAlign: "center", fontSize: typography.size.xs, color: colors.muted, padding: `${space[0.5]} 0` }}
             >
               {d}
             </div>
           ))}
         </div>
         {weeks.map((week, wi) => (
-          <div key={`w-${wi}`} role="row" style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 2 }}>
+          <div key={`w-${wi}`} role="row" style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: space[0.5] }}>
             {week.map((day, di) => {
               if (day === null) return <div key={`b-${wi}-${di}`} role="gridcell" />;
               const date = new Date(view.year, view.month, day);

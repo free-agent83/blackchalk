@@ -1,6 +1,6 @@
 import { useRef, useEffect, useState } from "react";
 import rough from "roughjs";
-import { colors, fills, strokes } from "../tokens";
+import { colors, fills, strokes, roughness, space, typography } from "../tokens";
 import { SketchIcon } from "./SketchIcon";
 import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
 
@@ -42,7 +42,7 @@ export const SketchSearchInput = ({ value, placeholder, disabled, onChange, clas
     const rc = rough.svg(svg);
     svg.appendChild(
       rc.rectangle(2, 2, size.w - 4, size.h - 4, {
-        roughness: 1.5,
+        roughness: roughness.interactive,
         fill: fills.ghost,
         fillStyle: "solid",
         stroke: disabled ? colors.border : colors.fg,
@@ -74,8 +74,8 @@ export const SketchSearchInput = ({ value, placeholder, disabled, onChange, clas
           position: "relative",
           display: "flex",
           alignItems: "center",
-          padding: "8px 12px",
-          gap: 8,
+          padding: `${space[2]} ${space[3]}`,
+          gap: space[2],
         }}
       >
         <span aria-hidden="true" style={{ display: "inline-flex" }}>
@@ -94,7 +94,7 @@ export const SketchSearchInput = ({ value, placeholder, disabled, onChange, clas
           style={{
             flex: 1,
             fontFamily: "inherit",
-            fontSize: 14,
+            fontSize: typography.size.sm,
             color: colors.fg,
             background: "transparent",
             border: "none",

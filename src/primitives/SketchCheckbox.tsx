@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import rough from "roughjs";
-import { colors, fills, strokes } from "../tokens";
+import { colors, fills, strokes, roughness } from "../tokens";
 import { sketchSpring } from "../animations";
 import { useKeyboardFocus } from "../_focus/useKeyboardFocus";
 import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
@@ -39,7 +39,7 @@ export const SketchCheckbox = ({ checked, disabled, onChange, className, style, 
     const rc = rough.svg(svg);
     svg.appendChild(
       rc.rectangle(2, 2, 20, 20, {
-        roughness: 1.35,
+        roughness: roughness.interactive,
         fill: fills.ghost,
         fillStyle: "solid",
         stroke: colors.fg,
@@ -55,14 +55,14 @@ export const SketchCheckbox = ({ checked, disabled, onChange, className, style, 
     const rc = rough.svg(svg);
     svg.appendChild(
       rc.line(7, 11, 11, 16, {
-        roughness: 1.55,
+        roughness: roughness.interactive,
         stroke: colors.fg,
         strokeWidth: strokes.interactive + 0.5,
       }),
     );
     svg.appendChild(
       rc.line(11, 16, 20, 5, {
-        roughness: 1.55,
+        roughness: roughness.interactive,
         stroke: colors.fg,
         strokeWidth: strokes.interactive + 0.5,
       }),

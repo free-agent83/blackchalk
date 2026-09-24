@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { space } from "../tokens";
 
 interface SketchProductGridProps {
   children: ReactNode;
@@ -21,7 +22,7 @@ export const SketchProductGrid = ({
       style={{
         display: "grid",
         gridTemplateColumns: `repeat(auto-fill, minmax(min(100%, ${minCol}px), 1fr))`,
-        gap: 24,
+        gap: space[6],
         width: "100%",
       }}
     >

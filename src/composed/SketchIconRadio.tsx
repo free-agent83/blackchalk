@@ -1,6 +1,6 @@
 import { forwardRef, useState, useEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
 import { SketchCard } from "../primitives";
-import { colors } from "../tokens";
+import { colors, space, typography } from "../tokens";
 import { useKeyboardFocus } from "../_focus/useKeyboardFocus";
 import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
 
@@ -52,10 +52,10 @@ export const SketchIconRadio = /* @__PURE__ */ forwardRef<HTMLDivElement, Sketch
             display: "flex",
             flexDirection: "column",
             alignItems: "center",
-            gap: 6,
-            padding: "12px 16px",
+            gap: space[1.5],
+            padding: `${space[3]} ${space[4]}`,
             fontFamily: "inherit",
-            fontSize: "0.85rem",
+            fontSize: typography.size.sm,
             color: checked ? colors.fg : colors.muted,
             fontWeight: checked ? 700 : 400,
             textAlign: "center",
@@ -63,7 +63,7 @@ export const SketchIconRadio = /* @__PURE__ */ forwardRef<HTMLDivElement, Sketch
           }}
         >
           <SketchFocusHalo visible={keyboardFocus} overhang={3} />
-          <span style={{ display: "flex", fontSize: "1.4rem" }}>{icon}</span>
+          <span style={{ display: "flex", fontSize: typography.size["2xl"] }}>{icon}</span>
           <span>{label}</span>
         </div>
       </SketchCard>
@@ -127,7 +127,7 @@ export const SketchIconRadioGroup = ({ name, options, value, onChange, grid }: S
       style={{
         display: grid ? "grid" : "flex",
         gridTemplateColumns: grid ? "repeat(auto-fill, minmax(min(100%, 100px), 1fr))" : undefined,
-        gap: 8,
+        gap: space[2],
         flexWrap: grid ? undefined : "wrap",
         fontFamily: "inherit",
       }}

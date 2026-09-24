@@ -1,4 +1,4 @@
-import { colors } from "../tokens";
+import { colors, space, typography } from "../tokens";
 
 interface SketchPriceTagProps {
   price: string;
@@ -16,13 +16,13 @@ export const SketchPriceTag = ({
       style={{
         display: "inline-flex",
         alignItems: "baseline",
-        gap: 8,
+        gap: space[2],
         fontFamily: "inherit",
       }}
     >
       <span
         style={{
-          fontSize: "1.15rem",
+          fontSize: typography.size.lg,
           fontWeight: 700,
           color: colors.fg,
         }}
@@ -32,7 +32,7 @@ export const SketchPriceTag = ({
       {originalPrice && (
         <span
           style={{
-            fontSize: "0.9rem",
+            fontSize: typography.size.md,
             color: colors.muted,
             textDecoration: "line-through",
           }}

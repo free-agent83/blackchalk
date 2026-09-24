@@ -1,7 +1,7 @@
 import { useRef, useEffect, useState } from "react";
 import { motion } from "motion/react";
 import rough from "roughjs";
-import { fills } from "../tokens";
+import { fills, roughness, space } from "../tokens";
 
 interface SketchSkeletonProps {
   width?: number | string;
@@ -46,7 +46,7 @@ const SketchBlock = ({
     const rc = rough.svg(svg);
     svg.appendChild(
       rc.rectangle(2, 2, size.w - 4, size.h - 4, {
-        roughness: 2.5,
+        roughness: roughness.loose,
         fill: fills.ghost,
         fillStyle: "solid",
         stroke: "none",
@@ -73,7 +73,7 @@ const SketchBlock = ({
 export const SketchSkeleton = ({ width, height = 16, lines, style }: SketchSkeletonProps) => {
   if (lines && lines > 1) {
     return (
-      <div style={{ display: "flex", flexDirection: "column", gap: 8, width: width ?? "100%", ...style }}>
+      <div style={{ display: "flex", flexDirection: "column", gap: space[2], width: width ?? "100%", ...style }}>
         {Array.from({ length: lines }).map((_, i) => (
           <SketchBlock key={i} width={i === lines - 1 ? "70%" : "100%"} height={height} />
         ))}

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { colors } from "../tokens";
+import { colors, space, typography } from "../tokens";
 
 interface SketchFormFieldProps {
   label: string;
@@ -9,10 +9,10 @@ interface SketchFormFieldProps {
 
 export const SketchFormField = ({ label, error, children }: SketchFormFieldProps) => {
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 4, fontFamily: "inherit" }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: space[1], fontFamily: "inherit" }}>
       <label
         style={{
-          fontSize: "0.9rem",
+          fontSize: typography.size.md,
           fontWeight: 600,
           color: colors.fg,
           fontFamily: "inherit",
@@ -24,7 +24,7 @@ export const SketchFormField = ({ label, error, children }: SketchFormFieldProps
       {error && (
         <span
           style={{
-            fontSize: "0.8rem",
+            fontSize: typography.size.sm,
             fontWeight: 700,
             color: colors.fg,
             textDecoration: "underline",

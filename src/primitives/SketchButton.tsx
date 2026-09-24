@@ -1,6 +1,6 @@
 import { useRef, useEffect, useState, type ReactNode, type MouseEventHandler } from "react";
 import rough from "roughjs";
-import { colors, fills, strokes } from "../tokens";
+import { colors, fills, strokes, roughness, space, typography } from "../tokens";
 import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
 
 export type ButtonVariant = "primary" | "secondary" | "tertiary";
@@ -58,7 +58,7 @@ function PrimaryButton({
     svg.innerHTML = "";
     const rc = rough.svg(svg);
     const fillRect = rc.rectangle(2, 2, size.w - 4, size.h - 4, {
-      roughness: 1.5,
+      roughness: roughness.interactive,
       fill: fills.strong,
       fillStyle: "solid",
       stroke: "none",
@@ -66,7 +66,7 @@ function PrimaryButton({
     });
     svg.appendChild(fillRect);
     const outline = rc.rectangle(2, 2, size.w - 4, size.h - 4, {
-      roughness: 1.5,
+      roughness: roughness.interactive,
       fill: "none",
       stroke: colors.fg,
       strokeWidth: strokes.interactive,
@@ -90,7 +90,7 @@ function PrimaryButton({
         background: "none",
         padding: 0,
         fontFamily: "inherit",
-        fontSize: 12,
+        fontSize: typography.size.xs,
         ...style,
       }}
     >
@@ -104,7 +104,7 @@ function PrimaryButton({
       <div
         style={{
           position: "relative",
-          padding: "10px 16px",
+          padding: `${space[2.5]} ${space[4]}`,
           textTransform: "uppercase",
           color: colors.bg,
           fontWeight: 700,
@@ -154,14 +154,14 @@ function SecondaryButton({
     svg.innerHTML = "";
     const rc = rough.svg(svg);
     svg.appendChild(rc.rectangle(2, 2, size.w - 4, size.h - 4, {
-      roughness: 1.5,
+      roughness: roughness.interactive,
       fill: fill ?? fills.faint,
       fillStyle: "solid",
       stroke: "none",
       strokeWidth: 0,
     }));
     svg.appendChild(rc.rectangle(2, 2, size.w - 4, size.h - 4, {
-      roughness: 1.5,
+      roughness: roughness.interactive,
       fill: "none",
       stroke: disabled ? colors.border : colors.fg,
       strokeWidth: strokes.interactive,
@@ -184,7 +184,7 @@ function SecondaryButton({
         background: "none",
         padding: 0,
         fontFamily: "inherit",
-        fontSize: 12,
+        fontSize: typography.size.xs,
         ...style,
       }}
     >
@@ -198,7 +198,7 @@ function SecondaryButton({
       <div
         style={{
           position: "relative",
-          padding: "10px 16px",
+          padding: `${space[2.5]} ${space[4]}`,
           textTransform: "uppercase",
           color: colors.fg,
           fontWeight: 700,
@@ -239,9 +239,9 @@ function TertiaryButton({
         cursor: disabled ? "default" : "pointer",
         border: "none",
         background: "none",
-        padding: "10px 16px",
+        padding: `${space[2.5]} ${space[4]}`,
         fontFamily: "inherit",
-        fontSize: 12,
+        fontSize: typography.size.xs,
         textTransform: "uppercase",
         color: colors.fg,
         fontWeight: 700,

@@ -1,6 +1,6 @@
 import { useRef, useEffect, useState, type InputHTMLAttributes } from "react";
 import rough from "roughjs";
-import { colors, fills, strokes } from "../tokens";
+import { colors, fills, strokes, roughness, space, typography } from "../tokens";
 import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
 
 interface SketchInputProps {
@@ -49,7 +49,7 @@ export const SketchInput = ({ value, placeholder, disabled, type, onChange, clas
     const rc = rough.svg(svg);
     svg.appendChild(
       rc.rectangle(2, 2, size.w - 4, size.h - 4, {
-        roughness: 1.5,
+        roughness: roughness.interactive,
         fill: fills.ghost,
         fillStyle: "solid",
         stroke: disabled ? colors.border : colors.fg,
@@ -94,9 +94,9 @@ export const SketchInput = ({ value, placeholder, disabled, type, onChange, clas
           display: "block",
           width: "100%",
           boxSizing: "border-box",
-          padding: "8px 12px",
+          padding: `${space[2]} ${space[3]}`,
           fontFamily: "inherit",
-          fontSize: 14,
+          fontSize: typography.size.sm,
           color: colors.fg,
           background: "transparent",
           border: "none",

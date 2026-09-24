@@ -1,6 +1,6 @@
 import { useRef, useEffect, useState, type KeyboardEvent, type ReactNode } from "react";
 import rough from "roughjs";
-import { colors } from "../tokens";
+import { colors, strokes, roughness, space, typography } from "../tokens";
 import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
 
 const RoughUnderline = ({ children, color }: { children: ReactNode; color: string }) => {
@@ -23,7 +23,7 @@ const RoughUnderline = ({ children, color }: { children: ReactNode; color: strin
     if (!svg || width === 0) return;
     svg.innerHTML = "";
     const rc = rough.svg(svg);
-    svg.appendChild(rc.line(0, 1, width, 1, { roughness: 1.3, strokeWidth: 1, stroke: color }));
+    svg.appendChild(rc.line(0, 1, width, 1, { roughness: roughness.surface, strokeWidth: strokes.surface, stroke: color }));
   }, [width, color]);
 
   return (
@@ -89,15 +89,15 @@ export const SketchBreadcrumb = ({ items }: SketchBreadcrumbProps) => {
         display: "flex",
         flexWrap: "wrap",
         alignItems: "center",
-        gap: 6,
+        gap: space[1.5],
         fontFamily: "inherit",
-        fontSize: "0.9rem",
+        fontSize: typography.size.md,
       }}
     >
       {items.map((item, i) => {
         const isLast = i === items.length - 1;
         return (
-          <span key={i} style={{ display: "flex", alignItems: "center", gap: 6 }}>
+          <span key={i} style={{ display: "flex", alignItems: "center", gap: space[1.5] }}>
             {i > 0 && (
               <span aria-hidden="true" style={{ color: colors.muted, userSelect: "none" }}>
                 /

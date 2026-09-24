@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { colors } from "../tokens";
+import { colors, space, typography } from "../tokens";
 import { SketchDivider } from "../primitives";
 
 interface SketchPageHeaderProps {
@@ -10,14 +10,14 @@ interface SketchPageHeaderProps {
 
 export const SketchPageHeader = ({ title, description, actions }: SketchPageHeaderProps) => {
   return (
-    <div style={{ marginBottom: 32 }}>
+    <div style={{ marginBottom: space[8] }}>
       <div
         style={{
           display: "flex",
           alignItems: "flex-start",
           justifyContent: "space-between",
-          gap: 24,
-          marginBottom: 16,
+          gap: space[6],
+          marginBottom: space[4],
         }}
       >
         <div style={{ flex: 1, minWidth: 0 }}>
@@ -25,7 +25,7 @@ export const SketchPageHeader = ({ title, description, actions }: SketchPageHead
             style={{
               margin: 0,
               fontFamily: "inherit",
-              fontSize: 28,
+              fontSize: typography.size["3xl"],
               fontWeight: 700,
               color: colors.fg,
               lineHeight: 1.15,
@@ -36,9 +36,9 @@ export const SketchPageHeader = ({ title, description, actions }: SketchPageHead
           {description && (
             <p
               style={{
-                margin: "8px 0 0 0",
+                margin: `${space[2]} 0 0 0`,
                 fontFamily: "inherit",
-                fontSize: 16,
+                fontSize: typography.size.md,
                 color: colors.muted,
                 lineHeight: 1.4,
               }}
@@ -47,7 +47,7 @@ export const SketchPageHeader = ({ title, description, actions }: SketchPageHead
             </p>
           )}
         </div>
-        {actions && <div style={{ display: "flex", gap: 8, flexShrink: 0 }}>{actions}</div>}
+        {actions && <div style={{ display: "flex", gap: space[2], flexShrink: 0 }}>{actions}</div>}
       </div>
       <SketchDivider />
     </div>

@@ -1,7 +1,7 @@
 import { useId, useState, type ReactNode, type KeyboardEvent } from "react";
 import { motion } from "motion/react";
 import { SketchIcon, SketchDivider } from "../primitives";
-import { colors } from "../tokens";
+import { colors, space, typography } from "../tokens";
 import { sketchPanelSpring } from "../animations";
 
 export interface SketchAccordionItem {
@@ -59,8 +59,8 @@ export const SketchAccordion = ({ items, allowMultiple = false, defaultOpen = []
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "space-between",
-                gap: 12,
-                padding: "12px 4px",
+                gap: space[3],
+                padding: `${space[3]} ${space[1]}`,
                 cursor: "pointer",
                 fontWeight: 600,
                 color: colors.fg,
@@ -87,7 +87,7 @@ export const SketchAccordion = ({ items, allowMultiple = false, defaultOpen = []
               transition={sketchPanelSpring}
               style={{ overflow: "hidden" }}
             >
-              <div style={{ padding: "0 4px 14px", color: colors.muted, fontSize: "0.9rem", lineHeight: 1.5 }}>
+              <div style={{ padding: `0 ${space[1]} ${space[3.5]}`, color: colors.muted, fontSize: typography.size.md, lineHeight: 1.5 }}>
                 {item.content}
               </div>
             </motion.div>

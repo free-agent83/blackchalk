@@ -1,6 +1,6 @@
 import { useRef, useEffect, useState } from "react";
 import rough from "roughjs";
-import { colors, fills, strokes } from "../tokens";
+import { colors, fills, strokes, roughness, space, typography } from "../tokens";
 import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
 
 interface SketchRangeInputProps {
@@ -58,7 +58,7 @@ const RangeCell = ({
     const rc = rough.svg(svg);
     svg.appendChild(
       rc.rectangle(2, 2, size.w - 4, size.h - 4, {
-        roughness: 1.5,
+        roughness: roughness.interactive,
         fill: fills.ghost,
         fillStyle: "solid",
         stroke: disabled ? colors.border : colors.fg,
@@ -103,9 +103,9 @@ const RangeCell = ({
           style={{
             flex: 1,
             minWidth: 0,
-            padding: unit ? "8px 4px 8px 12px" : "8px 12px",
+            padding: unit ? `${space[2]} ${space[1]} ${space[2]} ${space[3]}` : `${space[2]} ${space[3]}`,
             fontFamily: "inherit",
-            fontSize: 14,
+            fontSize: typography.size.sm,
             color: colors.fg,
             background: "transparent",
             border: "none",
@@ -117,8 +117,8 @@ const RangeCell = ({
         {unit && (
           <span
             style={{
-              paddingRight: 10,
-              fontSize: 13,
+              paddingRight: space[2.5],
+              fontSize: typography.size.sm,
               color: colors.border,
               whiteSpace: "nowrap",
               userSelect: "none",
@@ -149,7 +149,7 @@ export const SketchRangeInput = ({
       style={{
         display: "flex",
         alignItems: "center",
-        gap: 8,
+        gap: space[2],
         width: "100%",
         ...style,
       }}
@@ -165,7 +165,7 @@ export const SketchRangeInput = ({
       <span
         aria-hidden="true"
         style={{
-          fontSize: 16,
+          fontSize: typography.size.md,
           color: colors.border,
           flexShrink: 0,
           userSelect: "none",

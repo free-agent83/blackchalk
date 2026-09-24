@@ -1,6 +1,6 @@
 import { useRef, useEffect, useState } from "react";
 import rough from "roughjs";
-import { colors, strokes } from "../tokens";
+import { colors, strokes, roughness, space } from "../tokens";
 
 interface SketchVerticalDividerProps {
   style?: React.CSSProperties;
@@ -29,7 +29,7 @@ export const SketchVerticalDivider = ({ style }: SketchVerticalDividerProps) => 
     const rc = rough.svg(svg);
     svg.appendChild(
       rc.line(DRAW_W / 2, 2, DRAW_W / 2, h - 2, {
-        roughness: 1,
+        roughness: roughness.line,
         stroke: colors.border,
         strokeWidth: strokes.surface,
       }),
@@ -39,7 +39,7 @@ export const SketchVerticalDivider = ({ style }: SketchVerticalDividerProps) => 
   return (
     <div
       ref={ref}
-      style={{ alignSelf: "stretch", flexShrink: 0, width: DRAW_W, margin: "0 0.25rem", position: "relative", ...style }}
+      style={{ alignSelf: "stretch", flexShrink: 0, width: DRAW_W, margin: `0 ${space[1]}`, position: "relative", ...style }}
     >
       <svg
         ref={svgRef}

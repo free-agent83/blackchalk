@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { SketchIcon } from "../primitives";
 import type { IconName } from "../primitives/icon-paths";
-import { colors } from "../tokens";
+import { colors, space, typography } from "../tokens";
 
 interface SketchEmptyStateProps {
   /** Leading icon (defaults to an inbox). */
@@ -22,19 +22,19 @@ export const SketchEmptyState = ({ icon = "inbox", title, description, action, s
       flexDirection: "column",
       alignItems: "center",
       textAlign: "center",
-      gap: 8,
-      padding: "40px 24px",
+      gap: space[2],
+      padding: `${space[10]} ${space[6]}`,
       fontFamily: "inherit",
       width: "100%",
       boxSizing: "border-box",
       ...style,
     }}
   >
-    <SketchIcon name={icon} size={40} style={{ color: colors.muted, marginBottom: 4 }} aria-hidden />
-    <div style={{ fontWeight: 700, fontSize: "1.05rem", color: colors.fg }}>{title}</div>
+    <SketchIcon name={icon} size={40} style={{ color: colors.muted, marginBottom: space[1] }} aria-hidden />
+    <div style={{ fontWeight: 700, fontSize: typography.size.md, color: colors.fg }}>{title}</div>
     {description && (
-      <div style={{ color: colors.muted, fontSize: "0.9rem", maxWidth: 360, lineHeight: 1.4 }}>{description}</div>
+      <div style={{ color: colors.muted, fontSize: typography.size.md, maxWidth: 360, lineHeight: 1.4 }}>{description}</div>
     )}
-    {action && <div style={{ marginTop: 8 }}>{action}</div>}
+    {action && <div style={{ marginTop: space[2] }}>{action}</div>}
   </div>
 );

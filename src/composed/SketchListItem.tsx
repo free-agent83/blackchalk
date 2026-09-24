@@ -1,5 +1,5 @@
 import type { KeyboardEvent, ReactNode } from "react";
-import { colors, fills } from "../tokens";
+import { colors, fills, space, typography } from "../tokens";
 import { useKeyboardFocus } from "../_focus/useKeyboardFocus";
 import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
 import { SketchRoughFill } from "../_focus/SketchRoughFill";
@@ -34,11 +34,11 @@ export const SketchListItem = ({ children, onClick, active }: SketchListItemProp
       {...(interactive ? focusBind : {})}
       style={{
         position: "relative",
-        padding: "10px 14px",
+        padding: `${space[2.5]} ${space[3.5]}`,
         cursor: interactive ? "pointer" : "default",
         color: colors.fg,
         fontFamily: "inherit",
-        fontSize: "0.95rem",
+        fontSize: typography.size.md,
         outline: "none",
       }}
     >

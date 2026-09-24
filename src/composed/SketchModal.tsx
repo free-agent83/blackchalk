@@ -1,7 +1,7 @@
 import { useId, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
-import { colors } from "../tokens";
+import { colors, space, typography } from "../tokens";
 import { SketchCard, SketchIcon } from "../primitives";
 import { sketchPanelSpring } from "../animations";
 import { useDialogA11y } from "../_focus/useDialogA11y";
@@ -78,7 +78,7 @@ export const SketchModal = ({ open, onClose, title, children, container, lockScr
                 maxWidth: "90vw",
                 maxHeight: "80vh",
                 overflow: "auto",
-                padding: 24,
+                padding: space[6],
               }}
             >
               {title && (
@@ -87,10 +87,10 @@ export const SketchModal = ({ open, onClose, title, children, container, lockScr
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "space-between",
-                    marginBottom: 16,
+                    marginBottom: space[4],
                   }}
                 >
-                  <span id={titleId} style={{ fontSize: "1.15rem", fontWeight: 700, color: colors.fg }}>
+                  <span id={titleId} style={{ fontSize: typography.size.lg, fontWeight: 700, color: colors.fg }}>
                     {title}
                   </span>
                   {/* eslint-disable-next-line no-restricted-syntax */}
@@ -103,7 +103,7 @@ export const SketchModal = ({ open, onClose, title, children, container, lockScr
                       cursor: "pointer",
                       display: "flex",
                       alignItems: "center",
-                      padding: 4,
+                      padding: space[1],
                       border: "none",
                       background: "none",
                       color: "inherit",

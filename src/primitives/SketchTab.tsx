@@ -1,7 +1,7 @@
 import { forwardRef, type KeyboardEvent, type ReactNode } from "react";
 import { motion } from "motion/react";
 import { sketchSpring } from "../animations";
-import { colors } from "../tokens";
+import { colors, space, typography } from "../tokens";
 import { SketchDivider } from "./SketchDivider";
 import { useKeyboardFocus } from "../_focus/useKeyboardFocus";
 import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
@@ -54,11 +54,11 @@ export const SketchTab = /* @__PURE__ */ forwardRef<HTMLDivElement, SketchTabPro
           // underline (80% of the box) sits under the text. Spacing between tabs
           // is the row's job — SketchTabs gaps its strip — so a hand-built gapped
           // row of SketchTab doesn't get double spacing.
-          padding: "0.5rem 0",
+          padding: `${space[2]} 0`,
           // One-line labels. Without this, flex:1 in a max-content row shares the
           // spare width out evenly and multi-word labels wrap into equal columns.
           whiteSpace: "nowrap",
-          fontSize: "1.3rem",
+          fontSize: typography.size.xl,
           fontFamily: "inherit",
           fontWeight: active ? 700 : 400,
           color: active ? colors.fg : colors.muted,

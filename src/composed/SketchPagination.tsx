@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { colors, fills } from "../tokens";
+import { colors, fills, space, typography } from "../tokens";
 import { SketchButton } from "../primitives";
 
 interface SketchPaginationProps {
@@ -36,16 +36,16 @@ export const SketchPagination = ({ currentPage, totalPages, onPageChange }: Sket
   }
 
   return (
-    <nav aria-label="Pagination" style={{ display: "flex", alignItems: "center", gap: 4, fontFamily: "inherit" }}>
+    <nav aria-label="Pagination" style={{ display: "flex", alignItems: "center", gap: space[1], fontFamily: "inherit" }}>
       <div style={{ width: 36, height: 32 }}>
-        <SketchButton aria-label="Previous page" disabled={current <= 1} onClick={() => goTo(current - 1)} style={{ fontSize: "0.85rem" }}>
+        <SketchButton aria-label="Previous page" disabled={current <= 1} onClick={() => goTo(current - 1)} style={{ fontSize: typography.size.sm }}>
           &lsaquo;
         </SketchButton>
       </div>
 
       {pages.map((page, i) =>
         typeof page === "string" ? (
-          <span key={`ellipsis-${i}`} aria-hidden="true" style={{ padding: "0 4px", color: colors.muted, fontSize: "0.9rem" }}>
+          <span key={`ellipsis-${i}`} aria-hidden="true" style={{ padding: `0 ${space[1]}`, color: colors.muted, fontSize: typography.size.md }}>
             ...
           </span>
         ) : (
@@ -55,7 +55,7 @@ export const SketchPagination = ({ currentPage, totalPages, onPageChange }: Sket
               fill={page === current ? fills.mid : undefined}
               aria-label={`Page ${page}`}
               aria-current={page === current ? "page" : undefined}
-              style={{ fontSize: "0.85rem", fontWeight: page === current ? 700 : 400 }}
+              style={{ fontSize: typography.size.sm, fontWeight: page === current ? 700 : 400 }}
             >
               {page}
             </SketchButton>
@@ -64,7 +64,7 @@ export const SketchPagination = ({ currentPage, totalPages, onPageChange }: Sket
       )}
 
       <div style={{ width: 36, height: 32 }}>
-        <SketchButton aria-label="Next page" disabled={current >= totalPages} onClick={() => goTo(current + 1)} style={{ fontSize: "0.85rem" }}>
+        <SketchButton aria-label="Next page" disabled={current >= totalPages} onClick={() => goTo(current + 1)} style={{ fontSize: typography.size.sm }}>
           &rsaquo;
         </SketchButton>
       </div>

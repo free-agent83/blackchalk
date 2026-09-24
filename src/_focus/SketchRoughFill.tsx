@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import rough from "roughjs";
-import { fills } from "../tokens";
+import { fills, roughness as roughnessScale } from "../tokens";
 
 interface SketchRoughFillProps {
   /** When true, a rough.js solid fill is drawn behind the parent's content. */
@@ -17,7 +17,7 @@ interface SketchRoughFillProps {
  * combobox/select options, etc.) use this rough-edged rectangle instead. Self-
  * measures the parent's border box; place content above it with a higher z-index.
  */
-export const SketchRoughFill = ({ active, fill = fills.ghost, roughness = 2.2 }: SketchRoughFillProps) => {
+export const SketchRoughFill = ({ active, fill = fills.ghost, roughness = roughnessScale.wash }: SketchRoughFillProps) => {
   const svgRef = useRef<SVGSVGElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
 

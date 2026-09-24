@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { colors } from "../tokens";
+import { colors, space, typography } from "../tokens";
 
 interface SketchFormRowProps {
   label: string;
@@ -18,15 +18,15 @@ export const SketchFormRow = ({
     <div
       style={{
         display: "flex",
-        gap: 24,
+        gap: space[6],
         alignItems: "flex-start",
       }}
     >
-      <div style={{ width: labelWidth, flexShrink: 0, paddingTop: 8 }}>
+      <div style={{ width: labelWidth, flexShrink: 0, paddingTop: space[2] }}>
         <div
           style={{
             fontFamily: "inherit",
-            fontSize: 15,
+            fontSize: typography.size.md,
             fontWeight: 700,
             color: colors.fg,
           }}
@@ -37,9 +37,9 @@ export const SketchFormRow = ({
           <div
             style={{
               fontFamily: "inherit",
-              fontSize: 14,
+              fontSize: typography.size.sm,
               color: colors.muted,
-              marginTop: 4,
+              marginTop: space[1],
               lineHeight: 1.4,
             }}
           >

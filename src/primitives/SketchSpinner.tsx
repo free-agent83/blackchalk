@@ -1,6 +1,6 @@
 import { useRef, useEffect } from "react";
 import rough from "roughjs";
-import { colors, strokes } from "../tokens";
+import { colors, strokes, roughness } from "../tokens";
 
 interface SketchSpinnerProps {
   spinning?: boolean;
@@ -53,7 +53,7 @@ export const SketchSpinner = ({
 
     svg.appendChild(
       rc.ellipse(cx, cy, ringW, ringH, {
-        roughness: 1.35,
+        roughness: roughness.interactive,
         stroke: colors.fg,
         strokeWidth: strokes.interactive,
       })
@@ -65,7 +65,7 @@ export const SketchSpinner = ({
 
     knobG.appendChild(
       rc.circle(0, 0, knobD, {
-        roughness: 1.15,
+        roughness: roughness.surface,
         stroke: colors.fg,
         strokeWidth: Math.max(strokes.interactive, Math.floor(size * 0.26) * 0.42),
       })

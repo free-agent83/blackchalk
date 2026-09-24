@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import rough from "roughjs";
-import { colors, fills, strokes } from "../tokens";
+import { colors, fills, strokes, roughness, space, typography } from "../tokens";
 
 export interface SketchStepperStep {
   label: string;
@@ -99,14 +99,14 @@ function SketchStepperHorizontal({
         svg.appendChild(rc.line(
           cx + NODE_R + 4, cy,
           nextCx - NODE_R - 4, cy,
-          { stroke: colors.border, strokeWidth: strokes.surface, roughness: 1.2 }
+          { stroke: colors.border, strokeWidth: strokes.surface, roughness: roughness.surface }
         ));
       }
 
       const { fill, stroke } = nodeFill(i, currentStep);
       svg.appendChild(rc.circle(cx, cy, NODE_R * 2, {
         stroke, strokeWidth: strokes.interactive,
-        fill, fillStyle: "solid", roughness: 1.5,
+        fill, fillStyle: "solid", roughness: roughness.interactive,
       }));
 
       if (nodeContent === "number") {
@@ -114,10 +114,10 @@ function SketchStepperHorizontal({
         text.setAttribute("x", String(cx));
         text.setAttribute("y", String(cy + 5));
         text.setAttribute("text-anchor", "middle");
-        text.setAttribute("font-size", "11");
         // SVG attribute values don't resolve CSS vars — set via style so
         // --sketch-font cascades through. Falls back to inherited body font.
         text.style.fontFamily = "var(--sketch-font)";
+        text.style.fontSize = typography.size.xs;
         text.setAttribute("fill", i < currentStep ? colors.bg : colors.fg);
         text.textContent = String(i + 1);
         svg.appendChild(text);
@@ -125,10 +125,10 @@ function SketchStepperHorizontal({
         const dotR = 5;
         svg.appendChild(rc.circle(cx, cy, dotR * 2, {
           stroke: i < currentStep ? colors.bg : stroke,
-          strokeWidth: 1,
+          strokeWidth: strokes.surface,
           fill: i < currentStep ? colors.bg : stroke,
           fillStyle: "solid",
-          roughness: 0.5,
+          roughness: roughness.fine,
         }));
       }
     });
@@ -155,7 +155,7 @@ function SketchStepperHorizontal({
             }}
           >
             <div style={{
-              fontSize: "0.75rem",
+              fontSize: typography.size.xs,
               color: i <= currentStep ? colors.fg : colors.muted,
               fontWeight: i === currentStep ? 700 : 400,
               whiteSpace: "nowrap",
@@ -165,7 +165,7 @@ function SketchStepperHorizontal({
               {step.label}
             </div>
             {step.sublabel && (
-              <div style={{ fontSize: "0.65rem", color: colors.muted, marginTop: 2 }}>
+              <div style={{ fontSize: typography.size.xs, color: colors.muted, marginTop: space[0.5] }}>
                 {step.sublabel}
               </div>
             )}
@@ -205,14 +205,14 @@ function SketchStepperVertical({
         svg.appendChild(rc.line(
           cx, cy + NODE_R + 4,
           cx, nextCy - NODE_R - 4,
-          { stroke: colors.border, strokeWidth: strokes.surface, roughness: 1.2 }
+          { stroke: colors.border, strokeWidth: strokes.surface, roughness: roughness.surface }
         ));
       }
 
       const { fill, stroke } = nodeFill(i, currentStep);
       svg.appendChild(rc.circle(cx, cy, NODE_R * 2, {
         stroke, strokeWidth: strokes.interactive,
-        fill, fillStyle: "solid", roughness: 1.5,
+        fill, fillStyle: "solid", roughness: roughness.interactive,
       }));
 
       if (nodeContent === "number") {
@@ -220,10 +220,10 @@ function SketchStepperVertical({
         text.setAttribute("x", String(cx));
         text.setAttribute("y", String(cy + 5));
         text.setAttribute("text-anchor", "middle");
-        text.setAttribute("font-size", "11");
         // SVG attribute values don't resolve CSS vars — set via style so
         // --sketch-font cascades through. Falls back to inherited body font.
         text.style.fontFamily = "var(--sketch-font)";
+        text.style.fontSize = typography.size.xs;
         text.setAttribute("fill", i < currentStep ? colors.bg : colors.fg);
         text.textContent = String(i + 1);
         svg.appendChild(text);
@@ -231,10 +231,10 @@ function SketchStepperVertical({
         const dotR = 5;
         svg.appendChild(rc.circle(cx, cy, dotR * 2, {
           stroke: i < currentStep ? colors.bg : stroke,
-          strokeWidth: 1,
+          strokeWidth: strokes.surface,
           fill: i < currentStep ? colors.bg : stroke,
           fillStyle: "solid",
-          roughness: 0.5,
+          roughness: roughness.fine,
         }));
       }
     });
@@ -254,18 +254,18 @@ function SketchStepperVertical({
               display: "flex",
               flexDirection: "column",
               justifyContent: "center",
-              paddingLeft: 12,
+              paddingLeft: space[3],
             }}
           >
             <div style={{
-              fontSize: "0.85rem",
+              fontSize: typography.size.sm,
               fontWeight: i === currentStep ? 700 : 400,
               color: i <= currentStep ? colors.fg : colors.muted,
             }}>
               {step.label}
             </div>
             {step.sublabel && (
-              <div style={{ fontSize: "0.75rem", color: colors.muted, marginTop: 2 }}>
+              <div style={{ fontSize: typography.size.xs, color: colors.muted, marginTop: space[0.5] }}>
                 {step.sublabel}
               </div>
             )}

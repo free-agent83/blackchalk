@@ -1,6 +1,6 @@
 import { useRef, useEffect, useState } from "react";
 import rough from "roughjs";
-import { colors, strokes } from "../tokens";
+import { colors, strokes, roughness } from "../tokens";
 
 interface SketchSparklineProps {
   data: number[];
@@ -47,7 +47,7 @@ export const SketchSparkline = ({ data, height = 30 }: SketchSparklineProps) => 
 
     svg.appendChild(
       rc.linearPath(points, {
-        roughness: 0.8,
+        roughness: roughness.line,
         stroke: colors.fg,
         strokeWidth: strokes.interactive,
       })

@@ -1,6 +1,6 @@
 import { useRef, useEffect, useState } from "react";
 import rough from "roughjs";
-import { colors, fills, strokes } from "../tokens";
+import { colors, fills, strokes, roughness, typography } from "../tokens";
 
 interface SketchLineChartProps {
   data: { label: string; value: number }[];
@@ -44,12 +44,12 @@ export const SketchLineChart = ({ data, height = 250, area = false }: SketchLine
     const minValue = Math.min(...data.map((d) => d.value));
     const range = maxValue - minValue || 1;
 
-    const mkText = (x: number, y: number, anchor: string, fill: string, content: string, size = 12) => {
+    const mkText = (x: number, y: number, anchor: string, fill: string, content: string, size = typography.size.xs) => {
       const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
       t.setAttribute("x", String(x));
       t.setAttribute("y", String(y));
       t.setAttribute("text-anchor", anchor);
-      t.setAttribute("font-size", String(size));
+      t.style.fontSize = size;
       t.setAttribute("fill", fill);
       t.setAttribute("font-family", "inherit");
       t.textContent = content;
@@ -57,8 +57,8 @@ export const SketchLineChart = ({ data, height = 250, area = false }: SketchLine
     };
 
     // Axes
-    svg.appendChild(rc.line(padding.left, padding.top, padding.left, padding.top + chartH, { roughness: 1.2, stroke: colors.fg, strokeWidth: strokes.surface }));
-    svg.appendChild(rc.line(padding.left, padding.top + chartH, padding.left + chartW, padding.top + chartH, { roughness: 1.2, stroke: colors.fg, strokeWidth: strokes.surface }));
+    svg.appendChild(rc.line(padding.left, padding.top, padding.left, padding.top + chartH, { roughness: roughness.surface, stroke: colors.fg, strokeWidth: strokes.surface }));
+    svg.appendChild(rc.line(padding.left, padding.top + chartH, padding.left + chartW, padding.top + chartH, { roughness: roughness.surface, stroke: colors.fg, strokeWidth: strokes.surface }));
     svg.appendChild(mkText(padding.left - 8, padding.top + 4, "end", colors.muted, String(maxValue)));
     svg.appendChild(mkText(padding.left - 8, padding.top + chartH + 4, "end", colors.muted, String(minValue)));
 
@@ -74,13 +74,13 @@ export const SketchLineChart = ({ data, height = 250, area = false }: SketchLine
         ...points,
         [points[points.length - 1][0], baseY],
       ];
-      svg.appendChild(rc.polygon(areaPoints, { roughness: 1.4, fill: fills.faint, fillStyle: "solid", stroke: "none" }));
+      svg.appendChild(rc.polygon(areaPoints, { roughness: roughness.interactive, fill: fills.faint, fillStyle: "solid", stroke: "none" }));
     }
 
-    svg.appendChild(rc.linearPath(points, { roughness: 1.2, stroke: colors.fg, strokeWidth: strokes.interactive }));
+    svg.appendChild(rc.linearPath(points, { roughness: roughness.surface, stroke: colors.fg, strokeWidth: strokes.interactive }));
 
     points.forEach(([x, y]) => {
-      svg.appendChild(rc.circle(x, y, 7, { roughness: 1, fill: colors.bg, fillStyle: "solid", stroke: colors.fg, strokeWidth: strokes.interactive }));
+      svg.appendChild(rc.circle(x, y, 7, { roughness: roughness.line, fill: colors.bg, fillStyle: "solid", stroke: colors.fg, strokeWidth: strokes.interactive }));
     });
 
     data.forEach((d, i) => {

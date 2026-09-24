@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { motion } from "motion/react";
 import rough from "roughjs";
-import { colors, fills, strokes } from "../tokens";
+import { colors, fills, strokes, roughness, space } from "../tokens";
 import { sketchSpring } from "../animations";
 
 export interface SketchToggleProps {
@@ -77,7 +77,7 @@ export const SketchToggle = ({
       "Z",
     ].join(" ");
     const track = rcTrack.path(pillPath, {
-      roughness: 1.15,
+      roughness: roughness.surface,
       fill: isChecked ? fills.strong : fills.ghost,
       fillStyle: "solid",
       stroke: colors.fg,
@@ -88,7 +88,7 @@ export const SketchToggle = ({
     knobSvg.replaceChildren();
     const rcKnob = rough.svg(knobSvg);
     const knob = rcKnob.circle(knobSvgCx, knobY, KNOB_R * 2, {
-      roughness: 1.15,
+      roughness: roughness.surface,
       fill: colors.bg,
       fillStyle: "solid",
       stroke: colors.fg,
@@ -128,7 +128,7 @@ export const SketchToggle = ({
       style={{
         display: "inline-flex",
         alignItems: "center",
-        gap: hasLabel ? 10 : 0,
+        gap: hasLabel ? space[2.5] : 0,
         cursor: disabled ? "default" : "pointer",
         ...(disabled ? { opacity: 0.45 } : {}),
         maxWidth: "100%",

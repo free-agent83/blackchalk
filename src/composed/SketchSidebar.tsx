@@ -1,6 +1,6 @@
 import { useRef, useEffect, useState, type ReactNode } from "react";
 import rough from "roughjs";
-import { colors, fills } from "../tokens";
+import { colors, fills, roughness, space, typography } from "../tokens";
 import { SketchIcon } from "../primitives";
 import type { IconName } from "../primitives/icon-paths";
 
@@ -38,7 +38,7 @@ const SidebarItemEl = ({ item }: { item: SketchSidebarItem }) => {
     const rc = rough.svg(svg);
     svg.appendChild(
       rc.rectangle(2, 2, size.w - 4, size.h - 4, {
-        roughness: 2.5,
+        roughness: roughness.loose,
         fill: fills.ghost,
         fillStyle: "solid",
         stroke: "none",
@@ -55,13 +55,13 @@ const SidebarItemEl = ({ item }: { item: SketchSidebarItem }) => {
         position: "relative",
         display: "flex",
         alignItems: "center",
-        gap: 10,
-        padding: "10px 16px",
+        gap: space[2.5],
+        padding: `${space[2.5]} ${space[4]}`,
         cursor: item.onClick ? "pointer" : "default",
         color: item.active ? colors.fg : colors.muted,
         fontWeight: item.active ? 700 : 400,
         fontFamily: "inherit",
-        fontSize: "0.95rem",
+        fontSize: typography.size.md,
       }}
     >
       {item.active && (
@@ -97,7 +97,7 @@ export const SketchSidebar = ({ items, width = 220 }: SketchSidebarProps) => {
         flexDirection: "column",
       }}
     >
-      <nav style={{ display: "flex", flexDirection: "column", gap: 2, padding: "8px 0" }}>
+      <nav style={{ display: "flex", flexDirection: "column", gap: space[0.5], padding: `${space[2]} 0` }}>
         {items.map((item, i) => (
           <SidebarItemEl key={i} item={item} />
         ))}

@@ -50,6 +50,9 @@ export const strokes = {
  *  line:        dividers, data lines, sparklines
  *  surface:     cards, badges, containers, chart bars
  *  interactive: controls a person operates (buttons, inputs, sliders, checkboxes)
+ *  halo:        the keyboard focus halo drawn around a control (also one of the
+ *               pie chart's slice variations)
+ *  wash:        the solid hover and selection wash laid behind a row or option
  *  loose:       deliberately loose outer frames (table, sidebar, date picker panel)
  */
 export const roughness = {
@@ -57,6 +60,8 @@ export const roughness = {
   line:        1,
   surface:     1.2,
   interactive: 1.5,
+  halo:        1.8,
+  wash:        2.2,
   loose:       2.5,
 } as const;
 
@@ -78,6 +83,7 @@ export const space = {
   6:   "var(--sketch-space-6)",   // 24px
   8:   "var(--sketch-space-8)",   // 32px
   10:  "var(--sketch-space-10)",  // 40px
+  20:  "var(--sketch-space-20)",  // 80px: clearance below the last section of a page
 } as const;
 
 export const typography = {
@@ -87,13 +93,16 @@ export const typography = {
   fontFamily: "var(--sketch-font)",
   /** Type scale, bound to `--sketch-text-*`. Never use a raw font size.
    *  xs: captions, axis labels, meta  ·  sm: secondary text, table cells
-   *  md: body and control labels  ·  lg: card and section titles  ·  xl: page titles
+   *  md: body and control labels  ·  lg: card titles  ·  xl: section titles, brand, tab labels
+   *  2xl: display numbers and large icons  ·  3xl: page titles
    */
   size: {
     xs: "var(--sketch-text-xs)", // 0.75rem
     sm: "var(--sketch-text-sm)", // 0.85rem
     md: "var(--sketch-text-md)", // 0.95rem
     lg: "var(--sketch-text-lg)", // 1.15rem
-    xl: "var(--sketch-text-xl)", // 1.4rem
+    xl: "var(--sketch-text-xl)", // 1.3rem
+    "2xl": "var(--sketch-text-2xl)", // 1.5rem
+    "3xl": "var(--sketch-text-3xl)", // 1.75rem
   },
 } as const;

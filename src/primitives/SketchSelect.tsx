@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect, useId, type KeyboardEvent } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import rough from "roughjs";
-import { colors, fills, strokes } from "../tokens";
+import { colors, fills, strokes, roughness, space, typography } from "../tokens";
 import { sketchPanelSpring, sketchSpring } from "../animations";
 import { SketchIcon } from "./SketchIcon";
 import { useKeyboardFocus } from "../_focus/useKeyboardFocus";
@@ -25,8 +25,8 @@ interface SketchSelectProps {
   "aria-labelledby"?: string;
 }
 
-const FG = "var(--sketch-fg)";
-const MUTED = "var(--sketch-muted)";
+const FG = colors.fg;
+const MUTED = colors.muted;
 
 /** Rough.js filled panel — used for the dropdown list */
 function RoughPanel({ children, style }: { children: React.ReactNode; style?: React.CSSProperties }) {
@@ -51,7 +51,7 @@ function RoughPanel({ children, style }: { children: React.ReactNode; style?: Re
     const rc = rough.svg(svg);
     svg.appendChild(
       rc.rectangle(2, 2, size.w - 4, size.h - 4, {
-        roughness: 1.5,
+        roughness: roughness.interactive,
         fill: colors.bg,
         fillStyle: "solid",
         stroke: colors.fg,
@@ -122,7 +122,7 @@ export const SketchSelect = ({
     const rc = rough.svg(svg);
     svg.appendChild(
       rc.rectangle(2, 2, triggerSize.w - 4, triggerSize.h - 4, {
-        roughness: 1.5,
+        roughness: roughness.interactive,
         fill: fills.ghost,
         fillStyle: "solid",
         stroke: disabled ? colors.border : colors.fg,
@@ -248,9 +248,9 @@ export const SketchSelect = ({
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
-            padding: "8px 12px",
+            padding: `${space[2]} ${space[3]}`,
             fontFamily: "inherit",
-            fontSize: 14,
+            fontSize: typography.size.sm,
             color: FG,
             userSelect: "none",
             minWidth: 0,
@@ -264,7 +264,7 @@ export const SketchSelect = ({
             initial={false}
             animate={{ rotate: open ? 180 : 0 }}
             transition={sketchSpring}
-            style={{ marginLeft: 8, display: "inline-flex", alignItems: "center" }}
+            style={{ marginLeft: space[2], display: "inline-flex", alignItems: "center" }}
           >
             <SketchIcon name="chevron-down" size={14} />
           </motion.span>
@@ -292,7 +292,7 @@ export const SketchSelect = ({
               <div
                 id={listId}
                 role="listbox"
-                style={{ fontFamily: "inherit", fontSize: 14, color: FG }}
+                style={{ fontFamily: "inherit", fontSize: typography.size.sm, color: FG }}
               >
                 {options.map((opt, i) => {
                   const isSelected = opt.value === selected;
@@ -308,7 +308,7 @@ export const SketchSelect = ({
                       onMouseEnter={() => setActiveIndex(i)}
                       style={{
                         position: "relative",
-                        padding: "8px 12px",
+                        padding: `${space[2]} ${space[3]}`,
                         cursor: "pointer",
                         color: isSelected ? FG : MUTED,
                         fontWeight: isSelected ? 700 : 400,

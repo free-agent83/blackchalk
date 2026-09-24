@@ -1,6 +1,6 @@
 import { useRef, useEffect, useState } from "react";
 import rough from "roughjs";
-import { colors, fills, strokes } from "../tokens";
+import { colors, fills, strokes, roughness, typography } from "../tokens";
 
 interface SketchStackedBarChartProps {
   /** Each bar is a label plus an array of stacked segment values. */
@@ -45,12 +45,12 @@ export const SketchStackedBarChart = ({ data, height = 250 }: SketchStackedBarCh
     const maxValue = Math.max(...totals, 1);
     const barWidth = Math.max(4, chartW / data.length - 8);
 
-    const mkText = (x: number, y: number, anchor: string, fill: string, content: string, size = 12) => {
+    const mkText = (x: number, y: number, anchor: string, fill: string, content: string, size = typography.size.xs) => {
       const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
       t.setAttribute("x", String(x));
       t.setAttribute("y", String(y));
       t.setAttribute("text-anchor", anchor);
-      t.setAttribute("font-size", String(size));
+      t.style.fontSize = size;
       t.setAttribute("fill", fill);
       t.setAttribute("font-family", "inherit");
       t.textContent = content;
@@ -58,8 +58,8 @@ export const SketchStackedBarChart = ({ data, height = 250 }: SketchStackedBarCh
     };
 
     // Axes
-    svg.appendChild(rc.line(padding.left, padding.top, padding.left, padding.top + chartH, { roughness: 1.2, stroke: colors.fg, strokeWidth: strokes.surface }));
-    svg.appendChild(rc.line(padding.left, padding.top + chartH, padding.left + chartW, padding.top + chartH, { roughness: 1.2, stroke: colors.fg, strokeWidth: strokes.surface }));
+    svg.appendChild(rc.line(padding.left, padding.top, padding.left, padding.top + chartH, { roughness: roughness.surface, stroke: colors.fg, strokeWidth: strokes.surface }));
+    svg.appendChild(rc.line(padding.left, padding.top + chartH, padding.left + chartW, padding.top + chartH, { roughness: roughness.surface, stroke: colors.fg, strokeWidth: strokes.surface }));
     svg.appendChild(mkText(padding.left - 8, padding.top + 4, "end", colors.muted, String(maxValue)));
     svg.appendChild(mkText(padding.left - 8, padding.top + chartH + 4, "end", colors.muted, "0"));
 
@@ -71,7 +71,7 @@ export const SketchStackedBarChart = ({ data, height = 250 }: SketchStackedBarCh
         const segH = (val / maxValue) * chartH;
         const y = yCursor - segH;
         svg.appendChild(rc.rectangle(x, y, barWidth, segH, {
-          roughness: 1.5,
+          roughness: roughness.interactive,
           fill: SEGMENT_FILLS[segIdx % SEGMENT_FILLS.length],
           fillStyle: "solid",
           stroke: colors.fg,

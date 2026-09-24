@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { colors } from "../tokens";
+import { colors, space, typography } from "../tokens";
 
 interface SketchSectionProps {
   title?: string;
@@ -13,8 +13,8 @@ export const SketchSection = ({ title, description, children }: SketchSectionPro
       style={{
         display: "flex",
         flexDirection: "column",
-        gap: 16,
-        marginBottom: 32,
+        gap: space[4],
+        marginBottom: space[8],
       }}
     >
       {(title || description) && (
@@ -24,7 +24,7 @@ export const SketchSection = ({ title, description, children }: SketchSectionPro
               style={{
                 margin: 0,
                 fontFamily: "inherit",
-                fontSize: 20,
+                fontSize: typography.size.xl,
                 fontWeight: 700,
                 color: colors.fg,
               }}
@@ -35,9 +35,9 @@ export const SketchSection = ({ title, description, children }: SketchSectionPro
           {description && (
             <p
               style={{
-                margin: title ? "4px 0 0 0" : 0,
+                margin: title ? `${space[1]} 0 0 0` : 0,
                 fontFamily: "inherit",
-                fontSize: 14,
+                fontSize: typography.size.sm,
                 color: colors.muted,
                 lineHeight: 1.4,
               }}

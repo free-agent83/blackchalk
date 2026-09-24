@@ -1,4 +1,4 @@
-import { colors, fills } from "../tokens";
+import { colors, fills, space, typography } from "../tokens";
 import { SketchCard, SketchDivider } from "../primitives";
 
 interface Product {
@@ -21,19 +21,19 @@ export const SketchCompareTable = ({
       <div
         style={{
           display: "flex",
-          padding: "10px 0",
+          padding: `${space[2.5]} 0`,
         }}
       >
-        <div style={{ flex: 1, padding: "0 14px", fontSize: "0.9rem" }} />
+        <div style={{ flex: 1, padding: `0 ${space[3.5]}`, fontSize: typography.size.md }} />
         {products.map((product) => (
           <div
             key={product.name}
             style={{
               flex: 1,
-              padding: "0 14px",
+              padding: `0 ${space[3.5]}`,
               textAlign: "center",
               color: colors.fg,
-              fontSize: "0.95rem",
+              fontSize: typography.size.md,
               fontWeight: 700,
             }}
           >
@@ -49,16 +49,16 @@ export const SketchCompareTable = ({
           <div
             style={{
               display: "flex",
-              padding: "8px 0",
+              padding: `${space[2]} 0`,
               backgroundColor: i % 2 === 0 ? fills.ghost : "transparent",
             }}
           >
             <div
               style={{
                 flex: 1,
-                padding: "0 14px",
+                padding: `0 ${space[3.5]}`,
                 color: colors.muted,
-                fontSize: "0.85rem",
+                fontSize: typography.size.sm,
                 fontWeight: 600,
               }}
             >
@@ -69,10 +69,10 @@ export const SketchCompareTable = ({
                 key={product.name}
                 style={{
                   flex: 1,
-                  padding: "0 14px",
+                  padding: `0 ${space[3.5]}`,
                   textAlign: "center",
                   color: colors.fg,
-                  fontSize: "0.9rem",
+                  fontSize: typography.size.md,
                 }}
               >
                 {product.attributes[attr] ?? "-"}

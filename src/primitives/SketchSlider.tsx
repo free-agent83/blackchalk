@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { motion } from "motion/react";
 import rough from "roughjs";
-import { colors, fills, strokes } from "../tokens";
+import { colors, fills, strokes, roughness } from "../tokens";
 import { sketchSpring } from "../animations";
 
 interface SketchSliderProps {
@@ -60,7 +60,7 @@ export const SketchSlider = ({ value, min, max, onChange, className, style, "ari
     const rc = rough.svg(svg);
     svg.appendChild(
       rc.rectangle(2, TRACK_Y - TRACK_H / 2, trackWidth - 4, TRACK_H, {
-        roughness: 1.4,
+        roughness: roughness.interactive,
         fill: "none",
         stroke: colors.fg,
         strokeWidth: strokes.surface,
@@ -77,7 +77,7 @@ export const SketchSlider = ({ value, min, max, onChange, className, style, "ari
     const rc = rough.svg(svg);
     svg.appendChild(
       rc.rectangle(2, TRACK_Y - TRACK_H / 2, trackWidth - 4, TRACK_H, {
-        roughness: 1.5,
+        roughness: roughness.interactive,
         fill: fills.light,
         fillStyle: "solid",
         stroke: "none",
@@ -93,7 +93,7 @@ export const SketchSlider = ({ value, min, max, onChange, className, style, "ari
     const rc = rough.svg(svg);
     svg.appendChild(
       rc.circle(14, 14, 22, {
-        roughness: 1.45,
+        roughness: roughness.interactive,
         fill: fills.strong,
         fillStyle: "solid",
         stroke: colors.fg,

@@ -1,6 +1,6 @@
 import { useRef, useEffect, useState, type ReactNode } from "react";
 import rough from "roughjs";
-import { colors, fills, strokes } from "../tokens";
+import { colors, fills, strokes, roughness, space, typography } from "../tokens";
 
 interface SketchBadgeProps {
   children: ReactNode;
@@ -38,7 +38,7 @@ export const SketchBadge = ({ children, variant = "default" }: SketchBadgeProps)
     const rc = rough.svg(svg);
     svg.appendChild(
       rc.rectangle(1, 1, size.w - 2, size.h - 2, {
-        roughness: 1.2,
+        roughness: roughness.surface,
         fill,
         fillStyle: "solid",
         stroke: colors.border,
@@ -50,7 +50,7 @@ export const SketchBadge = ({ children, variant = "default" }: SketchBadgeProps)
   return (
     <div
       ref={containerRef}
-      style={{ position: "relative", display: "inline-flex", alignItems: "center", padding: "2px 8px" }}
+      style={{ position: "relative", display: "inline-flex", alignItems: "center", padding: `${space[0.5]} ${space[2]}` }}
     >
       <svg
         ref={svgRef}
@@ -61,7 +61,7 @@ export const SketchBadge = ({ children, variant = "default" }: SketchBadgeProps)
       <span
         style={{
           position: "relative",
-          fontSize: "0.8rem",
+          fontSize: typography.size.sm,
           fontFamily: "inherit",
           color: textColor,
           whiteSpace: "nowrap",

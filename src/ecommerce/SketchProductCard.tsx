@@ -1,7 +1,7 @@
 import { SketchCard, SketchButton } from "../primitives";
 import { SketchImagePlaceholder } from "../feedback";
 import { SketchPriceTag } from "./SketchPriceTag";
-import { colors } from "../tokens";
+import { colors, space, typography } from "../tokens";
 
 interface SketchProductCardProps {
   title: string;
@@ -31,8 +31,8 @@ export const SketchProductCard = ({
         display: "flex",
         flexDirection: "column",
         alignItems: "stretch",
-        padding: 16,
-        gap: 12,
+        padding: space[4],
+        gap: space[3],
       }}
     >
       {/* Fluid image: fills the card width (capped at imageWidth if provided),
@@ -44,7 +44,7 @@ export const SketchProductCard = ({
       <div
         style={{
           fontFamily: "inherit",
-          fontSize: "1rem",
+          fontSize: typography.size.md,
           fontWeight: 600,
           color: colors.fg,
           textAlign: "center",
@@ -56,7 +56,7 @@ export const SketchProductCard = ({
       <div style={{ display: "flex", justifyContent: "center", width: "100%" }}>
         <SketchPriceTag price={price} originalPrice={originalPrice} />
       </div>
-      <div style={{ width: "100%", marginTop: 4 }}>
+      <div style={{ width: "100%", marginTop: space[1] }}>
         <SketchButton variant="primary" onClick={onAction}>{actionLabel}</SketchButton>
       </div>
     </SketchCard>

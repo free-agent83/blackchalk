@@ -1,6 +1,6 @@
 import { useRef, useEffect, useState, type ReactNode } from "react";
 import rough from "roughjs";
-import { colors, fills } from "../tokens";
+import { colors, fills, roughness, space, typography } from "../tokens";
 import { SketchCard } from "../primitives";
 
 interface SketchTableColumn {
@@ -45,7 +45,7 @@ const SketchStripedRow = ({
     const rc = rough.svg(svg);
     svg.appendChild(
       rc.rectangle(2, 2, size.w - 4, size.h - 4, {
-        roughness: 2.5,
+        roughness: roughness.loose,
         fill: fills.ghost,
         fillStyle: "solid",
         stroke: "none",
@@ -70,15 +70,15 @@ export const SketchTable = ({ columns, data, onRowClick }: SketchTableProps) => 
   return (
     <SketchCard block padding={0} style={{ overflow: "hidden" }}>
       {/* Header row */}
-      <div style={{ display: "flex", padding: "10px 0" }}>
+      <div style={{ display: "flex", padding: `${space[2.5]} 0` }}>
         {columns.map((col) => (
           <div
             key={col.key}
             style={{
               flex: col.width ? `0 0 ${col.width}` : 1,
-              padding: "0 12px",
+              padding: `0 ${space[3]}`,
               fontWeight: 700,
-              fontSize: "0.95rem",
+              fontSize: typography.size.md,
               color: colors.fg,
             }}
           >
@@ -92,7 +92,7 @@ export const SketchTable = ({ columns, data, onRowClick }: SketchTableProps) => 
           <div
             style={{
               display: "flex",
-              padding: "8px 0",
+              padding: `${space[2]} 0`,
               cursor: onRowClick ? "pointer" : "default",
             }}
           >
@@ -101,8 +101,8 @@ export const SketchTable = ({ columns, data, onRowClick }: SketchTableProps) => 
                 key={col.key}
                 style={{
                   flex: col.width ? `0 0 ${col.width}` : 1,
-                  padding: "0 12px",
-                  fontSize: "0.95rem",
+                  padding: `0 ${space[3]}`,
+                  fontSize: typography.size.md,
                   color: colors.fg,
                 }}
               >

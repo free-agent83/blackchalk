@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { space } from "../tokens";
 
 interface SketchSettingsLayoutProps {
   nav: ReactNode;
@@ -19,7 +20,7 @@ export const SketchSettingsLayout = ({
       style={{
         display: "flex",
         flexWrap: "wrap",
-        gap: 32,
+        gap: space[8],
         alignItems: "flex-start",
       }}
     >

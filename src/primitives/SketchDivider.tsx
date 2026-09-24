@@ -1,6 +1,6 @@
 import { useRef, useEffect, useState } from "react";
 import rough from "roughjs";
-import { colors, strokes } from "../tokens";
+import { colors, strokes, roughness } from "../tokens";
 
 interface SketchDividerProps {
   /** Accepted for API compatibility; has no effect (rough.js has no elevation). */
@@ -33,7 +33,7 @@ export const SketchDivider = ({ className, style }: SketchDividerProps) => {
     const rc = rough.svg(svg);
     svg.appendChild(
       rc.line(2, DRAW_H / 2, w - 2, DRAW_H / 2, {
-        roughness: 1,
+        roughness: roughness.line,
         stroke: colors.border,
         strokeWidth: strokes.surface,
       }),

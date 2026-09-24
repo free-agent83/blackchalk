@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import rough from "roughjs";
-import { colors, fills, strokes } from "../tokens";
+import { colors, fills, strokes, roughness } from "../tokens";
 import { useKeyboardFocus } from "../_focus/useKeyboardFocus";
 import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
 
@@ -58,7 +58,7 @@ export const SketchRating = ({ rating = 0, size = 20, onChange, readOnly }: Sket
         rc.polygon(pts, {
           stroke: colors.fg,
           strokeWidth: strokes.interactive,
-          roughness: 1.2,
+          roughness: roughness.surface,
           fill: isFilled ? fills.strong : isPartial ? fills.mid : "none",
           fillStyle: "solid",
         }),

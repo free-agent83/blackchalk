@@ -1,6 +1,6 @@
 import { SketchCard } from "../primitives";
 import { SketchSparkline } from "../charts";
-import { colors } from "../tokens";
+import { colors, space, typography } from "../tokens";
 
 interface SketchMetricTileProps {
   label: string;
@@ -11,14 +11,14 @@ interface SketchMetricTileProps {
 }
 
 export const SketchMetricTile = ({ label, value, delta, data, style }: SketchMetricTileProps) => (
-  <SketchCard style={{ padding: 24, fontFamily: "inherit", ...style }}>
-    <div style={{ fontSize: "0.8rem", color: colors.muted, marginBottom: 8 }}>{label}</div>
+  <SketchCard style={{ padding: space[6], fontFamily: "inherit", ...style }}>
+    <div style={{ fontSize: typography.size.sm, color: colors.muted, marginBottom: space[2] }}>{label}</div>
     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-      <span style={{ fontSize: "1.5rem", fontWeight: 700, color: colors.fg }}>{value}</span>
+      <span style={{ fontSize: typography.size["2xl"], fontWeight: 700, color: colors.fg }}>{value}</span>
       {data && <SketchSparkline data={data} height={28} />}
     </div>
     {delta && (
-      <div style={{ fontSize: "0.75rem", color: colors.muted, marginTop: 6 }}>{delta}</div>
+      <div style={{ fontSize: typography.size.xs, color: colors.muted, marginTop: space[1.5] }}>{delta}</div>
     )}
   </SketchCard>
 );

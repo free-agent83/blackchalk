@@ -1,6 +1,6 @@
 import { useRef, useEffect, useState } from "react";
 import rough from "roughjs";
-import { colors, fills, strokes } from "../tokens";
+import { colors, fills, strokes, roughness, typography } from "../tokens";
 
 interface SketchPieChartProps {
   data: { label: string; value: number }[];
@@ -51,7 +51,7 @@ export const SketchPieChart = ({ data, maxWidth = 400, donut = false }: SketchPi
     if (total === 0) return;
 
     const sliceFills = [fills.strong, fills.mid, fills.light, fills.faint, fills.ghost];
-    const sliceRoughness = [1.0, 1.4, 1.8, 1.2, 1.6, 1.0, 1.5, 1.3];
+    const sliceRoughness = [roughness.line, roughness.interactive, roughness.halo, roughness.surface, roughness.interactive, roughness.line, roughness.interactive, roughness.surface];
 
     data.forEach((d, i) => {
       const sliceAngle = (d.value / total) * Math.PI * 2;
@@ -78,7 +78,7 @@ export const SketchPieChart = ({ data, maxWidth = 400, donut = false }: SketchPi
       label.setAttribute("y", String(ly));
       label.setAttribute("text-anchor", "middle");
       label.setAttribute("dominant-baseline", "middle");
-      label.setAttribute("font-size", "13");
+      label.style.fontSize = typography.size.sm;
       label.setAttribute("fill", colors.fg);
       label.setAttribute("font-family", "inherit");
       label.textContent = d.label;
@@ -90,7 +90,7 @@ export const SketchPieChart = ({ data, maxWidth = 400, donut = false }: SketchPi
     if (donut) {
       svg.appendChild(
         rc.circle(cx, cy, radius * 1.1, {
-          roughness: 1.3,
+          roughness: roughness.surface,
           fill: colors.bg,
           fillStyle: "solid",
           stroke: colors.fg,

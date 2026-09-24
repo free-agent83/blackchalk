@@ -11,7 +11,7 @@ import {
 } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import rough from "roughjs";
-import { colors, fills, strokes } from "../tokens";
+import { colors, fills, strokes, roughness, space, typography } from "../tokens";
 import { sketchPanelSpring } from "../animations";
 
 interface SketchTooltipProps {
@@ -68,7 +68,7 @@ export const SketchTooltip = ({ content, children }: SketchTooltipProps) => {
     const rc = rough.svg(svg);
     svg.appendChild(
       rc.rectangle(2, 2, size.w - 4, size.h - 4, {
-        roughness: 1.5,
+        roughness: roughness.interactive,
         fill: fills.strong,
         fillStyle: "solid",
         stroke: colors.fg,
@@ -115,9 +115,9 @@ export const SketchTooltip = ({ content, children }: SketchTooltipProps) => {
             <div
               style={{
                 position: "relative",
-                padding: "6px 12px",
+                padding: `${space[1.5]} ${space[3]}`,
                 whiteSpace: "nowrap",
-                fontSize: "0.875rem",
+                fontSize: typography.size.sm,
                 fontFamily: "inherit",
                 color: colors.bg,
               }}

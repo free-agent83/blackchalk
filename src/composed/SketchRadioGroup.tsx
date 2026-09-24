@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import rough from "roughjs";
-import { colors, fills, strokes } from "../tokens";
+import { colors, fills, strokes, roughness, space } from "../tokens";
 import { useKeyboardFocus } from "../_focus/useKeyboardFocus";
 import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
 
@@ -14,7 +14,7 @@ function RadioMark({ checked }: { checked: boolean }) {
     const rc = rough.svg(svg);
     svg.appendChild(
       rc.circle(11, 11, 18, {
-        roughness: 1.3,
+        roughness: roughness.surface,
         fill: fills.ghost,
         fillStyle: "solid",
         stroke: colors.fg,
@@ -24,11 +24,11 @@ function RadioMark({ checked }: { checked: boolean }) {
     if (checked) {
       svg.appendChild(
         rc.circle(11, 11, 9, {
-          roughness: 1,
+          roughness: roughness.line,
           fill: colors.fg,
           fillStyle: "solid",
           stroke: colors.fg,
-          strokeWidth: 1,
+          strokeWidth: strokes.surface,
         }),
       );
     }
@@ -74,7 +74,7 @@ function RadioOption({
       style={{
         display: "flex",
         alignItems: "center",
-        gap: 8,
+        gap: space[2],
         cursor: opt.disabled ? "default" : "pointer",
         opacity: opt.disabled ? 0.45 : 1,
       }}
@@ -125,7 +125,7 @@ export const SketchRadioGroup = ({ name, options, value, onChange, orientation =
         display: "flex",
         flexDirection: orientation === "vertical" ? "column" : "row",
         flexWrap: orientation === "horizontal" ? "wrap" : undefined,
-        gap: orientation === "vertical" ? 10 : 16,
+        gap: orientation === "vertical" ? space[2.5] : space[4],
         fontFamily: "inherit",
         ...style,
       }}

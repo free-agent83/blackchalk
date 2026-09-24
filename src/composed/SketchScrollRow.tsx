@@ -1,5 +1,5 @@
 import { useRef, useState, useEffect, useCallback, type KeyboardEvent, type ReactNode, type RefCallback, type MutableRefObject } from "react";
-import { colors } from "../tokens";
+import { colors, space, typography } from "../tokens";
 import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
 
 interface SketchScrollRowProps {
@@ -144,7 +144,7 @@ export const SketchScrollRow = ({ children, scrollRef: externalRef, onScroll, fu
           overflowY: "hidden",
           scrollbarWidth: "none",
           msOverflowStyle: "none",
-          paddingBottom: 6,
+          paddingBottom: space[1.5],
           outline: "none",
         } as React.CSSProperties}
       >
@@ -172,7 +172,7 @@ export const SketchScrollRow = ({ children, scrollRef: externalRef, onScroll, fu
             zIndex: 2,
           }}
         >
-          <span style={{ color: colors.muted, fontSize: "1.2rem", marginLeft: 2 }}>&#8249;</span>
+          <span style={{ color: colors.muted, fontSize: typography.size.lg, marginLeft: space[0.5] }}>&#8249;</span>
         </div>
       )}
 
@@ -192,7 +192,7 @@ export const SketchScrollRow = ({ children, scrollRef: externalRef, onScroll, fu
             zIndex: 2,
           }}
         >
-          <span style={{ color: colors.muted, fontSize: "1.2rem", marginRight: 2 }}>&#8250;</span>
+          <span style={{ color: colors.muted, fontSize: typography.size.lg, marginRight: space[0.5] }}>&#8250;</span>
         </div>
       )}
     </div>

@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect, type KeyboardEvent, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import rough from "roughjs";
-import { colors, strokes } from "../tokens";
+import { colors, strokes, roughness, space } from "../tokens";
 import { sketchPanelSpring } from "../animations";
 import { useKeyboardFocus } from "../_focus/useKeyboardFocus";
 import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
@@ -37,7 +37,7 @@ function RoughFilledCard({ children, style }: { children: ReactNode; style?: Rea
     // White solid fill with rough edges
     svg.appendChild(
       rc.rectangle(2, 2, size.w - 4, size.h - 4, {
-        roughness: 1.5,
+        roughness: roughness.interactive,
         fill: colors.bg,
         fillStyle: "solid",
         stroke: colors.border,
@@ -135,7 +135,7 @@ export const SketchDropdown = ({ trigger, children, "aria-label": ariaLabel }: S
               transformOrigin: "top center",
             }}
           >
-            <RoughFilledCard style={{ padding: "6px 0" }}>
+            <RoughFilledCard style={{ padding: `${space[1.5]} 0` }}>
               <div
                 role="menu"
                 onClick={() => setOpen(false)}

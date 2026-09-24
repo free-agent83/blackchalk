@@ -9,7 +9,7 @@ import {
   type PointerEvent,
 } from "react";
 import rough from "roughjs";
-import { colors, strokes } from "../tokens";
+import { colors, strokes, roughness } from "../tokens";
 import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
 import { useKeyboardFocus } from "../_focus/useKeyboardFocus";
 import { SketchImagePlaceholder } from "../feedback/SketchImagePlaceholder";
@@ -126,7 +126,7 @@ export const SketchSpinViewer = ({
     const rc = rough.svg(svg);
     svg.appendChild(
       rc.rectangle(2, 2, measuredWidth - 4, height - 4, {
-        roughness: 1.2,
+        roughness: roughness.surface,
         fill: "none",
         stroke: colors.fg,
         strokeWidth: strokes.surface,

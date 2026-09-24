@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import rough from "roughjs";
-import { colors, fills, strokes } from "../tokens";
+import { colors, fills, strokes, roughness as roughnessTokens } from "../tokens";
 
 interface SketchShapeProps {
   shape: "circle" | "triangle" | "rectangle";
@@ -15,7 +15,7 @@ export const SketchShape = ({
   shape,
   size = 36,
   fill = fills.light,
-  roughness = 1.5,
+  roughness = roughnessTokens.interactive,
   stroke = colors.fg,
   strokeWidth = strokes.surface,
 }: SketchShapeProps) => {

@@ -7,7 +7,7 @@ import {
   type KeyboardEventHandler,
 } from "react";
 import rough from "roughjs";
-import { colors, strokes, typography } from "../tokens";
+import { colors, strokes, typography, roughness, space } from "../tokens";
 
 interface SketchCardProps {
   children?: ReactNode;
@@ -84,7 +84,7 @@ export const SketchCard = ({
     if (fill) {
       svg.appendChild(
         rc.rectangle(2, 2, size.w - 4, size.h - 4, {
-          roughness: 1.2,
+          roughness: roughness.surface,
           fill,
           fillStyle: "solid",
           stroke: "none",
@@ -94,7 +94,7 @@ export const SketchCard = ({
     }
     svg.appendChild(
       rc.rectangle(2, 2, size.w - 4, size.h - 4, {
-        roughness: 1.2,
+        roughness: roughness.surface,
         fill: "none",
         stroke: colors.fg,
         strokeWidth: strokes.surface,
@@ -117,7 +117,7 @@ export const SketchCard = ({
   } = (style ?? {}) as React.CSSProperties;
   void _bgShorthand;
   void _bgColor;
-  const innerPadding = padding ?? stylePadding ?? 16;
+  const innerPadding = padding ?? stylePadding ?? space[4];
   const interactive = !!onClick;
   const cls = `${interactive ? "sketch-interactive " : ""}${className ?? ""}`.trim();
 

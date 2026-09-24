@@ -1,17 +1,18 @@
 import type { ReactNode } from "react";
+import { space } from "../tokens";
 
 interface SketchSplitLayoutProps {
   left: ReactNode;
   right: ReactNode;
   ratio?: [number, number];
-  gap?: number;
+  gap?: number | string;
 }
 
 export const SketchSplitLayout = ({
   left,
   right,
   ratio = [1, 1],
-  gap = 32,
+  gap = space[8],
 }: SketchSplitLayoutProps) => {
   // flex-wrap so the two panes sit side-by-side (respecting `ratio` via
   // flex-grow) on wide screens and STACK on narrow ones — the ~280px flex-basis

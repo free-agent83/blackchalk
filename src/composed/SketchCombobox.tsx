@@ -2,7 +2,7 @@ import { useState, useRef, useEffect, useMemo, useId, type KeyboardEvent } from 
 import { AnimatePresence, motion } from "motion/react";
 import { SketchInput, SketchCard } from "../primitives";
 import { sketchPanelSpring } from "../animations";
-import { colors } from "../tokens";
+import { colors, space, typography } from "../tokens";
 import { SketchRoughFill } from "../_focus/SketchRoughFill";
 
 export interface SketchComboboxOption {
@@ -149,9 +149,9 @@ export const SketchCombobox = ({
             transition={sketchPanelSpring}
             style={{ position: "absolute", top: "calc(100% + 4px)", left: 0, width: "100%", zIndex: 50 }}
           >
-            <SketchCard surface block padding={4} style={{ maxHeight: 220, overflow: "auto" }}>
+            <SketchCard surface block padding={space[1]} style={{ maxHeight: 220, overflow: "auto" }}>
               {filtered.length === 0 ? (
-                <div style={{ padding: "8px 10px", color: colors.muted, fontSize: 14 }}>No matches</div>
+                <div style={{ padding: `${space[2]} ${space[2.5]}`, color: colors.muted, fontSize: typography.size.sm }}>No matches</div>
               ) : (
                 <div id={listId} role="listbox">
                   {filtered.map((opt, i) => (
@@ -165,9 +165,9 @@ export const SketchCombobox = ({
                       onMouseEnter={() => setActiveIndex(i)}
                       style={{
                         position: "relative",
-                        padding: "8px 10px",
+                        padding: `${space[2]} ${space[2.5]}`,
                         cursor: "pointer",
-                        fontSize: 14,
+                        fontSize: typography.size.sm,
                         color: opt.value === currentValue ? colors.fg : colors.muted,
                         fontWeight: opt.value === currentValue ? 700 : 400,
                       }}

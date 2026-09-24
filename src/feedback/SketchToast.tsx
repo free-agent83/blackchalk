@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { SketchButton, SketchCard, SketchIcon } from "../primitives";
+import { space, typography } from "../tokens";
 
 interface SketchToastProps {
   message: string;
@@ -37,9 +38,9 @@ export const SketchToast = ({
       <SketchCard
         surface
         style={{
-          padding: "14px 40px 14px 18px",
+          padding: `${space[3.5]} ${space[10]} ${space[3.5]} ${space[5]}`,
           fontFamily: "inherit",
-          fontSize: "0.95rem",
+          fontSize: typography.size.md,
         }}
       >
         <span>{message}</span>
@@ -49,7 +50,7 @@ export const SketchToast = ({
               variant="tertiary"
               onClick={onClose}
               aria-label="Dismiss"
-              style={{ display: "flex", alignItems: "center", padding: 8 }}
+              style={{ display: "flex", alignItems: "center", padding: space[2] }}
             >
               <SketchIcon name="close" size={16} />
             </SketchButton>

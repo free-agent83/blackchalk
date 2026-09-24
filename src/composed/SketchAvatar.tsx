@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import rough from "roughjs";
-import { colors, fills, strokes } from "../tokens";
+import { colors, fills, strokes, roughness } from "../tokens";
 
 interface SketchAvatarProps {
   initials: string;
@@ -24,7 +24,7 @@ export const SketchAvatar = ({ initials, size = 40 }: SketchAvatarProps) => {
       strokeWidth: strokes.surface,
       fill: fills.faint,
       fillStyle: "solid",
-      roughness: 1.5,
+      roughness: roughness.interactive,
     });
     svg.insertBefore(circle, svg.firstChild);
   }, [size]);
