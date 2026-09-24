@@ -43,9 +43,57 @@ export const strokes = {
   interactive: 2,
 } as const;
 
+/** Roughness tokens for rough.js `roughness`. Never use raw numbers.
+ *  How far a drawn line wanders from the true path is the signature of the
+ *  system, so it lives here once, like stroke width.
+ *  fine:        tiny marks where wobble would read as a mistake (stepper dots)
+ *  line:        dividers, data lines, sparklines
+ *  surface:     cards, badges, containers, chart bars
+ *  interactive: controls a person operates (buttons, inputs, sliders, checkboxes)
+ *  loose:       deliberately loose outer frames (table, sidebar, date picker panel)
+ */
+export const roughness = {
+  fine:        0.5,
+  line:        1,
+  surface:     1.2,
+  interactive: 1.5,
+  loose:       2.5,
+} as const;
+
+/** Spacing tokens for padding, margin and gap. Never use raw px.
+ *  A 4px scale (keys are multiples of 4px, with the half steps a hand-drawn
+ *  control needs), bound to `--sketch-space-*` in sketch.css so a host can
+ *  retune density in one place. `space[2]` is 8px, `space[3.5]` is 14px.
+ */
+export const space = {
+  0.5: "var(--sketch-space-0-5)", // 2px
+  1:   "var(--sketch-space-1)",   // 4px
+  1.5: "var(--sketch-space-1-5)", // 6px
+  2:   "var(--sketch-space-2)",   // 8px
+  2.5: "var(--sketch-space-2-5)", // 10px
+  3:   "var(--sketch-space-3)",   // 12px
+  3.5: "var(--sketch-space-3-5)", // 14px
+  4:   "var(--sketch-space-4)",   // 16px
+  5:   "var(--sketch-space-5)",   // 20px
+  6:   "var(--sketch-space-6)",   // 24px
+  8:   "var(--sketch-space-8)",   // 32px
+  10:  "var(--sketch-space-10)",  // 40px
+} as const;
+
 export const typography = {
   /** Hand-drawn font — resolves via `--sketch-font` in index.css so the whole
    *  design system swaps with one variable. Falls back to `cursive` if the
    *  variable is missing or the linked font hasn't loaded. */
   fontFamily: "var(--sketch-font)",
+  /** Type scale, bound to `--sketch-text-*`. Never use a raw font size.
+   *  xs: captions, axis labels, meta  ·  sm: secondary text, table cells
+   *  md: body and control labels  ·  lg: card and section titles  ·  xl: page titles
+   */
+  size: {
+    xs: "var(--sketch-text-xs)", // 0.75rem
+    sm: "var(--sketch-text-sm)", // 0.85rem
+    md: "var(--sketch-text-md)", // 0.95rem
+    lg: "var(--sketch-text-lg)", // 1.15rem
+    xl: "var(--sketch-text-xl)", // 1.4rem
+  },
 } as const;

@@ -38,6 +38,28 @@
   --sketch-fill-light: rgba(0, 0, 0, 0.25); /* data indicators: progress, chart bars */
   --sketch-fill-faint: rgba(0, 0, 0, 0.1); /* object fills: chart bars/areas, progress track, image placeholder */
   --sketch-fill-ghost: rgba(0, 0, 0, 0.05); /* state fills: hover backgrounds, selected items, zebra stripes, skeleton */
+
+  /* Spacing scale: 4px steps plus the half steps controls need. Read by the
+   * `space` token export; retune density here, never in a component. */
+  --sketch-space-0-5: 2px;
+  --sketch-space-1: 4px;
+  --sketch-space-1-5: 6px;
+  --sketch-space-2: 8px;
+  --sketch-space-2-5: 10px;
+  --sketch-space-3: 12px;
+  --sketch-space-3-5: 14px;
+  --sketch-space-4: 16px;
+  --sketch-space-5: 20px;
+  --sketch-space-6: 24px;
+  --sketch-space-8: 32px;
+  --sketch-space-10: 40px;
+
+  /* Type scale. Read by `typography.size`; never a raw font size in a component. */
+  --sketch-text-xs: 0.75rem;
+  --sketch-text-sm: 0.85rem;
+  --sketch-text-md: 0.95rem;
+  --sketch-text-lg: 1.15rem;
+  --sketch-text-xl: 1.4rem;
 }
 
 /* Dark mode — monochrome, white-based opacity so fills lift off the dark bg.
