@@ -22,7 +22,7 @@ export interface SketchFont {
 }
 
 export interface SketchTexture {
-  /** Grid-dot colour — may carry a single decorative accent hue. Default ink @ 5%. */
+  /** Grid-dot colour — may carry a single decorative accent hue. Default ink @ 5% (6% dark). */
   dot?: string;
   /** Grid cell size in px. Default 16. */
   size?: number;
@@ -58,15 +58,19 @@ const withAlpha = (ink: string, a: number) => `rgba(${ink}, ${a})`;
 /** Derive the full `--sketch-*` token set from a compact theme spec. */
 export function deriveTokens(t: SketchTheme): Record<string, string> {
   const tex = t.texture ?? {};
+  // Light ink on a dark ground reads fainter at the same alpha, so the structural
+  // stops (border, light wash, grid dot) are one notch stronger in dark mode.
+  const dark = t.mode === "dark";
   const tokens: Record<string, string> = {
     "--sketch-bg": t.bg,
     "--sketch-fg": t.fg,
-    "--sketch-muted": withAlpha(t.ink, 0.4),
-    "--sketch-border": withAlpha(t.ink, 0.2),
-    "--sketch-light": withAlpha(t.ink, 0.07),
+    // 0.55, not lower: muted text must meet WCAG AA (4.5:1) on the paper bg.
+    "--sketch-muted": withAlpha(t.ink, 0.55),
+    "--sketch-border": withAlpha(t.ink, dark ? 0.3 : 0.2),
+    "--sketch-light": withAlpha(t.ink, dark ? 0.08 : 0.07),
     "--sketch-accent": t.accent ?? withAlpha(t.ink, 0.65),
     "--sketch-overlay": t.overlay ?? "rgba(0, 0, 0, 0.42)",
-    "--sketch-grid-dot": tex.on === false ? "transparent" : tex.dot ?? withAlpha(t.ink, 0.05),
+    "--sketch-grid-dot": tex.on === false ? "transparent" : tex.dot ?? withAlpha(t.ink, dark ? 0.06 : 0.05),
     "--sketch-grid-size": `${tex.size ?? 16}px`,
     "--sketch-fill-strong": withAlpha(t.ink, 0.8),
     "--sketch-fill-mid": withAlpha(t.ink, 0.5),

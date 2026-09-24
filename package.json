@@ -30,6 +30,7 @@
     "prebuild": "npm run gen:host",
     "build": "tsup",
     "typecheck": "tsc --noEmit",
+    "check:tokens": "node scripts/check-token-parity.mjs",
     "gen:stories": "node scripts/gen-sweep.mjs && node scripts/gen-responsive.mjs",
     "gen:host": "node scripts/gen-host-css.mjs",
     "prestorybook": "npm run gen:stories && npm run gen:host",
@@ -39,7 +40,7 @@
     "a11y": "node scripts/a11y/discover.mjs",
     "a11y:fast": "node scripts/a11y/discover.mjs --skip-build",
     "a11y:gate": "node scripts/a11y/discover.mjs --gate",
-    "prepublishOnly": "npm run typecheck && npm run a11y:gate",
+    "prepublishOnly": "npm run typecheck && npm run check:tokens && npm run a11y:gate",
     "prepack": "npm run build"
   },
   "peerDependencies": {
