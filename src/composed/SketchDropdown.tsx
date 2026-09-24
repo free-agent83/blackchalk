@@ -128,7 +128,7 @@ export const SketchDropdown = ({ trigger, children, "aria-label": ariaLabel }: S
             transition={sketchPanelSpring}
             style={{
               position: "absolute",
-              top: "calc(100% + 4px)",
+              top: `calc(100% + ${space[1]})`,
               left: 0,
               zIndex: 1000,
               minWidth: 160,

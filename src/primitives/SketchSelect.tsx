@@ -281,7 +281,7 @@ export const SketchSelect = ({
             transition={sketchPanelSpring}
             style={{
               position: "absolute",
-              top: "calc(100% + 2px)",
+              top: `calc(100% + ${space[0.5]})`,
               left: 0,
               zIndex: 50,
               minWidth: "100%",

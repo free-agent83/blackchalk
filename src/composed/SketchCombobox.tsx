@@ -147,7 +147,7 @@ export const SketchCombobox = ({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -4 }}
             transition={sketchPanelSpring}
-            style={{ position: "absolute", top: "calc(100% + 4px)", left: 0, width: "100%", zIndex: 50 }}
+            style={{ position: "absolute", top: `calc(100% + ${space[1]})`, left: 0, width: "100%", zIndex: 50 }}
           >
             <SketchCard surface block padding={space[1]} style={{ maxHeight: 220, overflow: "auto" }}>
               {filtered.length === 0 ? (
