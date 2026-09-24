@@ -1,3 +1,8 @@
+/**
+ * Full-viewport rough.js card that wraps an entire app screen; sits at the root of a page.
+ * Not for in-page content grouping, use SketchPanel for that instead.
+ * Fills the viewport height (100dvh) and provides its inner container through FrameContainerContext for descendants to read via `useFrameContainer`.
+ */
 import { useRef, type ReactNode } from "react";
 import { SketchCard } from "../primitives";
 import { FrameContainerContext } from "./FrameContainerContext";
@@ -31,7 +36,7 @@ export const SketchFrame = ({ children, maxWidth = 1280 }: SketchFrameProps) => 
           background: colors.bg,
         }}
       >
-        <div ref={containerRef} style={{ height: "calc(95dvh - 16px)", overflow: "hidden", display: "flex", flexDirection: "column" }}>
+        <div ref={containerRef} style={{ height: `calc(95dvh - ${space[4]})`, overflow: "hidden", display: "flex", flexDirection: "column" }}>
           <FrameContainerContext.Provider value={containerRef.current}>
             {children}
           </FrameContainerContext.Provider>

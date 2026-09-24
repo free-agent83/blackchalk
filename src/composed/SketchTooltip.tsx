@@ -1,3 +1,8 @@
+/**
+ * Hover/focus-triggered floating text callout above its trigger child, linked via `aria-describedby`.
+ * Not for a persistent or timed notification, use SketchAlert or SketchToast instead.
+ * `content` is the tooltip text; `children` is the single trigger element it wraps.
+ */
 import {
   useState,
   useRef,
@@ -99,7 +104,7 @@ export const SketchTooltip = ({ content, children }: SketchTooltipProps) => {
             transition={sketchPanelSpring}
             style={{
               position: "absolute",
-              bottom: "calc(100% + 8px)",
+              bottom: `calc(100% + ${space[2]})`,
               left: "50%",
               zIndex: 1000,
               pointerEvents: "none",
