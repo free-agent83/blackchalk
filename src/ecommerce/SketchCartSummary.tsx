@@ -1,3 +1,8 @@
+/**
+ * Order summary card: subtotal, tax, shipping and total rows, plus a Checkout button.
+ * Not for a single line item, use SketchCartItem instead.
+ * `tax` and `shipping` rows only render when supplied; `subtotal` and `total` are required, and `onCheckout` fires the Checkout button.
+ */
 import { SketchCard, SketchDivider, SketchButton } from "../primitives";
 import { colors, space, typography } from "../tokens";
 

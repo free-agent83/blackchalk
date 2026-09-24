@@ -1,3 +1,8 @@
+/**
+ * Inline price display, with an optional struck-through original price to show a discount.
+ * Not for a full product tile, use SketchProductCard for that instead.
+ * `price` is required; `originalPrice`, when supplied, renders struck through beside it, and `currency` defaults to "$".
+ */
 import { colors, space, typography } from "../tokens";
 
 interface SketchPriceTagProps {

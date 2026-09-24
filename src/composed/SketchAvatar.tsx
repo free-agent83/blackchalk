@@ -1,3 +1,8 @@
+/**
+ * Circular initials placeholder for identity, with a rough.js circle border.
+ * Not for status or tags, use SketchBadge instead.
+ * Renders up to two letters from the required `initials` prop, upper-cased; `size` controls the circle diameter.
+ */
 import { useEffect, useRef } from "react";
 import rough from "roughjs";
 import { colors, fills, strokes, roughness } from "../tokens";

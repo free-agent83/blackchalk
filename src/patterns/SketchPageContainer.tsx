@@ -1,3 +1,8 @@
+/**
+ * Centres children horizontally within a configurable max width and applies consistent page padding.
+ * Not for header/sidebar chrome, use SketchPageLayout or SketchAppShell instead.
+ * `maxWidth` (default 960) and `padding` (default space[8]) are both optional.
+ */
 import type { ReactNode } from "react";
 import { space } from "../tokens";
 

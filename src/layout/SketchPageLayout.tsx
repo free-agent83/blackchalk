@@ -1,3 +1,8 @@
+/**
+ * Stacks an optional header above a body region; meant to sit inside a SketchFrame.
+ * Not for the outer viewport-level card, use SketchFrame for that instead.
+ * `header` is optional; `children` render below it with bottom padding, no scroll handling of its own.
+ */
 import type { ReactNode } from "react";
 import { space } from "../tokens";
 

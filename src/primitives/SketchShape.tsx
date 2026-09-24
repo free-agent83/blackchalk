@@ -1,3 +1,8 @@
+/**
+ * Decorative rough.js primitive, circle, triangle or rectangle, at a given size; purely illustrative, takes no children.
+ * Not for a semantic glyph, use SketchIcon instead.
+ * `shape` is required, one of "circle", "triangle" or "rectangle"; `size` (default 36) sets its bounding dimension.
+ */
 import { useEffect, useRef } from "react";
 import rough from "roughjs";
 import { colors, fills, strokes, roughness as roughnessTokens } from "../tokens";

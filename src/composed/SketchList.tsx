@@ -1,3 +1,8 @@
+/**
+ * Vertical wrapper that inserts a divider between each child; intended to hold SketchListItems.
+ * Not for columnar, tabular data, use SketchTable instead.
+ * Takes only `children`; a divider is placed between each item but not after the last.
+ */
 import { Children, type ReactNode } from "react";
 import { SketchDivider } from "../primitives";
 

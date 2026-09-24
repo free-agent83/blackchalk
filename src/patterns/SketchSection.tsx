@@ -1,3 +1,8 @@
+/**
+ * Groups content under an optional heading and description with consistent vertical spacing.
+ * Not for the page's own title, use SketchPageHeader for that instead.
+ * `children` is required; `title` and `description` are both optional.
+ */
 import type { ReactNode } from "react";
 import { colors, space, typography } from "../tokens";
 

@@ -1,3 +1,8 @@
+/**
+ * Vertical navigation list of icon-and-label items; the active item gets a rough.js filled highlight.
+ * Not for a horizontal bar, use SketchNavBar; not for a generic list with no active-icon semantics, use SketchList.
+ * `items` is required, each with a `label` and optional `icon`, `active` state and `onClick`.
+ */
 import { useRef, useEffect, useState, type ReactNode } from "react";
 import rough from "roughjs";
 import { colors, fills, roughness, space, typography } from "../tokens";

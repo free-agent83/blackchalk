@@ -1,3 +1,8 @@
+/**
+ * Thin vertical rough.js rule, stretched to fill a flex row.
+ * Not for horizontal layouts, use SketchDivider instead.
+ * Takes no required props; `style` is the only override.
+ */
 import { useRef, useEffect, useState } from "react";
 import rough from "roughjs";
 import { colors, strokes, roughness, space } from "../tokens";

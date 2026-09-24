@@ -1,3 +1,8 @@
+/**
+ * Pairs a bold label, with an optional description, and a form control in a two-column row.
+ * Not for the label above the control, use SketchFormField, which also supports an inline error.
+ * `label` and `children` (the control) are required; `labelWidth` (default 200) sets the fixed left-column width.
+ */
 import type { ReactNode } from "react";
 import { colors, space, typography } from "../tokens";
 

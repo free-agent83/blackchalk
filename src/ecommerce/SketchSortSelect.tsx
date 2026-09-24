@@ -1,3 +1,8 @@
+/**
+ * A "Sort by:" label paired with a SketchSelect dropdown, for reordering a product listing.
+ * Not for the generic dropdown, use SketchSelect directly instead.
+ * `options` is required; `selected` and `onChange` control the underlying SketchSelect.
+ */
 import { useId } from "react";
 import { SketchSelect } from "../primitives";
 import { colors, space, typography } from "../tokens";

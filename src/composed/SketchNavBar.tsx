@@ -1,3 +1,8 @@
+/**
+ * Horizontal top bar: a title on the left and an optional action slot on the right, with a divider underneath.
+ * Not for vertical navigation, use SketchSidebar; not for a hierarchical trail, use SketchBreadcrumb.
+ * `title` and `children` (the right-hand action slot) are both optional.
+ */
 import { type ReactNode } from "react";
 import { SketchDivider } from "../primitives";
 import { colors, space, typography } from "../tokens";

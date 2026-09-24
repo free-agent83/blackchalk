@@ -1,3 +1,8 @@
+/**
+ * Renders a page title, optional description and optional actions, followed by a divider.
+ * Not for a heading block within the page, use SketchSection for that instead.
+ * `title` is required and renders as an `<h1>`; `description` and `actions` are both optional.
+ */
 import type { ReactNode } from "react";
 import { colors, space, typography } from "../tokens";
 import { SketchDivider } from "../primitives";

@@ -1,3 +1,8 @@
+/**
+ * Titled rough.js-bordered card for grouping related content on a page; the title is optional.
+ * Not for the outer viewport-level wrapper, use SketchFrame for that instead.
+ * `children` is required; `title` renders above them when supplied.
+ */
 import type { ReactNode } from "react";
 import { SketchCard } from "../primitives";
 import { space, typography } from "../tokens";

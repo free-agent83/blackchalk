@@ -1,3 +1,8 @@
+/**
+ * Step-progress indicator: numbered or dot nodes joined by sketched connectors, driven by a `currentStep` prop with no change handler.
+ * Not for a percentage or value bar, use SketchProgress instead.
+ * `steps` is required; `orientation` ("horizontal" or "vertical") and `nodeContent` ("number" or "dot") control layout and node style.
+ */
 import { useEffect, useRef, useState } from "react";
 import rough from "roughjs";
 import { colors, fills, strokes, roughness, space, typography } from "../tokens";

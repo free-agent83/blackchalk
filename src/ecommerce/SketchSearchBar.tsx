@@ -1,3 +1,8 @@
+/**
+ * Full-width wrapper around SketchSearchInput, for product search.
+ * Not for the underlying generic input, use SketchSearchInput directly instead.
+ * Uncontrolled unless both `value` and `onChange` are supplied; `placeholder` defaults to "Search...".
+ */
 import { SketchSearchInput } from "../primitives";
 
 interface SketchSearchBarProps {

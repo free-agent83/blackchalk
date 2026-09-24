@@ -1,3 +1,8 @@
+/**
+ * Renders a named glyph from the library's fixed icon set as inline stroked SVG paths.
+ * Not for decorative geometry, use SketchShape for that instead.
+ * `name` selects the glyph from the fixed set; an unknown name renders a dashed placeholder box rather than throwing.
+ */
 import type { CSSProperties } from "react";
 import { ICON_PATHS, type IconName } from "./icon-paths";
 

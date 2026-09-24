@@ -1,3 +1,8 @@
+/**
+ * One cart line: image, name, price and a working plus/minus quantity stepper, with an optional remove button.
+ * Not for the order-level totals card, use SketchCartSummary instead.
+ * `onQuantityChange` drives the stepper; the remove button only renders when `onRemove` is supplied.
+ */
 import { SketchButton, SketchIcon } from "../primitives";
 import { SketchImagePlaceholder } from "../feedback";
 import { colors, space, typography } from "../tokens";

@@ -1,3 +1,8 @@
+/**
+ * Horizontal dot-stepper mapping fulfilment steps to a current position; a thin wrapper around SketchStepper.
+ * Not for the generic stepper, use SketchStepper directly instead.
+ * `steps` defaults to Placed/Confirmed/Shipped/Delivered; `currentStep` (default 0) has no change handler.
+ */
 import { SketchStepper } from "../composed";
 
 interface SketchOrderStatusProps {

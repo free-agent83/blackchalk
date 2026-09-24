@@ -1,3 +1,8 @@
+/**
+ * Wraps SketchBadge, mapping a stock status to a label and badge variant.
+ * Not for a generic badge, use SketchBadge; not for fulfilment stage, use SketchOrderStatus.
+ * `status` is required: one of "in-stock", "low-stock" or "out-of-stock".
+ */
 import { SketchBadge } from "../composed";
 
 interface SketchInventoryBadgeProps {

@@ -1,3 +1,8 @@
+/**
+ * Two-column shell: a nav slot and a content area, side by side on wide screens and stacked on narrow ones.
+ * Not for the generic two-pane version, use SketchSplitLayout instead.
+ * `nav` and `children` are both required; `navWidth` (default 220) sets the nav column's target width.
+ */
 import type { ReactNode } from "react";
 import { space } from "../tokens";
 

@@ -1,3 +1,8 @@
+/**
+ * Small inline label with a rough.js outline or fill, for tags, status or metadata.
+ * Not for identity, use SketchAvatar; not for stock status specifically, use SketchInventoryBadge.
+ * `variant` ("default" or "muted") sets the fill and text colour; renders whatever `children` is passed.
+ */
 import { useRef, useEffect, useState, type ReactNode } from "react";
 import rough from "roughjs";
 import { colors, fills, strokes, roughness, space, typography } from "../tokens";

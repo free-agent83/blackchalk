@@ -1,3 +1,8 @@
+/**
+ * Fixed-position, auto-dismissing notification card controlled by `visible`/`onClose`.
+ * Not for a persistent inline banner, use SketchAlert instead.
+ * Also exports `useSketchToast`, a hook (not a component) for wiring up the show/hide state this component needs.
+ */
 import { useCallback, useEffect, useState } from "react";
 import { SketchButton, SketchCard, SketchIcon } from "../primitives";
 import { space, typography } from "../tokens";

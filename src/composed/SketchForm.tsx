@@ -1,3 +1,8 @@
+/**
+ * Form container: wraps children in a SketchCard, lays them out vertically, and calls `onSubmit` with `preventDefault` already handled.
+ * Not for a single labelled field, use SketchFormField for that within the form.
+ * Renders a real `<form>` element; `onSubmit` is optional.
+ */
 import type { ReactNode, FormEvent } from "react";
 import { SketchCard } from "../primitives";
 import { space } from "../tokens";

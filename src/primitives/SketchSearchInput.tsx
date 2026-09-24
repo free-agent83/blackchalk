@@ -1,3 +1,8 @@
+/**
+ * Text field pre-fitted with a search icon and a "Search…" placeholder.
+ * Not for a generic field with no icon, use SketchInput instead.
+ * Uncontrolled (typeable) unless both `value` and `onChange` are supplied.
+ */
 import { useRef, useEffect, useState } from "react";
 import rough from "roughjs";
 import { colors, fills, strokes, roughness, space, typography } from "../tokens";

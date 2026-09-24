@@ -1,3 +1,8 @@
+/**
+ * Two named panes, `left` and `right`, side by side, weighted by a ratio; stacks on narrow screens.
+ * Not for a generic multi-column grid, use SketchGrid; not for the nav-and-content specialisation, use SketchSettingsLayout.
+ * `left` and `right` are both required; `ratio` (default [1, 1]) weights their widths.
+ */
 import type { ReactNode } from "react";
 import { space } from "../tokens";
 

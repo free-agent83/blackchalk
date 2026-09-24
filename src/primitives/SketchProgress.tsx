@@ -1,3 +1,8 @@
+/**
+ * Determinate progress bar: rough.js fill proportional to a value between a minimum and maximum, with an optional label.
+ * Not for indeterminate loading, use SketchSpinner instead.
+ * `value`, `min` and `max` set the fill ratio; `percentage` switches the inline label from the raw value to a percentage.
+ */
 import { useRef, useEffect, useState } from "react";
 import rough from "roughjs";
 import { colors, fills, strokes, roughness, typography } from "../tokens";

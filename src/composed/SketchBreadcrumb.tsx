@@ -1,3 +1,8 @@
+/**
+ * Horizontal trail of crumbs separated by "/"; clickable crumbs are keyboard-operable.
+ * Not for a top bar, use SketchNavBar; not for page numbers, use SketchPagination.
+ * Takes a required `items` array; the final crumb always renders as plain bold text with no underline, even when it carries an `onClick`.
+ */
 import { useRef, useEffect, useState, type KeyboardEvent, type ReactNode } from "react";
 import rough from "roughjs";
 import { colors, strokes, roughness, space, typography } from "../tokens";

@@ -54,7 +54,7 @@ component to use instead wherever one exists. Props and their JSDoc live in the 
 | SketchAccordion | List of collapsible panels with an animated chevron; one panel is open by default unless `allowMultiple` is set. | SketchTabs, where panels switch in a strip rather than stacking and expanding | yes |
 | SketchSidebar | Vertical navigation list of icon-and-label items; the active item gets a rough.js filled highlight. | SketchNavBar for a horizontal bar, SketchList for a generic list with no active-icon semantics | container |
 | SketchNavBar | Horizontal top bar: a title on the left and an optional action slot on the right, with a divider underneath. | SketchSidebar for vertical navigation, SketchBreadcrumb for a hierarchical trail | container |
-| SketchBreadcrumb | Horizontal trail of crumbs separated by "/"; clickable crumbs are keyboard-operable, the final crumb is always plain bold text. | SketchNavBar for a top bar rather than a trail, SketchPagination for page numbers rather than hierarchy | container |
+| SketchBreadcrumb | Horizontal trail of crumbs separated by "/"; clickable crumbs are keyboard-operable; the final crumb renders as bold text with no underline, even when it carries an `onClick`. | SketchNavBar for a top bar rather than a trail, SketchPagination for page numbers rather than hierarchy | container |
 | SketchPagination | Page navigator: previous/next buttons plus numbered page buttons with automatic ellipsis collapsing. | SketchBreadcrumb for a location trail rather than page numbers | yes |
 | SketchScrollRow | Wraps children in a horizontally scrollable strip with fade and chevron edge cues; supports arrow-key and Home/End scrolling. | none | container |
 
@@ -103,10 +103,10 @@ component to use instead wherever one exists. Props and their JSDoc live in the 
 | Component | For | Not for | Interactive |
 |---|---|---|---|
 | SketchFrame | Full-viewport rough.js card that wraps an entire app screen; sits at the root of a page. | SketchPanel for in-page content grouping, not a viewport-level shell | container |
-| SketchPageLayout | Stacks an optional header above a scrollable body region; meant to sit inside a SketchFrame. | SketchFrame for the outer viewport-level card | container |
+| SketchPageLayout | Stacks an optional header above a body region, with bottom clearance and no scroll handling of its own; meant to sit inside a SketchFrame. | SketchFrame for the outer viewport-level card | container |
 | SketchGrid | Responsive CSS grid that arranges children into columns and collapses on narrow widths. | SketchPanel for a single grouped block, not a multi-item arrangement | container |
 | SketchPanel | Titled rough.js-bordered card for grouping related content on a page; the title is optional. | SketchFrame for the outer viewport-level wrapper | container |
-| SketchAppShell | Arranges an optional sidebar and top bar around main content, stacking the sidebar below content on narrow viewports. | SketchPageLayout for a simpler header plus scrollable body, with no sidebar | container |
+| SketchAppShell | Arranges an optional sidebar and top bar around main content, stacking the sidebar below content on narrow viewports. | SketchPageLayout for a simpler header plus body, with no sidebar | container |
 | SketchPageContainer | Centres children horizontally within a configurable max width and applies consistent page padding. | SketchPageLayout or SketchAppShell for header/sidebar chrome | container |
 | SketchPageHeader | Renders a page title, optional description and optional actions, followed by a divider. | SketchSection for a heading block within the page, not the page's own title | container |
 | SketchSection | Groups content under an optional heading and description with consistent vertical spacing. | SketchPageHeader for the page-level title | container |

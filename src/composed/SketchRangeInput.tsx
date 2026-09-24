@@ -1,3 +1,8 @@
+/**
+ * Two rough.js text fields, minimum and maximum, separated by a dash, for typed numeric range entry.
+ * Not for a draggable dual-handle slider over the same kind of range, use SketchRangeSlider instead.
+ * Each field is uncontrolled unless both its `value` and its `onChange` are supplied; `unit` labels both fields.
+ */
 import { useRef, useEffect, useState } from "react";
 import rough from "roughjs";
 import { colors, fills, strokes, roughness, space, typography } from "../tokens";
