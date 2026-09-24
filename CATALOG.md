@@ -1,0 +1,152 @@
+# Component catalogue
+
+This file is the component index an AI coding agent reads first to pick the right blackchalk
+component. Each row says what a component is for and what it is not for, naming the neighbouring
+component to use instead wherever one exists. Props and their JSDoc live in the type definitions,
+`dist/index.d.ts` when installed.
+
+## Actions
+
+| Component | For | Not for | Interactive |
+|---|---|---|---|
+| SketchButton | Clickable action trigger rendered as a real `<button>`; three variants (`primary` solid fill, `secondary` outlined, `tertiary` text-only). | none | yes |
+| SketchButtonGroup | Plain flex row that spaces and wraps `SketchButton` children with a gap and an optional max width; pure layout, holds no state. | SketchButton, this is the wrapper, not a button itself | container |
+
+## Form controls
+
+| Component | For | Not for | Interactive |
+|---|---|---|---|
+| SketchInput | Single-line text field with a rough.js outline; manages its own text unless both `value` and `onChange` are supplied. | SketchTextarea for multi-line, SketchSearchInput for a search field with an icon | yes |
+| SketchTextarea | Multi-line text field, the same rough.js box as SketchInput plus a `rows` prop. | SketchInput for a single line | yes |
+| SketchSearchInput | Text field pre-fitted with a search icon and a "Search…" placeholder. | SketchInput for a generic field with no icon | yes |
+| SketchCheckbox | Binary checkbox (`role="checkbox"`) with an animated hand-drawn tick; Space or Enter toggles it. | SketchToggle for an instant on/off switch rather than a list checkbox | yes |
+| SketchToggle | Pill-and-knob on/off switch (`role="switch"`) with a spring-animated knob and an optional inline label. | SketchCheckbox for a selection-list checkbox | yes |
+| SketchSelect | Single-select dropdown: a rough.js trigger plus an animated `role="listbox"` panel with full keyboard navigation. | SketchCombobox for a searchable, filterable select | yes |
+| SketchCombobox | Searchable select: a text field that filters an option list as it is typed into, with a hand-drawn dropdown panel. | SketchSelect for a non-searchable dropdown | yes |
+| SketchRadioGroup | Text radio-button group; each option is backed by a visually-hidden native `<input type="radio">` for keyboard and screen-reader support. | SketchIconRadioGroup for icon-and-label tiles, SketchSelect for long option lists | yes |
+| SketchIconRadio | A single icon-and-label tile acting as one radio option (`role="radio"`); usable standalone or as the item rendered by SketchIconRadioGroup. | SketchIconRadioGroup to wire up a full option set | yes |
+| SketchIconRadioGroup | Row or responsive grid of icon-and-label tiles with `role="radiogroup"`, roving tab index and arrow-key navigation. | SketchRadioGroup for plain text radios with no icons | yes |
+| SketchSlider | Single-value drag-and-keyboard slider (`role="slider"`) with a rough.js track and thumb. | SketchRangeSlider for a two-handle range | yes |
+| SketchRangeSlider | Dual-handle `[low, high]` range slider; each handle has its own keyboard and drag logic. | SketchSlider for a single value | yes |
+| SketchRangeInput | Two rough.js text fields, minimum and maximum, separated by a dash, for typed numeric range entry. | SketchRangeSlider for a draggable dual-handle slider over the same kind of range | yes |
+| SketchDatePicker | Self-contained calendar month grid (`role="grid"`) with previous/next navigation and full keyboard day navigation. | SketchInput for a plain text field; this is the calendar grid itself, not a field | yes |
+| SketchForm | Form container: wraps children in a SketchCard, lays them out vertically, and calls `onSubmit` with `preventDefault` already handled. | SketchFormField for a single labelled field within the form | container |
+| SketchFormField | Labelled wrapper pairing one input with an optional inline error message, stacked vertically. | SketchFormRow for the label beside the control instead of above it, SketchForm for the whole form | container |
+| SketchFormRow | Pairs a bold label, with an optional description, and a form control in a two-column row. | SketchFormField for the label above the control, with inline error support | container |
+
+## Overlays
+
+| Component | For | Not for | Interactive |
+|---|---|---|---|
+| SketchDialog | Low-level, non-modal dialog shell: portals a SketchCard into `document.body`, or a supplied container, centred and spring-animated. Does not trap focus or lock scroll itself. | SketchModal, which adds a required `onClose`, Escape-to-close and focus handling | container |
+| SketchModal | Centred overlay dialog portaled to `document.body`, controlled by `open`/`onClose`; closes on Escape or a backdrop click and traps focus. | SketchDialog for the lower-level shell, SketchDrawer for an edge-anchored panel instead of a centred one | container |
+| SketchDrawer | Slide-in side or bottom sheet over a dimmed backdrop, portaled and controlled by `open`/`onClose`. | SketchModal for a centred dialog instead of an edge-anchored panel | container |
+| SketchDropdown | Click-triggered menu anchored to any trigger element; opens and closes on click, outside click, Escape or ArrowDown. | SketchSelect for a native-style value select, SketchCombobox for a searchable select | yes |
+| SketchTooltip | Hover/focus-triggered floating text callout above its trigger child, linked via `aria-describedby`. | SketchAlert or SketchToast for a persistent or timed notification rather than a hover hint | display |
+
+## Navigation
+
+| Component | For | Not for | Interactive |
+|---|---|---|---|
+| SketchTab | Single tab button (`role="tab"`) with its own Enter/Space handling; roving focus and arrow-key navigation are supplied by a parent SketchTabs. | SketchTabs for the full tab list | yes |
+| SketchTabs | Tabbed panel switcher: an ARIA tablist with arrow/Home/End keyboard navigation and the active panel rendered below it. | SketchTab for the individual tab item, SketchTabBar for mobile bottom navigation | yes |
+| SketchTabBar | Mobile bottom-tab navigation: evenly spaced icon-and-label buttons with a sketched divider on top. | SketchTabs for a desktop tab strip with content panels | yes |
+| SketchAccordion | List of collapsible panels with an animated chevron; one panel is open by default unless `allowMultiple` is set. | SketchTabs, where panels switch in a strip rather than stacking and expanding | yes |
+| SketchSidebar | Vertical navigation list of icon-and-label items; the active item gets a rough.js filled highlight. | SketchNavBar for a horizontal bar, SketchList for a generic list with no active-icon semantics | container |
+| SketchNavBar | Horizontal top bar: a title on the left and an optional action slot on the right, with a divider underneath. | SketchSidebar for vertical navigation, SketchBreadcrumb for a hierarchical trail | container |
+| SketchBreadcrumb | Horizontal trail of crumbs separated by "/"; clickable crumbs are keyboard-operable, the final crumb is always plain bold text. | SketchNavBar for a top bar rather than a trail, SketchPagination for page numbers rather than hierarchy | container |
+| SketchPagination | Page navigator: previous/next buttons plus numbered page buttons with automatic ellipsis collapsing. | SketchBreadcrumb for a location trail rather than page numbers | yes |
+| SketchScrollRow | Wraps children in a horizontally scrollable strip with fade and chevron edge cues; supports arrow-key and Home/End scrolling. | none | container |
+
+## Display
+
+| Component | For | Not for | Interactive |
+|---|---|---|---|
+| SketchCard | Rough.js-bordered content panel; `fill` for a solid backing, `inverted` for a theme-flipped dark surface, `surface` for an opaque backing on portalled content. Optionally clickable via `onClick`. | SketchPaper for a page-level texture background, not a bordered panel | container |
+| SketchPaper | Dotted-grid paper-texture background that fills its parent and wraps arbitrary children; meant to sit under scrolling page content. | SketchCard for a bordered content panel, not a background texture | container |
+| SketchDivider | Thin horizontal rough.js rule. | SketchVerticalDivider for vertical layouts | display |
+| SketchVerticalDivider | Thin vertical rough.js rule, stretched to fill a flex row. | SketchDivider for horizontal layouts | display |
+| SketchShape | Decorative rough.js primitive, circle, triangle or rectangle, at a given size; purely illustrative, takes no children. | SketchIcon for a semantic glyph, not decorative geometry | display |
+| SketchIcon | Renders a named glyph from the library's fixed icon set as inline stroked SVG paths; an unknown name renders a dashed placeholder box. | SketchShape for decorative geometry, not a semantic glyph | display |
+| SketchBadge | Small inline label with a rough.js outline or fill, for tags, status or metadata. | SketchAvatar for identity rather than status, SketchInventoryBadge for the stock-specific wrapper | display |
+| SketchAvatar | Circular initials placeholder, up to two letters, with a rough.js circle border. | SketchBadge for status or tags rather than identity | display |
+| SketchList | Vertical wrapper that inserts a divider between each child; intended to hold SketchListItems. | SketchTable for columnar, tabular data | container |
+| SketchListItem | Single padded row, standalone or inside SketchList; `active` highlights it, `onClick` makes it a keyboard-operable control. | SketchList for the wrapping container, SketchTable for columnar row data | yes |
+| SketchTable | Renders tabular data, columns and rows, inside a SketchCard with zebra-striped rows; `onRowClick` makes rows clickable by mouse. | SketchList for a single-column list rather than columnar data | container |
+
+## Feedback
+
+| Component | For | Not for | Interactive |
+|---|---|---|---|
+| SketchProgress | Determinate progress bar: rough.js fill proportional to a value between a minimum and maximum, with an optional label. | SketchSpinner for indeterminate loading | display |
+| SketchSpinner | Indeterminate hand-drawn loading ring with an orbiting knob (`role="status"`). | SketchProgress for a known, determinate value | display |
+| SketchSkeleton | One or more pulsing rough.js blocks standing in for text lines, images or regions still loading. | SketchSpinner for a generic "working on it" indicator, not shaped like the loading content | display |
+| SketchImagePlaceholder | Rough.js framed rectangle with a sketchy icon and optional label, standing in for a missing or unloaded image. | SketchSkeleton for a generic loading placeholder for any content, not image-shaped | display |
+| SketchAlert | Inline, persistent status or info banner with a severity icon (info, success, warning or error); an optional `onClose` adds a dismiss button. | SketchToast for a transient, auto-dismissing overlay notification | display |
+| SketchToast | Fixed-position, auto-dismissing notification card controlled by `visible`/`onClose`. Also exports a `useSketchToast` hook, not a component, for wiring that state up. | SketchAlert for a persistent inline banner | yes |
+| SketchEmptyState | Centred "nothing here yet" placeholder: icon, title, optional description and an optional action slot. | SketchSkeleton for content still loading, not an empty result | display |
+| SketchMetricTile | Sketched stat card combining a label, a large value, an optional delta and an optional sparkline; purely presentational. | SketchCard for a generic content panel, not this specific stat composition | display |
+| SketchStepper | Step-progress indicator: numbered or dot nodes joined by sketched connectors, driven by a `currentStep` prop with no change handler. | SketchProgress for a percentage or value bar rather than discrete steps | display |
+
+## Data and charts
+
+| Component | For | Not for | Interactive |
+|---|---|---|---|
+| SketchBarChart | Plots labelled numeric values as rough.js bars with sketched axes. | SketchStackedBarChart when each bar is made of multiple stacked segments | display |
+| SketchLineChart | Plots a labelled value series as a rough.js line, optionally filled as an area, with axes and point markers. | SketchSparkline for no axes or labels, a compact inline trend | display |
+| SketchPieChart | Plots part-to-whole data as rough.js arc slices with outer labels; an optional `donut` hole. | SketchBarChart for categorical comparison rather than proportions | display |
+| SketchSparkline | Draws a compact, axis-less rough.js polyline trend from a plain number array. | SketchLineChart when axes, labels and data-point markers are needed | display |
+| SketchStackedBarChart | Plots bars built from stacked segment values per category. | SketchBarChart for a single value per bar, with no segments | display |
+
+## Layout and page patterns
+
+| Component | For | Not for | Interactive |
+|---|---|---|---|
+| SketchFrame | Full-viewport rough.js card that wraps an entire app screen; sits at the root of a page. | SketchPanel for in-page content grouping, not a viewport-level shell | container |
+| SketchPageLayout | Stacks an optional header above a scrollable body region; meant to sit inside a SketchFrame. | SketchFrame for the outer viewport-level card | container |
+| SketchGrid | Responsive CSS grid that arranges children into columns and collapses on narrow widths. | SketchPanel for a single grouped block, not a multi-item arrangement | container |
+| SketchPanel | Titled rough.js-bordered card for grouping related content on a page; the title is optional. | SketchFrame for the outer viewport-level wrapper | container |
+| SketchAppShell | Arranges an optional sidebar and top bar around main content, stacking the sidebar below content on narrow viewports. | SketchPageLayout for a simpler header plus scrollable body, with no sidebar | container |
+| SketchPageContainer | Centres children horizontally within a configurable max width and applies consistent page padding. | SketchPageLayout or SketchAppShell for header/sidebar chrome | container |
+| SketchPageHeader | Renders a page title, optional description and optional actions, followed by a divider. | SketchSection for a heading block within the page, not the page's own title | container |
+| SketchSection | Groups content under an optional heading and description with consistent vertical spacing. | SketchPageHeader for the page-level title | container |
+| SketchSettingsLayout | Two-column shell: a nav slot and a content area, side by side on wide screens and stacked on narrow ones. | SketchSplitLayout for the generic two-pane version | container |
+| SketchCardGrid | Thin wrapper over SketchGrid defaulting to three columns, for arranging card-like children. | SketchGrid for the generic version, SketchProductGrid for one specialised for product cards | container |
+| SketchSplitLayout | Two named panes, `left` and `right`, side by side, weighted by a ratio; stacks on narrow screens. | SketchGrid for a generic multi-column grid, SketchSettingsLayout for the nav-and-content specialisation | container |
+
+## Commerce
+
+| Component | For | Not for | Interactive |
+|---|---|---|---|
+| SketchProductCard | Single product tile: image placeholder, title, price and an action button, defaulting to "Add to Cart". | SketchProductGrid for the multi-card layout wrapper | yes |
+| SketchProductGrid | Responsive grid that arranges product-card children into columns, collapsing on narrow widths. | SketchGrid for the generic layout grid | container |
+| SketchPriceTag | Inline price display, with an optional struck-through original price to show a discount. | SketchProductCard for a full product tile, not just the price string | display |
+| SketchCartItem | One cart line: image, name, price and a working plus/minus quantity stepper, with an optional remove button. | SketchCartSummary for the order-level totals card, not a line item | yes |
+| SketchCartSummary | Order summary card: subtotal, tax, shipping and total rows, plus a Checkout button. | SketchCartItem for a single line item, not the totals card | yes |
+| SketchOrderStatus | Horizontal dot-stepper mapping fulfilment steps to a current position; a thin wrapper around SketchStepper. | SketchStepper for the generic stepper | display |
+| SketchFilterBar | Row of hand-drawn, toggle-style filter chips; the active chip renders bold with a thicker border. | SketchSortSelect for reordering a single sequence rather than filtering a set | yes |
+| SketchSortSelect | A "Sort by:" label paired with a SketchSelect dropdown, for reordering a product listing. | SketchSelect for the generic dropdown | yes |
+| SketchSearchBar | Full-width wrapper around SketchSearchInput, for product search. | SketchSearchInput for the underlying generic input | yes |
+| SketchRating | Five hand-drawn stars showing a numeric rating; clickable and arrow-key operable to set a new value, unless `readOnly` is set. | none | yes |
+| SketchInventoryBadge | Wraps SketchBadge, mapping a stock status, in-stock, low-stock or out-of-stock, to a label and badge variant. | SketchBadge for the generic badge, not stock-specific; SketchOrderStatus for fulfilment stage rather than stock level | display |
+| SketchCompareTable | Card-based side-by-side attribute comparison table, with products as columns; no row actions. | SketchTable for the generic data table | display |
+| SketchSpinViewer | 360-degree-style product image viewer that scrubs through frames by pointer drag, arrow keys or Home/End. | SketchProductCard for a static single-image thumbnail | yes |
+
+## Theming and infrastructure
+
+| Component | For | Not for | Interactive |
+|---|---|---|---|
+| SketchThemeProvider | Scopes a theme to a subtree: derives the full set of `--sketch-*` CSS custom properties from a theme spec and applies them, plus the paper texture, to a wrapping element. | none | container |
+| SketchThemeToggle | Wraps SketchToggle with built-in light/dark theme state, reading and writing `data-theme` on `<html>` and persisting to `localStorage`. | SketchToggle for a generic boolean switch unrelated to theme | yes |
+| SketchPortalProvider | Sets the portal container target for every overlay, SketchDialog, SketchModal, SketchDrawer and similar, in its subtree, so embeds can redirect portals away from `document.body`. | none | container |
+
+## Tokens
+
+- `colors`: the greyscale palette (background, foreground, muted, border, accent, overlay), bound to CSS custom properties so it flips with the light/dark theme.
+- `fills`: five permitted rough.js fill opacities (strong, mid, light, faint, ghost) for solid fills; never use raw `rgba()` values.
+- `strokes`: the two permitted rough.js stroke widths (surface, interactive).
+- `roughness`: the rough.js `roughness` values for each drawing context (fine, line, surface, interactive, halo, wash, loose).
+- `space`: the 4px spacing scale used for padding, margin and gap.
+- `typography`: the font family and the seven-step type scale (xs, sm, md, lg, xl, 2xl, 3xl).
+
+`blackchalk/tokens` exports these token objects, plus the theme contract and helpers, without React, for use in server code.
