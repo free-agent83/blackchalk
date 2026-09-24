@@ -11,7 +11,7 @@ import { applyTheme, darkTheme, defaultTheme } from "../theme";
 import sketchHostCss from "../styles/sketch.host.css?inline";
 
 /**
- * BC-4 — shadow-root a11y harness (see docs/embedding.md, SKILL.md).
+ * BC-4 — shadow-root a11y harness (see docs/embedding.md, docs/a11y-loop/SKILL.md).
  *
  * Renders blackchalk INSIDE a real open shadow root, the way the Diamantic embed
  * mounts it: `sketch.host.css` adopted via `adoptedStyleSheets`, the theme applied to

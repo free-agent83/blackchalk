@@ -83,7 +83,7 @@ SEEN. Never use a CSS ring/shadow/outline as the visible cue.
 **Display-only & correctly inert** (axe-only, no keyboard): charts, Badge, Avatar,
 Card, Progress, Spinner, Alert, EmptyState, Skeleton, MetricTile, OrderStatus,
 cart/price/product pieces, Divider, Paper, Shape, layouts/patterns. See
-[docs/audit/interactivity.md](docs/audit/interactivity.md) for the controlled-vs-
+[docs/audit/interactivity.md](../audit/interactivity.md) for the controlled-vs-
 uncontrolled rule and the full interactive/inert taxonomy.
 
 ## Loop discipline

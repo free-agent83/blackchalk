@@ -116,6 +116,6 @@ Two equivalent paths, both supported by `styles.host.css`:
 ## Verification
 
 The shadow-root path is gated in the a11y sweep by
-`src/embed/ShadowRoot.stories.tsx` (see `SKILL.md`): it renders the focus halo and a
+`src/embed/ShadowRoot.stories.tsx` (see `docs/a11y-loop/SKILL.md`): it renders the focus halo and a
 modal **inside a real open shadow root**, adopting `sketch.host.css`, and asserts the
 overlay's `getRootNode()` is the shadow root — axe-green in light + dark.
