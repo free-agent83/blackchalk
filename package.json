@@ -22,6 +22,10 @@
       "types": "./dist/static/index.d.ts",
       "import": "./dist/static/index.js"
     },
+    "./tokens": {
+      "types": "./dist/tokens/index.d.ts",
+      "import": "./dist/tokens/index.js"
+    },
     "./styles.css": "./dist/sketch.css",
     "./styles.host.css": "./dist/sketch.host.css",
     "./fonts.css": "./dist/fonts.css"
