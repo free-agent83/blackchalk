@@ -88,7 +88,7 @@ from, and is exported:
 | `colors`, `fills` | ink, muted text, borders, background, and five solid fill strengths |
 | `strokes`, `roughness` | how thick a drawn line is, and how far it wanders (a theme's `roughness` scales it all) |
 | `space` | padding, margin and gap on a 4px scale |
-| `typography` | the hand font and a running-text font, a nine-step type scale, line heights and letter spacing |
+| `typography` | the hand font and a running-text font, a ten-step type scale in real sizes, line heights and letter spacing |
 
 `blackchalk/tokens` exports the same values without React, for server code and build scripts.
 

@@ -103,7 +103,7 @@ export const PhoneFrame: Story = {
           style={{ position: "absolute", top: space[3], left: "50%", width: 88, height: 24, marginLeft: -44 }}
         />
         <SketchText variant="label">Concept shop · demo stones</SketchText>
-        <SketchText variant="heading" as="p">
+        <SketchText variant="heading" size="md" as="p">
           “A sparkly round, about 1.5 carats, under $7,000.”
         </SketchText>
         <div style={{ display: "flex", flexWrap: "wrap", gap: space[1.5] }}>
@@ -111,12 +111,12 @@ export const PhoneFrame: Story = {
           <SketchBadge>1.35–1.65 ct</SketchBadge>
           <SketchBadge>Under $7,000</SketchBadge>
         </div>
-        <SketchText variant="title" as="p">
+        <SketchText variant="heading" as="p">
           3 of 39 stones fit your brief
         </SketchText>
         <SketchCard block>
-          <SketchText variant="heading" as="p">Best value</SketchText>
-          <SketchText variant="caption">★ 95 · 1.48 ct · D · VS2 · $5,040</SketchText>
+          <SketchText variant="heading" size="md" as="p">Best value</SketchText>
+          <SketchText variant="caption" size="xs">★ 95 · 1.48 ct · D · VS2 · $5,040</SketchText>
         </SketchCard>
         <div style={{ marginTop: "auto" }}>
           <SketchButton variant="primary" style={{ width: "100%" }}>

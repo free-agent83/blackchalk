@@ -101,7 +101,7 @@ function renderStory(mod: Record<string, any>, name: string) {
   const story = mod[name];
   const meta = mod.default;
   if (story && typeof story.render === "function") {
-    return story.render(story.args ?? {}, { args: story.args ?? {} } as any);
+    return story.render(story.args ?? {}, { args: story.args ?? {}, globals: {} } as any);
   }
   const Comp = meta?.component;
   if (Comp) return React.createElement(Comp, { ...(meta.args ?? {}), ...(story?.args ?? {}) });

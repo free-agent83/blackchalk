@@ -158,6 +158,6 @@ tokens rather than leaving it out; `AGENTS.md` rule 3 says how.
 - `strokes`: the two permitted rough.js stroke widths (surface, interactive).
 - `roughness`: the rough.js `roughness` values for each drawing context (fine, line, surface, interactive, halo, wash, loose). The theme's `roughness` setting (`--sketch-roughness`) scales all of them at once.
 - `space`: the 4px spacing scale used for padding, margin and gap.
-- `typography`: the hand font and the running-text font (`fontFamily`, `fontFamilyBody`), the nine-step type scale (xs, sm, md, lg, xl, 2xl, 3xl, and 4xl and 5xl for display headlines on wide screens), line heights (`leading`) and the label's letter spacing (`tracking`).
+- `typography`: the hand font and the running-text font (`fontFamily`, `fontFamilyBody`), the ten-step type scale in the hand font's real sizes (2xs for uppercase labels, xs, sm, md, lg, xl, 2xl, 3xl, and 4xl and 5xl for display headlines on wide screens), line heights (`leading`) and the label's letter spacing (`tracking`).
 
 `blackchalk/tokens` exports these token objects, plus the theme contract and helpers, without React, for use in server code.

@@ -96,29 +96,32 @@ export const typography = {
    *  resolved in the element's own scope so a scoped `--sketch-font` still wins. */
   fontFamilyBody: "var(--sketch-font-body, var(--sketch-font))",
   /** Type scale, bound to `--sketch-text-*`. Never use a raw font size.
+   *  Real sizes for the bundled hand font, with no size-adjust behind them.
+   *  2xs: uppercase labels (capitals run large in the hand font)
    *  xs: captions, axis labels, meta  ·  sm: secondary text, table cells
    *  md: body and control labels  ·  lg: card titles  ·  xl: section titles, brand, tab labels
    *  2xl: display numbers and large icons  ·  3xl: page titles
    *  4xl, 5xl: display headlines on a wide screen (a hero, a section opener)
    */
   size: {
-    xs: "var(--sketch-text-xs)", // 0.75rem
-    sm: "var(--sketch-text-sm)", // 0.85rem
-    md: "var(--sketch-text-md)", // 0.95rem
-    lg: "var(--sketch-text-lg)", // 1.15rem
-    xl: "var(--sketch-text-xl)", // 1.3rem
-    "2xl": "var(--sketch-text-2xl)", // 1.5rem
-    "3xl": "var(--sketch-text-3xl)", // 1.75rem
-    "4xl": "var(--sketch-text-4xl)", // 2.25rem
-    "5xl": "var(--sketch-text-5xl)", // 3rem
+    "2xs": "var(--sketch-text-2xs)", // 1rem, 16px
+    xs: "var(--sketch-text-xs)", // 1.25rem, 20px
+    sm: "var(--sketch-text-sm)", // 1.375rem, 22px
+    md: "var(--sketch-text-md)", // 1.5rem, 24px
+    lg: "var(--sketch-text-lg)", // 1.875rem, 30px
+    xl: "var(--sketch-text-xl)", // 2.25rem, 36px
+    "2xl": "var(--sketch-text-2xl)", // 2.625rem, 42px
+    "3xl": "var(--sketch-text-3xl)", // 3rem, 48px
+    "4xl": "var(--sketch-text-4xl)", // 3.75rem, 60px
+    "5xl": "var(--sketch-text-5xl)", // 4.5rem, 72px
   },
-  /** Line height. tight: headlines · snug: titles and notes · normal: running text.
-   *  Not tighter than 1.15: the hand font's long ascenders and descenders touch
-   *  across lines below it. */
+  /** Line height, for the hand font at its real sizes (its letters sit small in the
+   *  em, so it sets tighter than a UI face). tight: headlines · snug: titles and
+   *  notes · normal: running text. */
   leading: {
-    tight: 1.15,
-    snug: 1.3,
-    normal: 1.5,
+    tight: 1,
+    snug: 1.15,
+    normal: 1.35,
   },
   /** Letter spacing for the uppercase label (eyebrow) style. */
   tracking: {

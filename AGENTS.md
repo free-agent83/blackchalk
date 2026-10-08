@@ -30,6 +30,9 @@ paper background, the dotted grid, the ink colour and the font.
 - **Calmer or scrappier lines:** set `roughness` on the theme, or `--sketch-roughness` on any
   ancestor in CSS. 1 is the system as designed, 0.5 calm, 1.5 scrappy. It scales every drawn line in
   that subtree, components and `SketchOutline` alike.
+- **Another hand font:** set `--sketch-font`. The type scale (`--sketch-text-*`) is in the bundled
+  Caveat's real sizes, which run large because Caveat draws small, so retune the scale beside it if
+  the new face draws bigger.
 - **A second font for running text:** set `--sketch-font-body` (or `bodyFont` on the theme).
   `SketchText`'s lead, body, label and caption styles use it; headlines stay in the hand font. Left
   unset, everything uses `--sketch-font`.

@@ -62,17 +62,20 @@
   --sketch-space-10: 40px;
   --sketch-space-20: 80px;
 
-  /* Type scale. Read by `typography.size`; never a raw font size in a component. */
-  --sketch-text-xs: 0.75rem;
-  --sketch-text-sm: 0.85rem;
-  --sketch-text-md: 0.95rem;
-  --sketch-text-lg: 1.15rem;
-  --sketch-text-xl: 1.3rem;
-  --sketch-text-2xl: 1.5rem;
-  --sketch-text-3xl: 1.75rem;
+  /* Type scale. Read by `typography.size`; never a raw font size in a component.
+   * Real sizes for the bundled hand font (Caveat draws small, so these run larger
+   * than a typical UI scale); a host using another face retunes them here. */
+  --sketch-text-2xs: 1rem; /* 16px: uppercase labels, where capitals run large */
+  --sketch-text-xs: 1.25rem; /* 20px */
+  --sketch-text-sm: 1.375rem; /* 22px */
+  --sketch-text-md: 1.5rem; /* 24px */
+  --sketch-text-lg: 1.875rem; /* 30px */
+  --sketch-text-xl: 2.25rem; /* 36px */
+  --sketch-text-2xl: 2.625rem; /* 42px */
+  --sketch-text-3xl: 3rem; /* 48px */
   /* Display steps, for a hero or section headline on a wide screen. */
-  --sketch-text-4xl: 2.25rem;
-  --sketch-text-5xl: 3rem;
+  --sketch-text-4xl: 3.75rem; /* 60px */
+  --sketch-text-5xl: 4.5rem; /* 72px */
 }
 
 /* Dark mode — monochrome, white-based opacity so fills lift off the dark bg.
@@ -109,6 +112,8 @@
   background-attachment: local;
   color: var(--sketch-fg);
   font-family: var(--sketch-font);
+  /* Text that sets no size of its own reads at body size, not the browser's 16px. */
+  font-size: var(--sketch-text-md);
 }
 
 /* Hover affordance — raw opacity dim, no transition. */

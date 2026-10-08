@@ -11,9 +11,9 @@
  * Font: Caveat (variable, wght 400–700), © 2014 The Caveat Project Authors.
  * SIL Open Font License 1.1 — full text in CAVEAT-OFL.txt, shipped alongside.
  *
- * `size-adjust` lives here on purpose: it's an @font-face descriptor, not a runtime
- * CSS variable, so it can't be a token. Caveat draws small, so it's scaled up to a
- * normal optical size — matching the `sizeAdjust` hint in the theme contract.
+ * No `size-adjust`: the type scale (`--sketch-text-*` in sketch.css) is set in
+ * Caveat's real sizes, so a 1.5rem token draws at 24px and the numbers mean what
+ * they say. A host that swaps in another face retunes the scale beside it.
  */
 
 /* latin */
@@ -22,7 +22,6 @@
   font-style: normal;
   font-weight: 400 700;
   font-display: swap;
-  size-adjust: 175%;
   src: url("./caveat-latin.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
     U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
@@ -35,7 +34,6 @@
   font-style: normal;
   font-weight: 400 700;
   font-display: swap;
-  size-adjust: 175%;
   src: url("./caveat-latin-ext.woff2") format("woff2");
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
     U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,

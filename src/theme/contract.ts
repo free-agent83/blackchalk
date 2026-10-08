@@ -13,9 +13,10 @@ export interface SketchFont {
   /** CSS font-family applied to `--sketch-font`. */
   family: string;
   /**
-   * Optical-size compensation (e.g. Caveat renders small and needs ~175). Kept
-   * here so it can't drift from `family`; applied by the host at the `@font-face`
-   * level (`size-adjust`) — it can't be expressed as a runtime CSS variable.
+   * Optional optical-size compensation, in percent, for a face whose glyphs draw
+   * unusually small or large. Applied by the host at the `@font-face` level
+   * (`size-adjust`); it can't be a runtime CSS variable. The bundled Caveat does
+   * not use it: the type scale is set in its real sizes instead.
    */
   sizeAdjust?: number;
   lineHeight?: number;

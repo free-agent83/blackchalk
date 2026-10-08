@@ -37,10 +37,10 @@ interface Spec {
 const SPECS: Record<SketchTextVariant, Spec> = {
   display: { as: "h1", size: "3xl", hand: true, bold: true, leading: typography.leading.tight, muted: false, balance: true },
   title: { as: "h2", size: "2xl", hand: true, bold: true, leading: typography.leading.snug, muted: false, balance: true },
-  heading: { as: "h3", size: "xl", hand: true, bold: true, leading: typography.leading.snug, muted: false, balance: true },
+  heading: { as: "h3", size: "lg", hand: true, bold: true, leading: typography.leading.snug, muted: false, balance: true },
   lead: { as: "p", size: "lg", hand: false, bold: false, leading: typography.leading.normal, muted: false },
   body: { as: "p", size: "md", hand: false, bold: false, leading: typography.leading.normal, muted: false },
-  label: { as: "p", size: "xs", hand: false, bold: false, leading: typography.leading.snug, muted: true, upper: true },
+  label: { as: "p", size: "2xs", hand: false, bold: false, leading: typography.leading.snug, muted: true, upper: true },
   caption: { as: "p", size: "sm", hand: false, bold: false, leading: typography.leading.normal, muted: true },
   note: { as: "p", size: "md", hand: true, bold: false, leading: typography.leading.snug, muted: true },
 };

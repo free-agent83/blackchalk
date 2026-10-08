@@ -154,6 +154,7 @@ export const SketchCard = ({
         // hand-drawn font — without this their text falls back to the browser
         // default serif. Pin the sketch font on the surface itself.
         fontFamily: inverted || surface ? typography.fontFamily : undefined,
+        fontSize: inverted || surface ? typography.size.md : undefined,
         ...hostStyle,
       }}
       onClick={onClick}
