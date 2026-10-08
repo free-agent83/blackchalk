@@ -47,6 +47,11 @@ When a convention is unclear, copy what `SketchButton` does.
 
 ## Adding a component
 
+The library covers the common 80% and leaves the rest to be built by hand from `SketchOutline`,
+`SketchText` and the tokens. So a new component needs a reason beyond "other systems have one":
+the same piece built by hand in more than one screen or project, or a control with behaviour or
+accessibility that is easy to get wrong. Say which in the pull request.
+
 A new component is done when it has:
 
 1. the component in the right folder under `src/`, exported from that folder's `index.ts`;
@@ -55,8 +60,8 @@ A new component is done when it has:
 4. a row in `CATALOG.md` (what it is for, what it is not for, the neighbour to use instead);
 5. a clean `npm run a11y` in both themes.
 
-`docs/audit/missing-components.md` lists the components the library does not have yet, in the
-order they are most often needed.
+`docs/audit/missing-components.md` lists components other systems have that this one does not.
+It is a list of candidates, not a backlog: each still needs the reason above.
 
 ## Commits
 

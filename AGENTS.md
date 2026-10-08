@@ -7,6 +7,13 @@ at `node_modules/blackchalk/AGENTS.md` at whatever version is installed.
 The point of the library is that lo-fi UI stays consistent from one prompt to the next. That only
 holds if the output is built from these components and tokens, not redrawn each time.
 
+**Where the line sits.** blackchalk owns the language and the controls: the tokens, the type
+styles, the drawn line, and every control with behaviour or accessibility to get right (buttons,
+fields, selects, tabs, dialogs, drawers) plus the layout patterns. It does not try to hold every
+larger piece a screen might need. A hero, a pricing block, a device frame or a seating plan is built
+by hand in the page, from the primitives and the tokens, and looks native because it is drawn with
+the same line and set in the same type.
+
 ## Setup, once per app
 
 ```tsx
@@ -20,6 +27,12 @@ paper background, the dotted grid, the ink colour and the font.
 
 - **Dark mode:** set `data-theme="dark"` on any ancestor, or wrap in `SketchThemeProvider` with
   `darkTheme`.
+- **Calmer or scrappier lines:** set `roughness` on the theme, or `--sketch-roughness` on any
+  ancestor in CSS. 1 is the system as designed, 0.5 calm, 1.5 scrappy. It scales every drawn line in
+  that subtree, components and `SketchOutline` alike.
+- **A second font for running text:** set `--sketch-font-body` (or `bodyFont` on the theme).
+  `SketchText`'s lead, body, label and caption styles use it; headlines stay in the hand font. Left
+  unset, everything uses `--sketch-font`.
 - **Next.js App Router:** the components are client modules and can be rendered from a Server
   Component page. Server code that needs tokens or theme maths imports from `blackchalk/tokens`,
   which has no React in it.
@@ -36,8 +49,10 @@ paper background, the dotted grid, the ink colour and the font.
    | Decision | Token | Example |
    |---|---|---|
    | Spacing (padding, margin, gap) | `space` | `gap: space[3]` (12px) |
-   | Font size | `typography.size` | `fontSize: typography.size.sm` |
-   | Font family | `typography.fontFamily` | never name a font |
+   | Text style (headline, label, body…) | `SketchText` | `<SketchText variant="label">` |
+   | Font size, outside `SketchText` | `typography.size` | `fontSize: typography.size.sm` |
+   | Line height and letter spacing | `typography.leading`, `typography.tracking` | `lineHeight: typography.leading.normal` |
+   | Font family | `typography.fontFamily`, `typography.fontFamilyBody` | never name a font |
    | Text and line colour | `colors` | `color: colors.muted` |
    | Solid fills | `fills` | `background: fills.ghost` |
    | rough.js stroke width | `strokes` | `strokeWidth: strokes.interactive` |
@@ -46,11 +61,15 @@ paper background, the dotted grid, the ink colour and the font.
    No raw `px`, `rem` or colour literals. Layout geometry (widths, heights, positions) is not a
    token decision and can be written directly.
 
-3. **Pick from the catalogue, compose freely, never redraw a component.** `CATALOG.md` lists every
-   component with what it is for, what it is not for, and the neighbour to use instead. Anything
-   that can be built by putting existing components together should be. Do not draw a new control
-   with rough.js because an existing one is almost right. If nothing fits and nothing composes into
-   it, say plainly what is missing instead of improvising one.
+3. **Components for the common 80%, draw the rest.** `CATALOG.md` lists every component with what
+   it is for, what it is not for, and the neighbour to use instead. When one fits, or a few compose
+   into what is needed, use them, and never redraw a component that exists because it is almost
+   right. When nothing fits (a hero, a pricing block, a device frame, a map), build it in the page
+   from `SketchOutline` (a drawn line around anything: rectangle, rounded, pill or circle),
+   `SketchText`, `SketchShape` and the tokens. Do not leave it out, and do not draw it with raw
+   rough.js or CSS borders. Text always goes through `SketchText` or the type tokens, so hand-built
+   pieces share the system's hierarchy. If the same hand-built piece keeps coming up, say so: a
+   piece that repeats is the next component.
 
 4. **Build pages from the layout patterns.** `SketchAppShell`, `SketchPageLayout`,
    `SketchPageContainer`, `SketchPageHeader`, `SketchSection`, `SketchSplitLayout`,
@@ -89,6 +108,11 @@ npm run a11y           # axe-core in light and dark, plus a keyboard sweep, over
 There is no unit test runner. A change is done when all of the above pass.
 
 - Every component uses the tokens above; `src/tokens.ts` is the only place a value is decided.
+- A new component earns its place by repeating: the same piece built by hand in more than one
+  screen or project, or a control with behaviour that is easy to get wrong. A list of what other
+  systems have is not a reason on its own.
 - A new component needs a story, a row in `CATALOG.md`, a head comment, and a clean a11y scan.
+- Every component that draws gets its surface from `sketchSvg` (`src/_rough/sketchSvg.ts`), never
+  `rough.svg` directly, so the theme's wobble setting reaches it.
 - Accessibility conventions (roles, keys, the focus halo, dialog focus handling) are in
   `docs/a11y-loop/SKILL.md`. Copy what `SketchButton` does when a convention is unclear.

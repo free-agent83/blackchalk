@@ -91,10 +91,15 @@ export const typography = {
    *  design system swaps with one variable. Falls back to `cursive` if the
    *  variable is missing or the linked font hasn't loaded. */
   fontFamily: "var(--sketch-font)",
+  /** Running-text font (SketchText's lead, body, label and caption styles).
+   *  `--sketch-font-body` when a host or theme sets one, otherwise the hand font,
+   *  resolved in the element's own scope so a scoped `--sketch-font` still wins. */
+  fontFamilyBody: "var(--sketch-font-body, var(--sketch-font))",
   /** Type scale, bound to `--sketch-text-*`. Never use a raw font size.
    *  xs: captions, axis labels, meta  ·  sm: secondary text, table cells
    *  md: body and control labels  ·  lg: card titles  ·  xl: section titles, brand, tab labels
    *  2xl: display numbers and large icons  ·  3xl: page titles
+   *  4xl, 5xl: display headlines on a wide screen (a hero, a section opener)
    */
   size: {
     xs: "var(--sketch-text-xs)", // 0.75rem
@@ -104,5 +109,19 @@ export const typography = {
     xl: "var(--sketch-text-xl)", // 1.3rem
     "2xl": "var(--sketch-text-2xl)", // 1.5rem
     "3xl": "var(--sketch-text-3xl)", // 1.75rem
+    "4xl": "var(--sketch-text-4xl)", // 2.25rem
+    "5xl": "var(--sketch-text-5xl)", // 3rem
+  },
+  /** Line height. tight: headlines · snug: titles and notes · normal: running text.
+   *  Not tighter than 1.15: the hand font's long ascenders and descenders touch
+   *  across lines below it. */
+  leading: {
+    tight: 1.15,
+    snug: 1.3,
+    normal: 1.5,
+  },
+  /** Letter spacing for the uppercase label (eyebrow) style. */
+  tracking: {
+    label: "0.12em",
   },
 } as const;

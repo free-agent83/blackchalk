@@ -5,6 +5,16 @@ component. Each row says what a component is for and what it is not for, naming 
 component to use instead wherever one exists. Props and their JSDoc live in the type definitions,
 `dist/index.d.ts` when installed.
 
+The catalogue covers the common 80%. For a piece it does not have (a hero, a pricing block, a
+device frame), build it in the page from `SketchOutline`, `SketchText`, `SketchShape` and the
+tokens rather than leaving it out; `AGENTS.md` rule 3 says how.
+
+## Text
+
+| Component | For | Not for | Interactive |
+|---|---|---|---|
+| SketchText | Text in one of eight named styles: display, title, heading (the hand font, bold), lead, body, label, caption (the running-text font) and note (a muted hand-written aside); `size` steps a style along the type scale, `as` changes the element. | SketchPageHeader for a page's title block with its divider, SketchSection for a titled group of content | display |
+
 ## Actions
 
 | Component | For | Not for | Interactive |
@@ -66,7 +76,8 @@ component to use instead wherever one exists. Props and their JSDoc live in the 
 | SketchPaper | Dotted-grid paper-texture background that fills its parent and wraps arbitrary children; meant to sit under scrolling page content. | SketchCard for a bordered content panel, not a background texture | container |
 | SketchDivider | Thin horizontal rough.js rule. | SketchVerticalDivider for vertical layouts | display |
 | SketchVerticalDivider | Thin vertical rough.js rule, stretched to fill a flex row. | SketchDivider for horizontal layouts | display |
-| SketchShape | Decorative rough.js primitive, circle, triangle or rectangle, at a given size; purely illustrative, takes no children. | SketchIcon for a semantic glyph, not decorative geometry | display |
+| SketchShape | Decorative rough.js primitive, circle, triangle or rectangle, at a given size; purely illustrative, takes no children. | SketchIcon for a semantic glyph, SketchOutline for a shape drawn around content | display |
+| SketchOutline | A drawn line around any content, as a rectangle, rounded rectangle, pill or circle, with optional fill, dash, weight and tone; the primitive for hand-building what the catalogue lacks (a device frame, a hero block, a pricing panel). Lays out its children like any box. | SketchCard for a padded content panel, SketchShape for a fixed-size decorative shape with no children | display |
 | SketchIcon | Renders a named glyph from the library's fixed icon set as inline stroked SVG paths; an unknown name renders a dashed placeholder box. | SketchShape for decorative geometry, not a semantic glyph | display |
 | SketchBadge | Small inline label with a rough.js outline or fill, for tags, status or metadata. | SketchAvatar for identity rather than status, SketchInventoryBadge for the stock-specific wrapper | display |
 | SketchAvatar | Circular initials placeholder, up to two letters, with a rough.js circle border. | SketchBadge for status or tags rather than identity | display |
@@ -145,8 +156,8 @@ component to use instead wherever one exists. Props and their JSDoc live in the 
 - `colors`: the greyscale palette (background, foreground, muted, border, accent, overlay), bound to CSS custom properties so it flips with the light/dark theme.
 - `fills`: five permitted rough.js fill opacities (strong, mid, light, faint, ghost) for solid fills; never use raw `rgba()` values.
 - `strokes`: the two permitted rough.js stroke widths (surface, interactive).
-- `roughness`: the rough.js `roughness` values for each drawing context (fine, line, surface, interactive, halo, wash, loose).
+- `roughness`: the rough.js `roughness` values for each drawing context (fine, line, surface, interactive, halo, wash, loose). The theme's `roughness` setting (`--sketch-roughness`) scales all of them at once.
 - `space`: the 4px spacing scale used for padding, margin and gap.
-- `typography`: the font family and the seven-step type scale (xs, sm, md, lg, xl, 2xl, 3xl).
+- `typography`: the hand font and the running-text font (`fontFamily`, `fontFamilyBody`), the nine-step type scale (xs, sm, md, lg, xl, 2xl, 3xl, and 4xl and 5xl for display headlines on wide screens), line heights (`leading`) and the label's letter spacing (`tracking`).
 
 `blackchalk/tokens` exports these token objects, plus the theme contract and helpers, without React, for use in server code.

@@ -49,8 +49,8 @@ The package carries its own instructions, at the version installed:
 
 | File | What it holds |
 |---|---|
-| `node_modules/blackchalk/AGENTS.md` | Setup and the rules: monochrome only, tokens never raw values, compose from the catalogue, build pages from the layout patterns |
-| `node_modules/blackchalk/CATALOG.md` | All 85 components by purpose, with what each is for, what it is not for and the neighbour to use instead |
+| `node_modules/blackchalk/AGENTS.md` | Setup and the rules: monochrome only, tokens never raw values, components for the common 80% and draw the rest, build pages from the layout patterns |
+| `node_modules/blackchalk/CATALOG.md` | All 87 components by purpose, with what each is for, what it is not for and the neighbour to use instead |
 | `node_modules/blackchalk/skills/blackchalk/` | A Claude Code skill that loads the above whenever a task builds UI with blackchalk |
 
 Point a project at them with one line in its `AGENTS.md` or `CLAUDE.md`:
@@ -70,9 +70,13 @@ The [starter app](https://github.com/free-agent83/blackchalk-starter) has all of
 
 ## What is in it
 
-85 components across form controls, overlays, navigation, display, feedback, charts, page layout
-and commerce patterns. [CATALOG.md](CATALOG.md) lists them all; the
+87 components across text, form controls, overlays, navigation, display, feedback, charts, page
+layout and commerce patterns. [CATALOG.md](CATALOG.md) lists them all; the
 [docs](https://blackchalk.design/docs) show each one live.
+
+The library covers the common 80% and stops there on purpose. For the rest (a hero, a pricing
+block, a device frame) `SketchOutline` draws the system's line around anything and `SketchText` sets
+it in the system's type, so a piece built by hand in the page looks like it belongs.
 
 ## Tokens
 
@@ -82,16 +86,16 @@ from, and is exported:
 | Token | Decides |
 |---|---|
 | `colors`, `fills` | ink, muted text, borders, background, and five solid fill strengths |
-| `strokes`, `roughness` | how thick a drawn line is, and how far it wanders |
+| `strokes`, `roughness` | how thick a drawn line is, and how far it wanders (a theme's `roughness` scales it all) |
 | `space` | padding, margin and gap on a 4px scale |
-| `typography` | the font and a seven-step type scale |
+| `typography` | the hand font and a running-text font, a nine-step type scale, line heights and letter spacing |
 
 `blackchalk/tokens` exports the same values without React, for server code and build scripts.
 
 ## Theming
 
-Monochrome by design: a theme is a background, an ink colour and an optional font, and every other
-colour is derived from the ink. Dark mode is `data-theme="dark"` on any ancestor, or
+Monochrome by design: a theme is a background, an ink colour, optional fonts and an optional wobble
+setting, and every other colour is derived from the ink. Dark mode is `data-theme="dark"` on any ancestor, or
 `SketchThemeProvider` with `darkTheme`. See [Theming](https://blackchalk.design/docs/theming).
 
 ## Accessibility
@@ -109,8 +113,9 @@ dark mode, plus a keyboard sweep, before each release.
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Component requests are welcome, especially ones that came
-up while wireframing.
+See [CONTRIBUTING.md](CONTRIBUTING.md). Component requests are welcome when a piece keeps coming
+up: something you have built by hand from `SketchOutline` more than once is the best case for a new
+component.
 
 ## Licence
 

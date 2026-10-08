@@ -31,6 +31,9 @@
   /* Hand-drawn font — single knob for all components. Core names no font it can't
    * ship; `blackchalk/fonts.css` (or the host) overrides this with a real face. */
   --sketch-font: cursive;
+  /* `--sketch-font-body` (running text in SketchText) is deliberately not declared
+   * here: it is read as var(--sketch-font-body, var(--sketch-font)), so when unset
+   * it follows whatever --sketch-font is in that scope. */
 
   /* Fill tokens — the only permitted opacity levels for rough.js solid fills. */
   --sketch-fill-strong: rgba(0, 0, 0, 0.8); /* interactive: buttons, toggle-on, checkbox-checked */
@@ -38,6 +41,10 @@
   --sketch-fill-light: rgba(0, 0, 0, 0.25); /* data indicators: progress, chart bars */
   --sketch-fill-faint: rgba(0, 0, 0, 0.1); /* object fills: chart bars/areas, progress track, image placeholder */
   --sketch-fill-ghost: rgba(0, 0, 0, 0.05); /* state fills: hover backgrounds, selected items, zebra stripes, skeleton */
+
+  /* Wobble: multiplies every drawn line's roughness. 1 is the system as designed,
+   * 0.5 calm, 1.5 scrappy. Set it on any scope to calm or loosen that subtree. */
+  --sketch-roughness: 1;
 
   /* Spacing scale: 4px steps plus the half steps controls need. Read by the
    * `space` token export; retune density here, never in a component. */
@@ -63,6 +70,9 @@
   --sketch-text-xl: 1.3rem;
   --sketch-text-2xl: 1.5rem;
   --sketch-text-3xl: 1.75rem;
+  /* Display steps, for a hero or section headline on a wide screen. */
+  --sketch-text-4xl: 2.25rem;
+  --sketch-text-5xl: 3rem;
 }
 
 /* Dark mode — monochrome, white-based opacity so fills lift off the dark bg.

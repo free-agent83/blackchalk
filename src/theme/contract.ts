@@ -48,7 +48,18 @@ export interface SketchTheme {
   /** Modal/dialog scrim. Default `rgba(0, 0, 0, 0.42)`. */
   overlay?: string;
   font?: SketchFont;
+  /**
+   * A second face for running text: `SketchText`'s lead, body, label and caption
+   * styles. Derived to `--sketch-font-body`; left unset, they use `font`.
+   */
+  bodyFont?: SketchFont;
   texture?: SketchTexture;
+  /**
+   * How far every drawn line wanders, as a multiple of the system's own values:
+   * 1 is the default, 0.5 calm, 1.5 scrappy (capped at 3). Derived to
+   * `--sketch-roughness`, which every component reads when it draws.
+   */
+  roughness?: number;
   /** Escape hatch — override any derived `--sketch-*` var by its full name. */
   overrides?: Record<string, string>;
 }
@@ -77,7 +88,9 @@ export function deriveTokens(t: SketchTheme): Record<string, string> {
     "--sketch-fill-light": withAlpha(t.ink, 0.25),
     "--sketch-fill-faint": withAlpha(t.ink, 0.1),
     "--sketch-fill-ghost": withAlpha(t.ink, 0.05),
+    "--sketch-roughness": String(t.roughness ?? 1),
   };
   if (t.font?.family) tokens["--sketch-font"] = t.font.family;
+  if (t.bodyFont?.family) tokens["--sketch-font-body"] = t.bodyFont.family;
   return { ...tokens, ...(t.overrides ?? {}) };
 }

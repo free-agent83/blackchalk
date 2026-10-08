@@ -1,5 +1,10 @@
 # Blackchalk audit — Dimension 2: Missing components
 
+> **Status (2026-10-08): candidates, not a backlog.** The library now covers the common 80% and
+> leaves the rest to be built by hand from `SketchOutline`, `SketchText` and the tokens
+> (`AGENTS.md`, rule 3). An item here gets built when it keeps coming up in real screens, or is a
+> control that is easy to get wrong; being in other systems is not enough on its own.
+
 **Method:** diff the current 70-component inventory against the component sets of established systems (shadcn/ui, Radix, Material, Ant, Carbon) and conventional UI patterns, then weight by *how often a wireframe/sketch prompt actually needs it*. User-requested items are tagged ★.
 
 > **Status (unreleased, on `main`):** ✅ **All of Tier 1 is built** — Accordion,
