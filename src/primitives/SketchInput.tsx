@@ -1,5 +1,5 @@
 import { useRef, useEffect, useState, type InputHTMLAttributes } from "react";
-import rough from "roughjs";
+import { sketchSvg } from "../_rough/sketchSvg";
 import { colors, fills, strokes, roughness, space, typography } from "../tokens";
 import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
 
@@ -46,7 +46,7 @@ export const SketchInput = ({ value, placeholder, disabled, type, onChange, clas
     const svg = svgRef.current;
     if (!svg || size.w === 0 || size.h === 0) return;
     svg.innerHTML = "";
-    const rc = rough.svg(svg);
+    const rc = sketchSvg(svg);
     svg.appendChild(
       rc.rectangle(2, 2, size.w - 4, size.h - 4, {
         roughness: roughness.interactive,

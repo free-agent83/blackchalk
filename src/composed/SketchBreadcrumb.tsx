@@ -4,7 +4,7 @@
  * Takes a required `items` array; the final crumb always renders as plain bold text with no underline, even when it carries an `onClick`.
  */
 import { useRef, useEffect, useState, type KeyboardEvent, type ReactNode } from "react";
-import rough from "roughjs";
+import { sketchSvg } from "../_rough/sketchSvg";
 import { colors, strokes, roughness, space, typography } from "../tokens";
 import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
 
@@ -27,7 +27,7 @@ const RoughUnderline = ({ children, color }: { children: ReactNode; color: strin
     const svg = svgRef.current;
     if (!svg || width === 0) return;
     svg.innerHTML = "";
-    const rc = rough.svg(svg);
+    const rc = sketchSvg(svg);
     svg.appendChild(rc.line(0, 1, width, 1, { roughness: roughness.surface, strokeWidth: strokes.surface, stroke: color }));
   }, [width, color]);
 

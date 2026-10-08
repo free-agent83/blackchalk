@@ -4,7 +4,7 @@
  * Renders up to two letters from the required `initials` prop, upper-cased; `size` controls the circle diameter.
  */
 import { useEffect, useRef } from "react";
-import rough from "roughjs";
+import { sketchSvg } from "../_rough/sketchSvg";
 import { colors, fills, strokes, roughness } from "../tokens";
 
 interface SketchAvatarProps {
@@ -23,7 +23,7 @@ export const SketchAvatar = ({ initials, size = 40 }: SketchAvatarProps) => {
     const existing = svg.querySelectorAll("g");
     existing.forEach((g) => g.remove());
 
-    const rc = rough.svg(svg);
+    const rc = sketchSvg(svg);
     const circle = rc.circle(size / 2, size / 2, size - 4, {
       stroke: colors.border,
       strokeWidth: strokes.surface,

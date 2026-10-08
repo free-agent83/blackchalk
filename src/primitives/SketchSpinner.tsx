@@ -1,5 +1,5 @@
 import { useRef, useEffect } from "react";
-import rough from "roughjs";
+import { sketchSvg } from "../_rough/sketchSvg";
 import { colors, strokes, roughness } from "../tokens";
 
 interface SketchSpinnerProps {
@@ -49,7 +49,7 @@ export const SketchSpinner = ({
     };
 
     while (svg.firstChild) svg.removeChild(svg.firstChild);
-    const rc = rough.svg(svg);
+    const rc = sketchSvg(svg);
 
     svg.appendChild(
       rc.ellipse(cx, cy, ringW, ringH, {

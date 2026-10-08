@@ -4,7 +4,7 @@
  * `steps` is required; `orientation` ("horizontal" or "vertical") and `nodeContent` ("number" or "dot") control layout and node style.
  */
 import { useEffect, useRef, useState } from "react";
-import rough from "roughjs";
+import { sketchSvg } from "../_rough/sketchSvg";
 import { colors, fills, strokes, roughness, space, typography } from "../tokens";
 
 export interface SketchStepperStep {
@@ -94,7 +94,7 @@ function SketchStepperHorizontal({
     const svg = svgRef.current;
     if (!svg || containerWidth === 0) return;
     while (svg.firstChild) svg.removeChild(svg.firstChild);
-    const rc = rough.svg(svg);
+    const rc = sketchSvg(svg);
 
     steps.forEach((_, i) => {
       const cx = NODE_R + 10 + i * stepSpacing;
@@ -199,7 +199,7 @@ function SketchStepperVertical({
     const svg = svgRef.current;
     if (!svg) return;
     while (svg.firstChild) svg.removeChild(svg.firstChild);
-    const rc = rough.svg(svg);
+    const rc = sketchSvg(svg);
     const cx = NODE_R + 4;
 
     steps.forEach((_, i) => {

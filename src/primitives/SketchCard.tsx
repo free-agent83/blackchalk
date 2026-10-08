@@ -6,7 +6,7 @@ import {
   type MouseEventHandler,
   type KeyboardEventHandler,
 } from "react";
-import rough from "roughjs";
+import { sketchSvg } from "../_rough/sketchSvg";
 import { colors, strokes, typography, roughness, space } from "../tokens";
 
 interface SketchCardProps {
@@ -80,7 +80,7 @@ export const SketchCard = ({
     const svg = svgRef.current;
     if (!svg || size.w === 0 || size.h === 0) return;
     svg.innerHTML = "";
-    const rc = rough.svg(svg);
+    const rc = sketchSvg(svg);
     if (fill) {
       svg.appendChild(
         rc.rectangle(2, 2, size.w - 4, size.h - 4, {

@@ -1,5 +1,5 @@
 import { useRef, useEffect, useState } from "react";
-import rough from "roughjs";
+import { sketchSvg } from "../_rough/sketchSvg";
 import { colors, strokes, roughness } from "../tokens";
 
 interface SketchSparklineProps {
@@ -33,7 +33,7 @@ export const SketchSparkline = ({ data, height = 30 }: SketchSparklineProps) => 
 
     while (svg.firstChild) svg.removeChild(svg.firstChild);
 
-    const rc = rough.svg(svg);
+    const rc = sketchSvg(svg);
 
     const pad = 2;
     const maxVal = Math.max(...data);

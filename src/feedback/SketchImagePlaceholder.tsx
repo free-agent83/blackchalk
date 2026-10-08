@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import rough from "roughjs";
+import { sketchSvg } from "../_rough/sketchSvg";
 import { colors, fills, strokes, roughness, typography } from "../tokens";
 
 interface SketchImagePlaceholderProps {
@@ -42,7 +42,7 @@ export const SketchImagePlaceholder = ({
     if (!svg || measuredWidth === 0) return;
     while (svg.firstChild) svg.removeChild(svg.firstChild);
 
-    const rc = rough.svg(svg);
+    const rc = sketchSvg(svg);
     const w = measuredWidth;
     const h = height;
 

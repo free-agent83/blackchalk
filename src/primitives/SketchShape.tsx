@@ -4,7 +4,7 @@
  * `shape` is required, one of "circle", "triangle" or "rectangle"; `size` (default 36) sets its bounding dimension.
  */
 import { useEffect, useRef } from "react";
-import rough from "roughjs";
+import { sketchSvg } from "../_rough/sketchSvg";
 import { colors, fills, strokes, roughness as roughnessTokens } from "../tokens";
 
 interface SketchShapeProps {
@@ -32,7 +32,7 @@ export const SketchShape = ({
 
     while (svg.firstChild) svg.removeChild(svg.firstChild);
 
-    const rc = rough.svg(svg);
+    const rc = sketchSvg(svg);
     const opts = { fill, fillStyle: "solid" as const, roughness, stroke, strokeWidth };
     let node: SVGGElement;
 

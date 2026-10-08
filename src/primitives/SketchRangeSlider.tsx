@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { motion } from "motion/react";
-import rough from "roughjs";
+import { sketchSvg } from "../_rough/sketchSvg";
 import { colors, fills, strokes, roughness } from "../tokens";
 import { sketchSpring } from "../animations";
 
@@ -82,7 +82,7 @@ export const SketchRangeSlider = ({ value, min, max, onChange, className, style 
     const svg = trackSvgRef.current;
     if (!svg || trackWidth <= 0) return;
     svg.replaceChildren();
-    const rc = rough.svg(svg);
+    const rc = sketchSvg(svg);
     svg.appendChild(
       rc.rectangle(2, TRACK_Y - TRACK_H / 2, trackWidth - 4, TRACK_H, {
         roughness: roughness.interactive,
@@ -99,7 +99,7 @@ export const SketchRangeSlider = ({ value, min, max, onChange, className, style 
     const svg = fillSvgRef.current;
     if (!svg || trackWidth <= 0) return;
     svg.replaceChildren();
-    const rc = rough.svg(svg);
+    const rc = sketchSvg(svg);
     svg.appendChild(
       rc.rectangle(2, TRACK_Y - TRACK_H / 2, trackWidth - 4, TRACK_H, {
         roughness: roughness.interactive,
@@ -115,7 +115,7 @@ export const SketchRangeSlider = ({ value, min, max, onChange, className, style 
     for (const svg of [lowThumbSvgRef.current, highThumbSvgRef.current]) {
       if (!svg) continue;
       svg.replaceChildren();
-      const rc = rough.svg(svg);
+      const rc = sketchSvg(svg);
       svg.appendChild(
         rc.circle(14, 14, 22, {
           roughness: roughness.interactive,
@@ -135,7 +135,7 @@ export const SketchRangeSlider = ({ value, min, max, onChange, className, style 
     for (const svg of [lowFocusSvgRef.current, highFocusSvgRef.current]) {
       if (!svg) continue;
       svg.replaceChildren();
-      const rc = rough.svg(svg);
+      const rc = sketchSvg(svg);
       svg.appendChild(
         rc.circle(20, 20, 34, {
           roughness: roughness.loose,

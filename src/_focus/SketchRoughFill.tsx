@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import rough from "roughjs";
+import { sketchSvg } from "../_rough/sketchSvg";
 import { fills, roughness as roughnessScale } from "../tokens";
 
 interface SketchRoughFillProps {
@@ -46,7 +46,7 @@ export const SketchRoughFill = ({ active, fill = fills.ghost, roughness = roughn
     if (!svg || size.w <= 0 || size.h <= 0) return;
     svg.replaceChildren();
     if (!active) return;
-    const rc = rough.svg(svg);
+    const rc = sketchSvg(svg);
     svg.appendChild(
       rc.rectangle(1, 1, size.w - 2, size.h - 2, { roughness, fill, fillStyle: "solid", stroke: "none" }),
     );

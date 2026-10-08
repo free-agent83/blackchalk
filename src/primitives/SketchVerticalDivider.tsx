@@ -4,7 +4,7 @@
  * Takes no required props; `style` is the only override.
  */
 import { useRef, useEffect, useState } from "react";
-import rough from "roughjs";
+import { sketchSvg } from "../_rough/sketchSvg";
 import { colors, strokes, roughness, space } from "../tokens";
 
 interface SketchVerticalDividerProps {
@@ -31,7 +31,7 @@ export const SketchVerticalDivider = ({ style }: SketchVerticalDividerProps) => 
     const svg = svgRef.current;
     if (!svg || h === 0) return;
     svg.innerHTML = "";
-    const rc = rough.svg(svg);
+    const rc = sketchSvg(svg);
     svg.appendChild(
       rc.line(DRAW_W / 2, 2, DRAW_W / 2, h - 2, {
         roughness: roughness.line,

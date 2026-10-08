@@ -1,5 +1,5 @@
 import { useRef, useEffect, useState } from "react";
-import rough from "roughjs";
+import { sketchSvg } from "../_rough/sketchSvg";
 import { colors, fills, strokes, roughness, typography } from "../tokens";
 
 interface SketchPieChartProps {
@@ -35,7 +35,7 @@ export const SketchPieChart = ({ data, maxWidth = 400, donut = false }: SketchPi
 
     while (svg.firstChild) svg.removeChild(svg.firstChild);
 
-    const rc = rough.svg(svg);
+    const rc = sketchSvg(svg);
 
     const size = Math.min(containerW, maxWidth);
     const cx = size / 2;

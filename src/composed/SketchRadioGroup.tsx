@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import rough from "roughjs";
+import { sketchSvg } from "../_rough/sketchSvg";
 import { colors, fills, strokes, roughness, space } from "../tokens";
 import { useKeyboardFocus } from "../_focus/useKeyboardFocus";
 import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
@@ -11,7 +11,7 @@ function RadioMark({ checked }: { checked: boolean }) {
     const svg = ref.current;
     if (!svg) return;
     svg.replaceChildren();
-    const rc = rough.svg(svg);
+    const rc = sketchSvg(svg);
     svg.appendChild(
       rc.circle(11, 11, 18, {
         roughness: roughness.surface,

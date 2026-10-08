@@ -1,5 +1,5 @@
 import { useRef, useEffect, useState } from "react";
-import rough from "roughjs";
+import { sketchSvg } from "../_rough/sketchSvg";
 import { colors, strokes, roughness } from "../tokens";
 
 interface SketchDividerProps {
@@ -30,7 +30,7 @@ export const SketchDivider = ({ className, style }: SketchDividerProps) => {
     const svg = svgRef.current;
     if (!svg || w === 0) return;
     svg.innerHTML = "";
-    const rc = rough.svg(svg);
+    const rc = sketchSvg(svg);
     svg.appendChild(
       rc.line(2, DRAW_H / 2, w - 2, DRAW_H / 2, {
         roughness: roughness.line,

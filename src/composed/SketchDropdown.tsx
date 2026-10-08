@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, type KeyboardEvent, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import rough from "roughjs";
+import { sketchSvg } from "../_rough/sketchSvg";
 import { colors, strokes, roughness, space } from "../tokens";
 import { sketchPanelSpring } from "../animations";
 import { useKeyboardFocus } from "../_focus/useKeyboardFocus";
@@ -33,7 +33,7 @@ function RoughFilledCard({ children, style }: { children: ReactNode; style?: Rea
     const svg = svgRef.current;
     if (!svg || size.w === 0 || size.h === 0) return;
     svg.innerHTML = "";
-    const rc = rough.svg(svg);
+    const rc = sketchSvg(svg);
     // White solid fill with rough edges
     svg.appendChild(
       rc.rectangle(2, 2, size.w - 4, size.h - 4, {

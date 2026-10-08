@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import rough from "roughjs";
+import { sketchSvg } from "../_rough/sketchSvg";
 import { colors, strokes, roughness as roughnessScale } from "../tokens";
 
 interface SketchFocusHaloProps {
@@ -69,7 +69,7 @@ export const SketchFocusHalo = ({
     const svg = svgRef.current;
     if (!svg || size.w <= 0 || size.h <= 0) return;
     svg.replaceChildren();
-    const rc = rough.svg(svg);
+    const rc = sketchSvg(svg);
     const opts = { roughness, fill: "none", stroke: colors.fg, strokeWidth: strokes.surface };
     if (shape === "circle") {
       svg.appendChild(rc.circle(w / 2, h / 2, Math.min(w, h) - 2, opts));

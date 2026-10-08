@@ -8,7 +8,7 @@ import {
   type KeyboardEvent,
   type PointerEvent,
 } from "react";
-import rough from "roughjs";
+import { sketchSvg } from "../_rough/sketchSvg";
 import { colors, strokes, roughness } from "../tokens";
 import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
 import { useKeyboardFocus } from "../_focus/useKeyboardFocus";
@@ -123,7 +123,7 @@ export const SketchSpinViewer = ({
     const svg = borderSvgRef.current;
     if (!svg || measuredWidth <= 0) return;
     svg.replaceChildren();
-    const rc = rough.svg(svg);
+    const rc = sketchSvg(svg);
     svg.appendChild(
       rc.rectangle(2, 2, measuredWidth - 4, height - 4, {
         roughness: roughness.surface,

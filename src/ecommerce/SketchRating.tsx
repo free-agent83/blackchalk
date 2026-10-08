@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-import rough from "roughjs";
+import { sketchSvg } from "../_rough/sketchSvg";
 import { colors, fills, strokes, roughness } from "../tokens";
 import { useKeyboardFocus } from "../_focus/useKeyboardFocus";
 import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
@@ -43,7 +43,7 @@ export const SketchRating = ({ rating = 0, size = 20, onChange, readOnly }: Sket
     const svg = svgRef.current;
     if (!svg) return;
     while (svg.firstChild) svg.removeChild(svg.firstChild);
-    const rc = rough.svg(svg);
+    const rc = sketchSvg(svg);
     const outerR = size / 2;
     const innerR = outerR * 0.4;
     const cy = size / 2 + 2;

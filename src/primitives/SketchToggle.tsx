@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { motion } from "motion/react";
-import rough from "roughjs";
+import { sketchSvg } from "../_rough/sketchSvg";
 import { colors, fills, strokes, roughness, space } from "../tokens";
 import { sketchSpring } from "../animations";
 
@@ -61,7 +61,7 @@ export const SketchToggle = ({
     trackG.replaceChildren();
     const trackSvg = trackG.ownerSVGElement;
     if (!trackSvg) return;
-    const rcTrack = rough.svg(trackSvg);
+    const rcTrack = sketchSvg(trackSvg);
 
     // Pill / stadium path — R = (H-4)/2 = 11, inset 2px from each edge.
     // M(R+2,2) top-left start → top edge → right arc → bottom arc → bottom edge → left arc → Z
@@ -86,7 +86,7 @@ export const SketchToggle = ({
     trackG.appendChild(track);
 
     knobSvg.replaceChildren();
-    const rcKnob = rough.svg(knobSvg);
+    const rcKnob = sketchSvg(knobSvg);
     const knob = rcKnob.circle(knobSvgCx, knobY, KNOB_R * 2, {
       roughness: roughness.surface,
       fill: colors.bg,

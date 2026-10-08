@@ -1,5 +1,5 @@
 import { forwardRef, useState, useEffect, useRef, type KeyboardEvent } from "react";
-import rough from "roughjs";
+import { sketchSvg } from "../_rough/sketchSvg";
 import { SketchCard, SketchIcon } from "../primitives";
 import { colors, fills, roughness, space, typography } from "../tokens";
 import { useKeyboardFocus } from "../_focus/useKeyboardFocus";
@@ -50,7 +50,7 @@ const SketchDayCell = /* @__PURE__ */ forwardRef<
     const svg = svgRef.current;
     if (!svg || !selected || size.w === 0 || size.h === 0) return;
     svg.innerHTML = "";
-    const rc = rough.svg(svg);
+    const rc = sketchSvg(svg);
     svg.appendChild(
       rc.rectangle(2, 2, size.w - 4, size.h - 4, {
         roughness: roughness.loose,

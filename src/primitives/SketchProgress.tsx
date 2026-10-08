@@ -4,7 +4,7 @@
  * `value`, `min` and `max` set the fill ratio; `percentage` switches the inline label from the raw value to a percentage.
  */
 import { useRef, useEffect, useState } from "react";
-import rough from "roughjs";
+import { sketchSvg } from "../_rough/sketchSvg";
 import { colors, fills, strokes, roughness, typography } from "../tokens";
 
 interface SketchProgressProps {
@@ -61,7 +61,7 @@ export const SketchProgress = ({
     if (!svg || !w) return;
 
     while (svg.firstChild) svg.removeChild(svg.firstChild);
-    const rc = rough.svg(svg);
+    const rc = sketchSvg(svg);
 
     const pad = 2;
     const innerW = w - pad * 2;

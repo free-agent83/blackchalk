@@ -1,5 +1,5 @@
 import { useRef, useEffect, useState } from "react";
-import rough from "roughjs";
+import { sketchSvg } from "../_rough/sketchSvg";
 import { colors, fills, strokes, roughness, typography } from "../tokens";
 
 interface SketchLineChartProps {
@@ -35,7 +35,7 @@ export const SketchLineChart = ({ data, height = 250, area = false }: SketchLine
 
     while (svg.firstChild) svg.removeChild(svg.firstChild);
 
-    const rc = rough.svg(svg);
+    const rc = sketchSvg(svg);
 
     const padding = { top: 20, right: 20, bottom: 40, left: 50 };
     const chartW = containerW - padding.left - padding.right;
