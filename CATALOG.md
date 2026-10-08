@@ -6,7 +6,7 @@ component to use instead wherever one exists. Props and their JSDoc live in the 
 `dist/index.d.ts` when installed.
 
 The catalogue covers the common 80%. For a piece it does not have (a hero, a pricing block, a
-device frame), build it in the page from `SketchOutline`, `SketchText`, `SketchShape` and the
+browser window), build it in the page from `SketchOutline`, `SketchText`, `SketchShape` and the
 tokens rather than leaving it out; `AGENTS.md` rule 3 says how.
 
 ## Text
@@ -77,7 +77,7 @@ tokens rather than leaving it out; `AGENTS.md` rule 3 says how.
 | SketchDivider | Thin horizontal rough.js rule. | SketchVerticalDivider for vertical layouts | display |
 | SketchVerticalDivider | Thin vertical rough.js rule, stretched to fill a flex row. | SketchDivider for horizontal layouts | display |
 | SketchShape | Decorative rough.js primitive, circle, triangle or rectangle, at a given size; purely illustrative, takes no children. | SketchIcon for a semantic glyph, SketchOutline for a shape drawn around content | display |
-| SketchOutline | A drawn line around any content, as a rectangle, rounded rectangle, pill or circle, with optional fill, dash, weight and tone; the primitive for hand-building what the catalogue lacks (a device frame, a hero block, a pricing panel). Lays out its children like any box. | SketchCard for a padded content panel, SketchShape for a fixed-size decorative shape with no children | display |
+| SketchOutline | A drawn line around any content, as a rectangle, rounded rectangle, pill or circle, with optional fill, dash, weight and tone; the primitive for hand-building what the catalogue lacks (a browser window, a hero block, a pricing panel). Lays out its children like any box. | SketchCard for a padded content panel, SketchShape for a fixed-size decorative shape with no children | display |
 | SketchIcon | Renders a named glyph from the library's fixed icon set as inline stroked SVG paths; an unknown name renders a dashed placeholder box. | SketchShape for decorative geometry, not a semantic glyph | display |
 | SketchBadge | Small inline label with a rough.js outline or fill, for tags, status or metadata. | SketchAvatar for identity rather than status, SketchInventoryBadge for the stock-specific wrapper | display |
 | SketchAvatar | Circular initials placeholder, up to two letters, with a rough.js circle border. | SketchBadge for status or tags rather than identity | display |
@@ -115,7 +115,7 @@ tokens rather than leaving it out; `AGENTS.md` rule 3 says how.
 |---|---|---|---|
 | SketchFrame | Full-viewport rough.js card that wraps an entire app screen; sits at the root of a page. | SketchPanel for in-page content grouping, not a viewport-level shell | container |
 | SketchPageLayout | Stacks an optional header above a body region, with bottom clearance and no scroll handling of its own; meant to sit inside a SketchFrame. | SketchFrame for the outer viewport-level card | container |
-| SketchGrid | Responsive CSS grid that arranges children into columns and collapses on narrow widths. | SketchPanel for a single grouped block, not a multi-item arrangement | container |
+| SketchGrid | Responsive CSS grid that arranges children into up to `columns` columns at any width, dropping to fewer on narrow ones. | SketchPanel for a single grouped block, not a multi-item arrangement | container |
 | SketchPanel | Titled rough.js-bordered card for grouping related content on a page; the title is optional. | SketchFrame for the outer viewport-level wrapper | container |
 | SketchAppShell | Arranges an optional sidebar and top bar around main content, stacking the sidebar below content on narrow viewports. | SketchPageLayout for a simpler header plus body, with no sidebar | container |
 | SketchPageContainer | Centres children horizontally within a configurable max width and applies consistent page padding. | SketchPageLayout or SketchAppShell for header/sidebar chrome | container |
@@ -123,6 +123,7 @@ tokens rather than leaving it out; `AGENTS.md` rule 3 says how.
 | SketchSection | Groups content under an optional heading and description with consistent vertical spacing. | SketchPageHeader for the page-level title | container |
 | SketchSettingsLayout | Two-column shell: a nav slot and a content area, side by side on wide screens and stacked on narrow ones. | SketchSplitLayout for the generic two-pane version | container |
 | SketchCardGrid | Thin wrapper over SketchGrid defaulting to three columns, for arranging card-like children. | SketchGrid for the generic version, SketchProductGrid for one specialised for product cards | container |
+| SketchPhoneFrame | A phone drawn around its children (rounded body, screen and notch) at 390 × 844 by default, or fitted to the content; overlays opened inside it (SketchDrawer, SketchModal, SketchDialog) stay inside the screen. | SketchFrame for a full-viewport app screen, SketchOutline to hand-build another device such as a browser window | container |
 | SketchSplitLayout | Two named panes, `left` and `right`, side by side, weighted by a ratio; stacks on narrow screens. | SketchGrid for a generic multi-column grid, SketchSettingsLayout for the nav-and-content specialisation | container |
 
 ## Commerce
@@ -130,7 +131,7 @@ tokens rather than leaving it out; `AGENTS.md` rule 3 says how.
 | Component | For | Not for | Interactive |
 |---|---|---|---|
 | SketchProductCard | Single product tile: image placeholder, title, price and an action button, defaulting to "Add to Cart". | SketchProductGrid for the multi-card layout wrapper | yes |
-| SketchProductGrid | Responsive grid that arranges product-card children into columns, collapsing on narrow widths. | SketchGrid for the generic layout grid | container |
+| SketchProductGrid | Responsive grid that arranges product-card children into up to `columns` columns, dropping to fewer on narrow widths. | SketchGrid for the generic layout grid | container |
 | SketchPriceTag | Inline price display, with an optional struck-through original price to show a discount. | SketchProductCard for a full product tile, not just the price string | display |
 | SketchCartItem | One cart line: image, name, price and a working plus/minus quantity stepper, with an optional remove button. | SketchCartSummary for the order-level totals card, not a line item | yes |
 | SketchCartSummary | Order summary card: subtotal, tax, shipping and total rows, plus a Checkout button. | SketchCartItem for a single line item, not the totals card | yes |
@@ -158,6 +159,6 @@ tokens rather than leaving it out; `AGENTS.md` rule 3 says how.
 - `strokes`: the two permitted rough.js stroke widths (surface, interactive).
 - `roughness`: the rough.js `roughness` values for each drawing context (fine, line, surface, interactive, halo, wash, loose). The theme's `roughness` setting (`--sketch-roughness`) scales all of them at once.
 - `space`: the 4px spacing scale used for padding, margin and gap.
-- `typography`: the hand font and the running-text font (`fontFamily`, `fontFamilyBody`), the ten-step type scale in the hand font's real sizes (2xs for uppercase labels, xs, sm, md, lg, xl, 2xl, 3xl, and 4xl and 5xl for display headlines on wide screens), line heights (`leading`) and the label's letter spacing (`tracking`).
+- `typography`: the hand font and the running-text font (`fontFamily`, `fontFamilyBody`), the eleven-step type scale in the hand font's real sizes (2xs for uppercase labels, xs, sm, md, lg, xl, 2xl, 3xl, then 4xl, 5xl and 6xl for display headlines on wide screens, 6xl being a hero), line heights (`leading`) and the label's letter spacing (`tracking`).
 
 `blackchalk/tokens` exports these token objects, plus the theme contract and helpers, without React, for use in server code.

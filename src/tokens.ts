@@ -101,7 +101,7 @@ export const typography = {
    *  xs: captions, axis labels, meta  ·  sm: secondary text, table cells
    *  md: body and control labels  ·  lg: card titles  ·  xl: section titles, brand, tab labels
    *  2xl: display numbers and large icons  ·  3xl: page titles
-   *  4xl, 5xl: display headlines on a wide screen (a hero, a section opener)
+   *  4xl, 5xl: display headlines on a wide screen (a section opener)  ·  6xl: a hero headline
    */
   size: {
     "2xs": "var(--sketch-text-2xs)", // 1rem, 16px
@@ -114,6 +114,7 @@ export const typography = {
     "3xl": "var(--sketch-text-3xl)", // 3rem, 48px
     "4xl": "var(--sketch-text-4xl)", // 3.75rem, 60px
     "5xl": "var(--sketch-text-5xl)", // 4.5rem, 72px
+    "6xl": "var(--sketch-text-6xl)", // 5.75rem, 92px
   },
   /** Line height, for the hand font at its real sizes (its letters sit small in the
    *  em, so it sets tighter than a UI face). tight: headlines · snug: titles and

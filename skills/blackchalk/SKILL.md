@@ -24,7 +24,7 @@ Then build:
 - Style anything around the components with the token exports: `space`, `typography`, `colors`,
   `fills`. No raw px, rem or colour values.
 - If the screen needs something the catalogue does not have and existing components cannot be
-  composed into (a hero, a pricing block, a device frame), build it in the page from
+  composed into (a hero, a pricing block, a browser window), build it in the page from
   `SketchOutline`, `SketchText`, `SketchShape` and the tokens. Do not leave it out, and do not draw
   it with raw rough.js or CSS borders. If the same hand-built piece keeps coming up, say so.
 

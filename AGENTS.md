@@ -10,7 +10,7 @@ holds if the output is built from these components and tokens, not redrawn each 
 **Where the line sits.** blackchalk owns the language and the controls: the tokens, the type
 styles, the drawn line, and every control with behaviour or accessibility to get right (buttons,
 fields, selects, tabs, dialogs, drawers) plus the layout patterns. It does not try to hold every
-larger piece a screen might need. A hero, a pricing block, a device frame or a seating plan is built
+larger piece a screen might need. A hero, a pricing block, a browser window or a seating plan is built
 by hand in the page, from the primitives and the tokens, and looks native because it is drawn with
 the same line and set in the same type.
 
@@ -67,7 +67,7 @@ paper background, the dotted grid, the ink colour and the font.
 3. **Components for the common 80%, draw the rest.** `CATALOG.md` lists every component with what
    it is for, what it is not for, and the neighbour to use instead. When one fits, or a few compose
    into what is needed, use them, and never redraw a component that exists because it is almost
-   right. When nothing fits (a hero, a pricing block, a device frame, a map), build it in the page
+   right. When nothing fits (a hero, a pricing block, a browser window, a map), build it in the page
    from `SketchOutline` (a drawn line around anything: rectangle, rounded, pill or circle),
    `SketchText`, `SketchShape` and the tokens. Do not leave it out, and do not draw it with raw
    rough.js or CSS borders. Text always goes through `SketchText` or the type tokens, so hand-built
@@ -113,7 +113,9 @@ There is no unit test runner. A change is done when all of the above pass.
 - Every component uses the tokens above; `src/tokens.ts` is the only place a value is decided.
 - A new component earns its place by repeating: the same piece built by hand in more than one
   screen or project, or a control with behaviour that is easy to get wrong. A list of what other
-  systems have is not a reason on its own.
+  systems have is not a reason on its own. `SketchPhoneFrame` is the worked example: Delible's phone
+  sketches and a marketing homepage both built the same phone from `SketchOutline`, so it became a
+  component, and gained what hand-built copies lacked (overlays that stay inside the screen).
 - A new component needs a story, a row in `CATALOG.md`, a head comment, and a clean a11y scan.
 - Every component that draws gets its surface from `sketchSvg` (`src/_rough/sketchSvg.ts`), never
   `rough.svg` directly, so the theme's wobble setting reaches it.

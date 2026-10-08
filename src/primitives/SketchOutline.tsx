@@ -1,7 +1,7 @@
 /**
  * A sketched outline drawn around any content, as a rectangle, a rounded rectangle, a pill or a
- * circle; the primitive for building, by hand, the pieces the catalogue does not have (a device
- * frame, a hero block, a pricing panel, a plan of a room). Display only: the element lays out its
+ * circle; the primitive for building, by hand, the pieces the catalogue does not have (a browser
+ * window, a hero block, a pricing panel, a plan of a room). Display only: the element lays out its
  * children like any other box, so pass layout and padding through `style`.
  * Not for a padded content panel, use SketchCard; nor a fixed-size decorative shape with no
  * children, use SketchShape.

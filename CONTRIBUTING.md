@@ -50,7 +50,8 @@ When a convention is unclear, copy what `SketchButton` does.
 The library covers the common 80% and leaves the rest to be built by hand from `SketchOutline`,
 `SketchText` and the tokens. So a new component needs a reason beyond "other systems have one":
 the same piece built by hand in more than one screen or project, or a control with behaviour or
-accessibility that is easy to get wrong. Say which in the pull request.
+accessibility that is easy to get wrong. Say which in the pull request. `SketchPhoneFrame` came in
+this way: two projects were drawing the same phone from `SketchOutline`.
 
 A new component is done when it has:
 

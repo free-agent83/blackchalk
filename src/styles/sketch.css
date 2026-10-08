@@ -76,6 +76,7 @@
   /* Display steps, for a hero or section headline on a wide screen. */
   --sketch-text-4xl: 3.75rem; /* 60px */
   --sketch-text-5xl: 4.5rem; /* 72px */
+  --sketch-text-6xl: 5.75rem; /* 92px: a hero headline on a wide screen */
 }
 
 /* Dark mode — monochrome, white-based opacity so fills lift off the dark bg.
@@ -114,6 +115,18 @@
   font-family: var(--sketch-font);
   /* Text that sets no size of its own reads at body size, not the browser's 16px. */
   font-size: var(--sketch-text-md);
+}
+
+/* SketchPhoneFrame's overlay layer. Overlays opened inside the phone portal here.
+ * Containment makes it the containing block for their fixed-position backdrop, so
+ * they cover the phone's screen, not the viewport; it lets clicks through until an
+ * overlay is actually in it. */
+.sketch-phone-overlay {
+  pointer-events: none;
+  contain: layout paint;
+}
+.sketch-phone-overlay > * {
+  pointer-events: auto;
 }
 
 /* Hover affordance — raw opacity dim, no transition. */

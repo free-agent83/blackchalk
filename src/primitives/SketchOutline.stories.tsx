@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react";
 import { SketchOutline } from "./SketchOutline";
 import { SketchText } from "./SketchText";
 import { SketchButton } from "./SketchButton";
-import { SketchCard } from "./SketchCard";
+import { SketchDivider } from "./SketchDivider";
 import { SketchImagePlaceholder } from "../feedback/SketchImagePlaceholder";
 import { SketchBadge } from "../composed/SketchBadge";
 import { fills, space } from "../tokens";
@@ -72,63 +72,30 @@ export const Variations: Story = {
 };
 
 /**
- * A phone, built by hand from two rounded outlines and the catalogue: no device-frame
- * component needed. This is the pattern for anything the catalogue does not have.
+ * A pricing panel, built by hand: a heavier outline, the type styles, a divider and a button.
+ * Pieces like this belong to the page, not the catalogue.
  */
-export const PhoneFrame: Story = {
+export const PricingPanel: Story = {
   render: () => (
-    <SketchOutline
-      shape="rounded"
-      radius={48}
-      weight="interactive"
-      style={{ width: 320, height: 640, padding: space[3] }}
-    >
-      <SketchOutline
-        shape="rounded"
-        radius={38}
-        style={{
-          height: "100%",
-          padding: `${space[10]} ${space[4]} ${space[4]}`,
-          display: "flex",
-          flexDirection: "column",
-          gap: space[3],
-          overflow: "hidden",
-        }}
-      >
-        <SketchOutline
-          shape="pill"
-          fill={fills.mid}
-          tone="faint"
-          aria-hidden="true"
-          style={{ position: "absolute", top: space[3], left: "50%", width: 88, height: 24, marginLeft: -44 }}
-        />
-        <SketchText variant="label">Concept shop · demo stones</SketchText>
-        <SketchText variant="heading" size="md" as="p">
-          “A sparkly round, about 1.5 carats, under $7,000.”
-        </SketchText>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: space[1.5] }}>
-          <SketchBadge>Round</SketchBadge>
-          <SketchBadge>1.35–1.65 ct</SketchBadge>
-          <SketchBadge>Under $7,000</SketchBadge>
-        </div>
-        <SketchText variant="heading" as="p">
-          3 of 39 stones fit your brief
-        </SketchText>
-        <SketchCard block>
-          <SketchText variant="heading" size="md" as="p">Best value</SketchText>
-          <SketchText variant="caption" size="xs">★ 95 · 1.48 ct · D · VS2 · $5,040</SketchText>
-        </SketchCard>
-        <div style={{ marginTop: "auto" }}>
-          <SketchButton variant="primary" style={{ width: "100%" }}>
-            See all 39
-          </SketchButton>
-        </div>
-      </SketchOutline>
+    <SketchOutline weight="interactive" style={{ width: 360, maxWidth: "100%", padding: space[6], display: "grid", gap: space[3] }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: space[2] }}>
+        <SketchText variant="title" as="p">Complete</SketchText>
+        <SketchBadge>Recommended</SketchBadge>
+      </div>
+      <SketchText variant="caption">For a jeweller who wants customers to find the right stone in a sentence.</SketchText>
+      <div style={{ display: "flex", alignItems: "baseline", gap: space[2] }}>
+        <SketchText variant="display" as="p">£299</SketchText>
+        <SketchText variant="heading" size="md" as="span">a month</SketchText>
+      </div>
+      <SketchDivider />
+      <SketchText variant="body" size="sm">· Customers describe the diamond in their own words</SketchText>
+      <SketchText variant="body" size="sm">· Three picks, each with its reason</SketchText>
+      <SketchButton variant="primary" style={{ width: "100%" }}>Request a place</SketchButton>
     </SketchOutline>
   ),
 };
 
-/** A browser window, from the same primitive: a rectangle, three circles and a pill. */
+/** A browser window, built by hand from the same primitive: a rectangle, three circles and a pill. */
 export const BrowserFrame: Story = {
   render: () => (
     <SketchOutline style={{ width: 560, maxWidth: "100%" }}>

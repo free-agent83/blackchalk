@@ -12,7 +12,7 @@ const meta: Meta<typeof SketchText> = {
       control: "select",
       options: ["display", "title", "heading", "lead", "body", "label", "caption", "note"],
     },
-    size: { control: "select", options: ["xs", "sm", "md", "lg", "xl", "2xl", "3xl", "4xl", "5xl"] },
+    size: { control: "select", options: ["2xs", "xs", "sm", "md", "lg", "xl", "2xl", "3xl", "4xl", "5xl", "6xl"] },
   },
 };
 export default meta;
@@ -54,13 +54,13 @@ export const AllStyles: Story = {
 
 /**
  * A hero, built by hand from the styles: the case the type scale's display steps exist for.
- * On a phone the display style sits at its default size; on a wide screen it steps up to "5xl".
+ * On a phone the display style sits at its default size; on a wide screen it steps up to "6xl".
  */
 export const Hero: Story = {
   render: () => (
     <div style={{ display: "grid", gap: space[4], maxWidth: 640 }}>
       <SketchText variant="label">For jewellers on WooCommerce</SketchText>
-      <SketchText variant="display" size="5xl">
+      <SketchText variant="display" size="6xl">
         Your diamond search, in plain English
       </SketchText>
       <SketchText variant="lead">
@@ -79,7 +79,7 @@ export const Hero: Story = {
 export const DisplaySteps: Story = {
   render: () => (
     <div style={{ display: "grid", gap: space[4] }}>
-      {(["3xl", "4xl", "5xl"] as const).map((size) => (
+      {(["3xl", "4xl", "5xl", "6xl"] as const).map((size) => (
         <div key={size} style={{ display: "grid", gap: space[1] }}>
           <SketchText variant="caption" as="span">
             display · {size}
