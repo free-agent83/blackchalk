@@ -224,3 +224,10 @@
 .sketch-kb-focus:has(:focus-visible) .sketch-focus-halo {
   opacity: 1;
 }
+
+/* Text selection in ink, never the browser's blue: the system has no hue. */
+.sketch-paper ::selection,
+[data-theme] ::selection {
+  background: var(--sketch-fg);
+  color: var(--sketch-bg);
+}

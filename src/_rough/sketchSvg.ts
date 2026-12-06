@@ -23,6 +23,34 @@ export function roughnessScale(el: Element): number {
 }
 
 /**
+ * A solid fill with no outline. rough.js fills a rectangle as a four-corner polygon, so however
+ * much the corners wobble its edges are dead straight lines: a flat rectangle, which nothing in
+ * blackchalk may be. These are drawn instead as a polygon with a point every few pixels along each
+ * edge, every point nudged a little, so the edge wobbles like a drawn line.
+ */
+function isBareFill(opts?: Options): boolean {
+  return !!opts && opts.fillStyle === "solid" && !!opts.fill && opts.fill !== "none" && (opts.stroke === "none" || opts.strokeWidth === 0);
+}
+
+/** Wobble of a bare fill's edge: about a pixel either way, before the theme's scale. */
+const BARE_FILL_WOBBLE = 0.55;
+/** Distance between the points along a bare fill's edge, in px. */
+const EDGE_STEP = 14;
+
+function edgePoints(x: number, y: number, w: number, h: number): [number, number][] {
+  const pts: [number, number][] = [];
+  const run = (x0: number, y0: number, x1: number, y1: number) => {
+    const n = Math.max(2, Math.round(Math.hypot(x1 - x0, y1 - y0) / EDGE_STEP));
+    for (let i = 0; i < n; i++) pts.push([x0 + ((x1 - x0) * i) / n, y0 + ((y1 - y0) * i) / n]);
+  };
+  run(x, y, x + w, y);
+  run(x + w, y, x + w, y + h);
+  run(x + w, y + h, x, y + h);
+  run(x, y + h, x, y);
+  return pts;
+}
+
+/**
  * A rough.js surface for `svg`. Pass `seed` (from `useSketchSeed`) so every shape keeps
  * its wobble across redraws: unseeded, rough.js draws a fresh random line each time and a
  * component re-scribbles itself on every resize. Each call gets its own seed, offset from
@@ -44,7 +72,10 @@ export function sketchSvg(svg: SVGSVGElement, seed?: number): RoughSVG {
   });
   const scaled: Partial<RoughSVG> = {
     line: (x1, y1, x2, y2, opts) => rc.line(x1, y1, x2, y2, o(opts)),
-    rectangle: (x, y, w, h, opts) => rc.rectangle(x, y, w, h, o(opts)),
+    rectangle: (x, y, w, h, opts) =>
+      isBareFill(opts)
+        ? rc.polygon(edgePoints(x, y, w, h), o({ ...opts, roughness: BARE_FILL_WOBBLE }))
+        : rc.rectangle(x, y, w, h, o(opts)),
     ellipse: (x, y, w, h, opts) => rc.ellipse(x, y, w, h, o(opts)),
     circle: (x, y, d, opts) => rc.circle(x, y, d, o(opts)),
     linearPath: (points, opts) => rc.linearPath(points, o(opts)),

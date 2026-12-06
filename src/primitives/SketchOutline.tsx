@@ -85,7 +85,9 @@ export const SketchOutline = forwardRef<HTMLElement, SketchOutlineProps>(functio
         if (shape === "circle") return rc.ellipse(bw / 2, bh / 2, w, h, opts);
         if (shape === "rect") return rc.rectangle(x, y, w, h, opts);
         const r = shape === "pill" ? Math.min(w, h) / 2 : radius;
-        return rc.path(roundedRect(x, y, w, h, r), opts);
+        // preserveVertices: rough.js draws each straight run and arc on its own, and without it
+        // their ends drift apart into visible steps at every corner.
+        return rc.path(roundedRect(x, y, w, h, r), { ...opts, preserveVertices: true });
       };
       return [fill ? draw(solid) : null, draw(line)];
     },

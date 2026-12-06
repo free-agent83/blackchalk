@@ -431,7 +431,7 @@ export const SketchCombobox = forwardRef<HTMLInputElement, SketchComboboxProps>(
             asChild
             side="bottom"
             align="start"
-            sideOffset={4}
+            sideOffset={8}
             collisionPadding={8}
             role="presentation"
             onOpenAutoFocus={(e) => e.preventDefault()}

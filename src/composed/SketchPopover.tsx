@@ -65,7 +65,7 @@ export interface SketchPopoverContentProps extends Omit<ComponentPropsWithoutRef
 
 /* @__PURE__ */
 export const SketchPopoverContent = forwardRef<HTMLDivElement, SketchPopoverContentProps>(function SketchPopoverContent(
-  { side = "bottom", align = "center", sideOffset = 6, container, padding = space[3], children, ...rest },
+  { side = "bottom", align = "center", sideOffset = 8, container, padding = space[3], children, ...rest },
   ref,
 ) {
   const target = useResolvedPortalContainer(container);

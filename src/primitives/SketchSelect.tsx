@@ -140,7 +140,7 @@ export interface SketchSelectContentProps extends Omit<ComponentPropsWithoutRef<
 
 /* @__PURE__ */
 export const SketchSelectContent = forwardRef<HTMLDivElement, SketchSelectContentProps>(function SketchSelectContent(
-  { side = "bottom", align = "start", sideOffset = 4, container, style, children, ...rest },
+  { side = "bottom", align = "start", sideOffset = 8, container, style, children, ...rest },
   ref,
 ) {
   const target = useResolvedPortalContainer(container);

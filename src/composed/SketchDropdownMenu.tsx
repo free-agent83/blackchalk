@@ -92,7 +92,7 @@ export type SketchDropdownMenuContentProps = SketchMenuContentProps;
 
 /* @__PURE__ */
 export const SketchDropdownMenuContent = forwardRef<HTMLDivElement, SketchDropdownMenuContentProps>(
-  function SketchDropdownMenuContent({ side = "bottom", align = "start", sideOffset = 4, ...rest }, ref) {
+  function SketchDropdownMenuContent({ side = "bottom", align = "start", sideOffset = 8, ...rest }, ref) {
     return <MenuContent ref={ref} side={side} align={align} sideOffset={sideOffset} {...rest} />;
   },
 );

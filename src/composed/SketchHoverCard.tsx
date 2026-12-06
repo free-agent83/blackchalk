@@ -68,7 +68,7 @@ export interface SketchHoverCardContentProps extends Omit<ComponentPropsWithoutR
 /* @__PURE__ */
 export const SketchHoverCardContent = forwardRef<HTMLDivElement, SketchHoverCardContentProps>(
   function SketchHoverCardContent(
-    { side = "bottom", align = "center", sideOffset = 6, container, padding = space[3], style, children, ...rest },
+    { side = "bottom", align = "center", sideOffset = 8, container, padding = space[3], style, children, ...rest },
     ref,
   ) {
     const target = useResolvedPortalContainer(container);

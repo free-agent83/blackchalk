@@ -140,7 +140,7 @@ function FieldShell({ open, onOpenChange, disabled, className, style, size, inva
             asChild
             side="bottom"
             align="start"
-            sideOffset={6}
+            sideOffset={8}
             collisionPadding={8}
             aria-label="Choose date"
             onOpenAutoFocus={(e) => {

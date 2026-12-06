@@ -39,7 +39,7 @@ export const colors = {
  *  interactive: controls, buttons, chart data elements, content drawn on a surface
  */
 export const strokes = {
-  surface:     1,
+  surface:     1.5,
   interactive: 2,
   /** The secondary button's outline: a firmer ink line than a field's. */
   bold:        2.5,
