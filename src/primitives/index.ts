@@ -68,6 +68,8 @@ export { SketchPaper } from "./SketchPaper";
 export type { SketchPaperProps } from "./SketchPaper";
 export { SketchLabel } from "./SketchLabel";
 export type { SketchLabelProps, SketchLabelSize } from "./SketchLabel";
+export { SketchKbd } from "./SketchKbd";
+export type { SketchKbdProps, SketchKbdSize } from "./SketchKbd";
 export { SketchNumberInput } from "./SketchNumberInput";
 export type { SketchNumberInputProps, SketchNumberInputSize } from "./SketchNumberInput";
 export { SketchOTPInput } from "./SketchOTPInput";
