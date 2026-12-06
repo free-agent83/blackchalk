@@ -38,3 +38,50 @@ export const WideNoIcons: Story = {
     </div>
   ),
 };
+
+const nav = [
+  { icon: "home" as const, label: "Dashboard", value: "dashboard", href: "#dashboard" },
+  { icon: "search" as const, label: "Explore", value: "explore", href: "#explore" },
+  {
+    icon: "settings" as const,
+    label: "Settings",
+    children: [
+      { label: "Profile", value: "profile", href: "#profile" },
+      { label: "Billing", value: "billing", href: "#billing" },
+    ],
+  },
+];
+
+export const WithLinks: Story = {
+  render: () => (
+    <div style={{ height: 320, display: "flex" }}>
+      <SketchSidebar items={nav} defaultValue="dashboard" />
+    </div>
+  ),
+};
+
+export const NestedGroup: Story = {
+  render: () => (
+    <div style={{ height: 320, display: "flex" }}>
+      <SketchSidebar items={nav} defaultValue="billing" />
+    </div>
+  ),
+};
+
+export const Collapsed: Story = {
+  render: () => (
+    <div style={{ height: 320, display: "flex" }}>
+      <SketchSidebar items={nav} defaultValue="dashboard" collapsed />
+    </div>
+  ),
+};
+
+export const Sizes: Story = {
+  render: () => (
+    <div style={{ display: "flex", gap: 24 }}>
+      {(["sm", "md", "lg"] as const).map((size) => (
+        <SketchSidebar key={size} aria-label={`Sidebar ${size}`} size={size} items={nav} defaultValue="dashboard" />
+      ))}
+    </div>
+  ),
+};

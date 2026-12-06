@@ -37,7 +37,7 @@ const SPECS: { name: string; render: (n: number) => React.ReactNode }[] = [
   { name: "SortSelect", render: (n) => <SketchSortSelect options={range(n).map((i) => ({ label: `Sort ${i + 1}`, value: `o${i}` }))} selected="o0" onChange={() => {}} /> },
   { name: "OrderStatus", render: (n) => <SketchOrderStatus steps={range(n).map((i) => `Step ${i + 1}`)} currentStep={1} /> },
   { name: "ButtonGroup", render: (n) => <SketchButtonGroup>{range(n).map((i) => <SketchButton key={i}>Btn {i + 1}</SketchButton>)}</SketchButtonGroup> },
-  { name: "Pagination", render: (n) => <SketchPagination currentPage={1} totalPages={n} onPageChange={() => {}} /> },
+  { name: "Pagination", render: (n) => <SketchPagination value={1} totalPages={n} onValueChange={() => {}} /> },
 ];
 
 // tags: ["!dev"] hides this machine-only harness from the sidebar while keeping it

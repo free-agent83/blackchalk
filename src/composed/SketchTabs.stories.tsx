@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
-import { SketchTabs } from "./SketchTabs";
+import { SketchTab } from "../primitives/SketchTab";
+import { SketchTabs, SketchTabsList, SketchTabsContent } from "./SketchTabs";
 
 const meta: Meta<typeof SketchTabs> = {
   title: "Composed/SketchTabs",
@@ -23,8 +24,8 @@ export const Default: Story = {
 export const Controlled: Story = {
   render: () => {
     const Wrapper = () => {
-      const [index, setIndex] = useState(1);
-      return <SketchTabs tabs={tabs} activeIndex={index} onChange={setIndex} />;
+      const [value, setValue] = useState("1");
+      return <SketchTabs tabs={tabs} value={value} onValueChange={setValue} />;
     };
     return <Wrapper />;
   },
@@ -59,5 +60,31 @@ export const MultiWordLabels: Story = {
         { label: "Payment methods", content: <p>Cards on file.</p> },
       ]}
     />
+  ),
+};
+
+export const Vertical: Story = {
+  render: () => <SketchTabs tabs={tabs} orientation="vertical" aria-label="Sections" />,
+};
+
+export const PartsForm: Story = {
+  render: () => (
+    <SketchTabs defaultValue="account">
+      <SketchTabsList aria-label="Settings">
+        <SketchTab value="account">Account</SketchTab>
+        <SketchTab value="billing">Billing</SketchTab>
+      </SketchTabsList>
+      <SketchTabsContent value="account">Account settings.</SketchTabsContent>
+      <SketchTabsContent value="billing">Billing settings.</SketchTabsContent>
+    </SketchTabs>
+  ),
+};
+
+export const TwoSetsOnOnePage: Story = {
+  render: () => (
+    <div style={{ display: "grid", gap: 24 }}>
+      <SketchTabs aria-label="First" tabs={tabs} />
+      <SketchTabs aria-label="Second" tabs={tabs} defaultValue="2" />
+    </div>
   ),
 };

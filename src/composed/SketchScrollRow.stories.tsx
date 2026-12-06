@@ -49,7 +49,7 @@ export const FullBleed: Story = {
         // Viewport-breakout wrapper is the CONSUMER's job (see the prop doc): escape
         // any padded container out to the full viewport width.
         <div style={{ width: "100vw", position: "relative", left: "50%", marginLeft: "-50vw" }}>
-          <SketchScrollRow fullBleed scrollRef={ref} aria-label="Full-bleed carousel">
+          <SketchScrollRow fullBleed ref={ref} aria-label="Full-bleed carousel">
             {Array.from({ length: 16 }).map((_, i) => (
               <div key={i} style={{ marginRight: space[3], marginLeft: i === 0 ? 0 : undefined }}>
                 <SketchCard style={{ width: 160, padding: space[8], textAlign: "center", whiteSpace: "nowrap" }}>

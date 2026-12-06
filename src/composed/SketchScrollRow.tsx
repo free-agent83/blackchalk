@@ -1,11 +1,30 @@
-import { useRef, useState, useEffect, useCallback, type KeyboardEvent, type ReactNode, type RefCallback, type MutableRefObject } from "react";
+/**
+ * A horizontally scrollable strip with fade and chevron edge cues (or `fullBleed` for a raw
+ * both-edge spill). The scroll area is one keyboard stop: arrows, Page Up/Down, Home and End
+ * scroll it. The ref, native props (`id`, `aria-*`, `onScroll`, `onKeyDown`…) and `data-*`
+ * reach that scroll area; `className` and `style` go on the outer wrapper that carries the cues.
+ * Not for paging through items one at a time.
+ */
+import {
+  forwardRef,
+  useRef,
+  useState,
+  useEffect,
+  useCallback,
+  useMemo,
+  type ComponentPropsWithoutRef,
+  type KeyboardEvent,
+  type ReactNode,
+  type RefCallback,
+  type MutableRefObject,
+} from "react";
 import { colors, space, typography } from "../tokens";
 import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
+import { mergeRefs } from "../_rough/useSketchBox";
+import { warnOnce } from "../_util/warnOnce";
 
-interface SketchScrollRowProps {
+export interface SketchScrollRowProps extends ComponentPropsWithoutRef<"div"> {
   children: ReactNode;
-  scrollRef?: MutableRefObject<HTMLDivElement | null> | RefCallback<HTMLDivElement | null>;
-  onScroll?: (e: Event) => void;
   /**
    * Full-bleed carousel mode. Renders content edge-to-edge with items spilling off
    * BOTH edges (leading peek = more ahead, trailing peek = where you scrolled from)
@@ -16,12 +35,31 @@ interface SketchScrollRowProps {
    * `false` (contained mode with the fade + chevron edge cues).
    */
   fullBleed?: boolean;
-  /** Accessible name for the scrollable region (keyboard users tab to it). */
-  "aria-label"?: string;
+  /** @deprecated Use `ref`. */
+  scrollRef?: MutableRefObject<HTMLDivElement | null> | RefCallback<HTMLDivElement | null>;
 }
 
-export const SketchScrollRow = ({ children, scrollRef: externalRef, onScroll, fullBleed = false, "aria-label": ariaLabel = "Scrollable row" }: SketchScrollRowProps) => {
+/* @__PURE__ */
+export const SketchScrollRow = forwardRef<HTMLDivElement, SketchScrollRowProps>(function SketchScrollRow(
+  {
+    children,
+    scrollRef: legacyRef,
+    fullBleed = false,
+    className,
+    style,
+    onScroll,
+    onClick,
+    onKeyDown,
+    role = "group",
+    "aria-label": ariaLabel = "Scrollable row",
+    tabIndex = 0,
+    ...rest
+  },
+  ref,
+) {
+  if (legacyRef) warnOnce("SketchScrollRow.scrollRef", "SketchScrollRow `scrollRef` is deprecated; use `ref`. It is removed at 1.0.");
   const scrollRef = useRef<HTMLDivElement>(null);
+  const setRef = useMemo(() => mergeRefs(scrollRef, ref, legacyRef as never), [ref, legacyRef]);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
 
@@ -35,30 +73,11 @@ export const SketchScrollRow = ({ children, scrollRef: externalRef, onScroll, fu
   useEffect(() => {
     const el = scrollRef.current;
     if (!el) return;
-
-    if (externalRef) {
-      if (typeof externalRef === "function") externalRef(el);
-      else externalRef.current = el;
-    }
-
     checkOverflow();
-    el.addEventListener("scroll", checkOverflow, { passive: true });
-
-    const scrollHandler = onScroll ? (e: Event) => onScroll(e) : null;
-    if (scrollHandler) el.addEventListener("scroll", scrollHandler, { passive: true });
-
     const ro = new ResizeObserver(checkOverflow);
     ro.observe(el);
-    return () => {
-      el.removeEventListener("scroll", checkOverflow);
-      if (scrollHandler) el.removeEventListener("scroll", scrollHandler);
-      ro.disconnect();
-      if (externalRef) {
-        if (typeof externalRef === "function") externalRef(null);
-        else externalRef.current = null;
-      }
-    };
-  }, [checkOverflow, externalRef, onScroll]);
+    return () => ro.disconnect();
+  }, [checkOverflow]);
 
   useEffect(() => {
     const t1 = setTimeout(checkOverflow, 150);
@@ -71,9 +90,10 @@ export const SketchScrollRow = ({ children, scrollRef: externalRef, onScroll, fu
     };
   }, [children, checkOverflow]);
 
-  const handleClick = useCallback((e: React.MouseEvent) => {
+  const handleClick = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
+    onClick?.(e);
     const container = scrollRef.current;
-    if (!container) return;
+    if (!container || e.defaultPrevented) return;
 
     let target = e.target as HTMLElement | null;
     while (target && target !== container) {
@@ -98,15 +118,17 @@ export const SketchScrollRow = ({ children, scrollRef: externalRef, onScroll, fu
     const targetCenter = targetRect.left + targetRect.width / 2 - containerRect.left + container.scrollLeft;
     const desiredScroll = targetCenter - container.clientWidth / 2;
 
-    container.scrollTo({
+    container.scrollTo?.({
       left: desiredScroll,
       behavior: "smooth",
     });
-  }, []);
+  }, [onClick]);
 
   const handleKeyDown = useCallback((e: KeyboardEvent<HTMLDivElement>) => {
+    onKeyDown?.(e);
     const el = scrollRef.current;
-    if (!el) return;
+    // Only when the scroll area itself has focus: arrows inside a field or a tab strip are theirs.
+    if (!el || e.defaultPrevented || e.target !== el) return;
     const page = el.clientWidth * 0.8;
     let delta = 0;
     if (e.key === "ArrowRight") delta = 60;
@@ -115,30 +137,37 @@ export const SketchScrollRow = ({ children, scrollRef: externalRef, onScroll, fu
     else if (e.key === "PageUp") delta = -page;
     else if (e.key === "Home") {
       e.preventDefault();
-      el.scrollTo({ left: 0, behavior: "smooth" });
+      el.scrollTo?.({ left: 0, behavior: "smooth" });
       return;
     } else if (e.key === "End") {
       e.preventDefault();
-      el.scrollTo({ left: el.scrollWidth, behavior: "smooth" });
+      el.scrollTo?.({ left: el.scrollWidth, behavior: "smooth" });
       return;
     } else return;
     e.preventDefault();
-    el.scrollBy({ left: delta, behavior: "smooth" });
-  }, []);
+    el.scrollBy?.({ left: delta, behavior: "smooth" });
+  }, [onKeyDown]);
 
   return (
     // `.sketch-kb-focus` reveals the hand-drawn halo on this wrapper via
     // `:has(:focus-visible)` when the (focusable) scroll container is keyboard-
     // focused — the wrapper doesn't clip, so the halo can overhang the row.
-    <div className="sketch-kb-focus" style={{ position: "relative" }}>
+    <div className={["sketch-kb-focus", className].filter(Boolean).join(" ")} data-orientation="horizontal" style={{ position: "relative", ...style }}>
       <SketchFocusHalo overhang={4} />
       <div
-        ref={scrollRef}
+        ref={setRef}
         onClick={handleClick}
         onKeyDown={handleKeyDown}
-        role="group"
+        onScroll={(e) => {
+          checkOverflow();
+          onScroll?.(e);
+        }}
+        role={role}
         aria-label={ariaLabel}
-        tabIndex={0}
+        tabIndex={tabIndex}
+        data-orientation="horizontal"
+        data-fullbleed={fullBleed ? "" : undefined}
+        {...rest}
         style={{
           overflowX: "auto",
           overflowY: "hidden",
@@ -197,4 +226,4 @@ export const SketchScrollRow = ({ children, scrollRef: externalRef, onScroll, fu
       )}
     </div>
   );
-};
+});
