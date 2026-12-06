@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { SketchShape } from "./SketchShape";
+import { SketchText } from "./SketchText";
 import { space } from "../tokens";
 
 const meta: Meta<typeof SketchShape> = {
@@ -31,6 +32,30 @@ export const AllShapes: Story = {
       <SketchShape shape="circle" size={48} />
       <SketchShape shape="triangle" size={48} />
       <SketchShape shape="rectangle" size={48} />
+    </div>
+  ),
+};
+
+/**
+ * What it is for: standing in for a picture that is not drawn yet. A circle is an avatar, a
+ * rectangle an image, a triangle a play button.
+ */
+export const AsPlaceholders: Story = {
+  render: () => (
+    <div style={{ display: "grid", gap: space[6], maxWidth: 360 }}>
+      <div style={{ display: "flex", gap: space[3], alignItems: "center" }}>
+        <SketchShape shape="circle" size={48} aria-label="Avatar" />
+        <div>
+          <SketchText variant="heading" size="md" as="p">Sam Reyes</SketchText>
+          <SketchText variant="caption" size="xs">Posted a new photo</SketchText>
+        </div>
+      </div>
+      <SketchShape shape="rectangle" size={360} aria-label="Photo" />
+      <div style={{ display: "flex", gap: space[3] }}>
+        <SketchShape shape="rectangle" size={72} />
+        <SketchShape shape="rectangle" size={72} />
+        <SketchShape shape="triangle" size={72} aria-label="Play" />
+      </div>
     </div>
   ),
 };

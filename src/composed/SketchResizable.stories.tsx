@@ -60,9 +60,26 @@ export const ThreePanels: Story = {
         <SketchResizablePanel defaultSize={50}>
           <Pane title="Page" />
         </SketchResizablePanel>
-        <SketchResizableHandle disabled aria-label="Resize notes" />
+        <SketchResizableHandle aria-label="Resize notes" />
         <SketchResizablePanel defaultSize={25}>
           <Pane title="Notes" />
+        </SketchResizablePanel>
+      </SketchResizable>
+    </SketchOutline>
+  ),
+};
+
+/** A disabled handle keeps its grip, drawn faint, so the panels read as fixed rather than unfinished. */
+export const DisabledHandle: Story = {
+  render: () => (
+    <SketchOutline style={{ maxWidth: 560, padding: space[1] }}>
+      <SketchResizable style={{ height: 200 }}>
+        <SketchResizablePanel defaultSize={50}>
+          <Pane title="Fixed" />
+        </SketchResizablePanel>
+        <SketchResizableHandle disabled aria-label="Resize fixed panel" />
+        <SketchResizablePanel>
+          <Pane title="Fixed too" />
         </SketchResizablePanel>
       </SketchResizable>
     </SketchOutline>

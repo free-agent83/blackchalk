@@ -33,3 +33,17 @@ export const WithTooltip: Story = {
 export const NoTooltip: Story = {
   render: () => <SketchBarChart data={data} tooltip={false} aria-label="Visits per month" />,
 };
+
+const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"].map((label, i) => ({
+  label,
+  value: 20 + ((i * 37) % 60),
+}));
+
+/** Squeezed to a phone's width, labels that would collide are thinned to every 2nd or 3rd. */
+export const Narrow: Story = {
+  render: () => (
+    <div style={{ width: 300 }}>
+      <SketchBarChart data={months} aria-label="Visits per month" />
+    </div>
+  ),
+};

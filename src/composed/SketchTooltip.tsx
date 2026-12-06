@@ -1,7 +1,8 @@
 /**
  * Hover/focus-triggered floating text callout beside its trigger child, linked to it via
  * `aria-describedby`. It shows after a short hover delay or at once on keyboard focus, hides on
- * leave, blur, Escape or a click, and flips to the other side when there is no room.
+ * leave, blur, Escape or a click, and flips to the other side when there is no room; it never runs
+ * off the screen: it shifts to stay in view and wraps its text to the room left.
  * `content` is the tooltip text; `children` is the single trigger element it wraps (it gets
  * the ref and handlers, so use a SketchButton or another element that forwards them; text or
  * a fragment is wrapped in a focusable span).
@@ -83,7 +84,11 @@ const Callout = forwardRef<HTMLDivElement, ComponentPropsWithoutRef<"div">>(func
         position: "relative",
         boxSizing: "border-box",
         padding: `${space[1.5]} ${space[3]}`,
-        maxWidth: "min(24rem, var(--radix-tooltip-content-available-width))",
+        // Never wider than the room left on screen (but never a sliver either), and long text
+        // wraps, even a word with no break in it, instead of running past the edge.
+        width: "max-content",
+        maxWidth: "min(24rem, max(8rem, var(--radix-tooltip-content-available-width, 24rem)))",
+        overflowWrap: "anywhere",
         fontFamily: typography.fontFamily,
         fontSize: typography.size.sm,
         lineHeight: typography.leading.snug,
@@ -135,7 +140,9 @@ export const SketchTooltip = forwardRef<HTMLDivElement, SketchTooltipProps>(func
             side={side}
             align={align}
             sideOffset={sideOffset}
+            avoidCollisions
             collisionPadding={8}
+            sticky="always"
             aria-label={typeof content === "string" ? content : undefined}
           >
             <Callout ref={ref} {...rest}>
