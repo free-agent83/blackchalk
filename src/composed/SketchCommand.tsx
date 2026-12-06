@@ -48,6 +48,7 @@ import { useOpenState } from "../_behaviour/useOpenState";
 import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
 import { optionLabelStyle, optionRowStyle, useActiveWash } from "../_forms/optionParts";
 import { mergeRefs, useSketchBox } from "../_rough/useSketchBox";
+import { drawnRect } from "../_rough/drawnSurface";
 import { SketchCard } from "../primitives/SketchCard";
 import { SketchDivider } from "../primitives/SketchDivider";
 import { SketchIcon } from "../primitives/SketchIcon";
@@ -163,7 +164,7 @@ export const SketchCommand = forwardRef<HTMLDivElement, SketchCommandProps>(func
 
   const { boxRef, svgProps } = useSketchBox<HTMLDivElement>(
     (rc, { w, h }) =>
-      !bare && rc.rectangle(2, 2, w - 4, h - 4, { roughness: roughness.surface, stroke: colors.fg, strokeWidth: strokes.surface }),
+      !bare && drawnRect(rc, w, h, { line: { roughness: roughness.surface, stroke: colors.fg, strokeWidth: strokes.interactive } }),
     [bare],
   );
   const setRef = useMemo(() => mergeRefs(boxRef, ref), [boxRef, ref]);
@@ -287,7 +288,7 @@ export const SketchCommandInput = forwardRef<HTMLInputElement, SketchCommandInpu
     >
       <SketchFocusHalo overhang={0} />
       <span aria-hidden="true" style={{ display: "inline-flex", color: colors.muted }}>
-        <SketchIcon name="search" size={18} />
+        <SketchIcon name="search" size={22} />
       </span>
       <input
         ref={ref}
@@ -486,7 +487,7 @@ const ItemRow = forwardRef<HTMLDivElement, Omit<SketchCommandItemProps, "keyword
         style={{ ...optionRowStyle(command.size, disabled), ...style }}
       >
         <svg {...svgProps} />
-        <span style={optionLabelStyle}>{children}</span>
+        <span style={{ ...optionLabelStyle, gap: space[2.5] }}>{children}</span>
         {/* A string becomes a key cap; anything else is drawn as given. */}
         {typeof shortcut === "string" ? (
           <SketchKbd size="sm" style={{ position: "relative" }}>

@@ -29,26 +29,26 @@ const Parts = () => (
       <SketchCommandEmpty>No results.</SketchCommandEmpty>
       <SketchCommandGroup heading="Project">
         <SketchCommandItem shortcut="⌘N" keywords={["create", "add"]}>
-          <SketchIcon name="plus" size={16} />
+          <SketchIcon name="plus" size={22} />
           New project
         </SketchCommandItem>
         <SketchCommandItem shortcut="⌘O">
-          <SketchIcon name="folder-open" size={16} />
+          <SketchIcon name="folder-open" size={22} />
           Open project
         </SketchCommandItem>
         <SketchCommandItem disabled>
-          <SketchIcon name="trash" size={16} />
+          <SketchIcon name="trash" size={22} />
           Delete project
         </SketchCommandItem>
       </SketchCommandGroup>
       <SketchCommandSeparator />
       <SketchCommandGroup heading="Account">
         <SketchCommandItem keywords={["preferences"]}>
-          <SketchIcon name="settings" size={16} />
+          <SketchIcon name="settings" size={22} />
           Settings
         </SketchCommandItem>
         <SketchCommandItem keywords={["sign out"]}>
-          <SketchIcon name="logout" size={16} />
+          <SketchIcon name="logout" size={22} />
           Log out
         </SketchCommandItem>
       </SketchCommandGroup>

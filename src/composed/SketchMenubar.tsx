@@ -170,7 +170,7 @@ export type SketchMenubarContentProps = SketchMenuContentProps;
 
 /* @__PURE__ */
 export const SketchMenubarContent = forwardRef<HTMLDivElement, SketchMenubarContentProps>(
-  function SketchMenubarContent({ side = "bottom", align = "start", sideOffset = 8, ...rest }, ref) {
+  function SketchMenubarContent({ side = "bottom", align = "start", sideOffset = 14, ...rest }, ref) {
     return <MenuContent ref={ref} side={side} align={align} sideOffset={sideOffset} {...rest} />;
   },
 );

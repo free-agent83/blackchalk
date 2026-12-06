@@ -35,12 +35,11 @@ import {
 } from "react";
 import { useSketchBox, mergeRefs } from "../_rough/useSketchBox";
 import { drawnRect } from "../_rough/drawnSurface";
-import { colors, fills, roughness, space, typography } from "../tokens";
+import { colors, fills, roughness, space, strokes, typography } from "../tokens";
 import { SketchCard } from "../primitives/SketchCard";
 import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
 import { SketchCheckbox } from "../primitives/SketchCheckbox";
 import { SketchIcon } from "../primitives/SketchIcon";
-import { SketchSkeleton } from "../feedback/SketchSkeleton";
 import { useControllable } from "../_util/useControllable";
 import { warnOnce } from "../_util/warnOnce";
 
@@ -163,7 +162,7 @@ function SortHeader({
         position: "relative",
         display: "inline-flex",
         alignItems: "center",
-        gap: space[1],
+        gap: space[2],
         padding: 0,
         border: "none",
         background: "none",
@@ -175,10 +174,27 @@ function SortHeader({
     >
       <SketchFocusHalo overhang={2} />
       {children}
-      <span aria-hidden="true" style={{ display: "inline-flex", color: direction ? colors.fg : colors.muted }}>
-        <SketchIcon name={direction === "asc" ? "chevron-up" : direction === "desc" ? "chevron-down" : "sort"} size={14} />
+      <span aria-hidden="true" style={{ display: "inline-flex", color: colors.fg }}>
+        <SketchIcon name={direction === "asc" ? "chevron-up" : direction === "desc" ? "chevron-down" : "sort"} size={20} />
       </span>
     </button>
+  );
+}
+
+/** A placeholder bar for a loading row: drawn, with a firm outline so it reads on the card. */
+function LoadBar({ width, height }: { width: number | string; height: number }) {
+  const { boxRef, svgProps } = useSketchBox<HTMLSpanElement>(
+    (rc, { w, h }) =>
+      drawnRect(rc, w, h, {
+        fill: fills.light,
+        line: { roughness: roughness.surface, stroke: colors.muted, strokeWidth: strokes.surface },
+      }),
+    [],
+  );
+  return (
+    <span ref={boxRef} aria-hidden="true" style={{ position: "relative", display: "block", width, height }}>
+      <svg {...svgProps} />
+    </span>
   );
 }
 
@@ -398,13 +414,13 @@ function SketchTableInner<T>(
               <Row key={i} striped={false} clickable={false} onActivate={() => {}}>
                 {selectable && (
                   <div role="cell" style={cellStyle("0 0 auto")}>
-                    <SketchSkeleton shape="rect" width={24} height={24} />
+                    <LoadBar width={24} height={24} />
                   </div>
                 )}
                 {columns.map((col, c) => (
                   <div key={col.key} role="cell" style={cellStyle(flexOf(col), col.align)}>
                     {i === 0 && c === 0 && <span style={HIDDEN}>Loading</span>}
-                    <SketchSkeleton width="70%" />
+                    <LoadBar width="70%" height={16} />
                   </div>
                 ))}
                 {rowActions && <div role="cell" style={cellStyle(`0 0 ${ACTIONS_WIDTH}`, "end")} />}

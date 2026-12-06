@@ -20,12 +20,11 @@ import {
   type KeyboardEvent,
 } from "react";
 import { useFieldBox } from "../_forms/optionParts";
-import { BoxDivider } from "../_forms/BoxDivider";
 import { InputGroupContext, useInputGroup } from "../primitives/_inputGroupContext";
 import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
 import { useKeyboardFocus } from "../_focus/useKeyboardFocus";
-import { mergeRefs } from "../_rough/useSketchBox";
-import { colors, control, space, type SketchControlSize } from "../tokens";
+import { mergeRefs, useSketchBox } from "../_rough/useSketchBox";
+import { colors, control, roughness, space, strokes, type SketchControlSize } from "../tokens";
 
 export type SketchInputGroupSize = SketchControlSize;
 
@@ -111,6 +110,28 @@ export const SketchInputGroup = forwardRef<HTMLDivElement, SketchInputGroupProps
     </InputGroupContext.Provider>
   );
 });
+
+/** The line that sets an attached button apart: a short hand-drawn stroke that bows a little, not a ruled line. */
+function Seam({ edge }: { edge: "left" | "right" }) {
+  const { boxRef, svgProps } = useSketchBox<HTMLSpanElement>(
+    (rc, { h }) =>
+      rc.curve(
+        [
+          [3, 5],
+          [4, h * 0.36],
+          [2.4, h * 0.68],
+          [3.2, h - 5],
+        ],
+        { disableMultiStroke: true, roughness: roughness.surface, stroke: colors.fg, strokeWidth: strokes.interactive },
+      ),
+    [],
+  );
+  return (
+    <span ref={boxRef} aria-hidden="true" style={{ position: "absolute", top: 0, bottom: 0, [edge]: -2, width: 6, pointerEvents: "none" }}>
+      <svg {...svgProps} />
+    </span>
+  );
+}
 
 export type SketchInputGroupAddonProps = ComponentPropsWithoutRef<"span">;
 
@@ -200,7 +221,7 @@ export const SketchInputGroupButton = forwardRef<HTMLButtonElement, SketchInputG
           ...style,
         }}
       >
-        <BoxDivider edge={side === "end" ? "left" : "right"} />
+        <Seam edge={side === "end" ? "left" : "right"} />
         {!inert && <SketchFocusHalo overhang={-3} visible={keyboardFocus} />}
         {children}
       </button>

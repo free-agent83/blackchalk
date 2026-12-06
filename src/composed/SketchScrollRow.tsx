@@ -18,9 +18,10 @@ import {
   type RefCallback,
   type MutableRefObject,
 } from "react";
-import { colors, space, typography } from "../tokens";
+import { colors, roughness, space, strokes } from "../tokens";
+import { SketchIcon } from "../primitives/SketchIcon";
 import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
-import { mergeRefs } from "../_rough/useSketchBox";
+import { mergeRefs, useSketchBox } from "../_rough/useSketchBox";
 import { warnOnce } from "../_util/warnOnce";
 
 export interface SketchScrollRowProps extends ComponentPropsWithoutRef<"div"> {
@@ -37,6 +38,55 @@ export interface SketchScrollRowProps extends ComponentPropsWithoutRef<"div"> {
   fullBleed?: boolean;
   /** @deprecated Use `ref`. */
   scrollRef?: MutableRefObject<HTMLDivElement | null> | RefCallback<HTMLDivElement | null>;
+}
+
+/** A mask that fades the row's content to nothing under a paging button on each side that has one. */
+const edgeMask = (left: boolean, right: boolean) =>
+  `linear-gradient(to right, ${left ? "transparent 24px, #000 76px" : "#000 0"}, ${right ? "#000 calc(100% - 76px), transparent calc(100% - 24px)" : "#000 100%"})`;
+
+/** The paging button at an edge: a drawn round backing in paper colour, so the arrow never overprints a label. */
+function EdgeButton({ label, icon, onClick }: { label: string; icon: "chevron-left" | "chevron-right"; onClick: () => void }) {
+  const { boxRef, svgProps } = useSketchBox<HTMLButtonElement>(
+    (rc, { w, h }) =>
+      rc.circle(w / 2, h / 2, Math.min(w, h) - 4, {
+        roughness: roughness.interactive,
+        fill: colors.bg,
+        fillStyle: "solid",
+        stroke: colors.fg,
+        strokeWidth: strokes.surface,
+      }),
+    [],
+  );
+  // Pages the row. Out of the tab order: the focused row already pages with the keys.
+  return (
+    <button
+      ref={boxRef}
+      type="button"
+      tabIndex={-1}
+      aria-label={label}
+      onClick={onClick}
+      style={{
+        position: "relative",
+        pointerEvents: "auto",
+        cursor: "pointer",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        width: 36,
+        height: 36,
+        flexShrink: 0,
+        background: "none",
+        border: 0,
+        padding: 0,
+        color: colors.fg,
+      }}
+    >
+      <svg {...svgProps} />
+      <span style={{ position: "relative", display: "flex" }}>
+        <SketchIcon name={icon} size={20} />
+      </span>
+    </button>
+  );
 }
 
 /* @__PURE__ */
@@ -181,6 +231,13 @@ export const SketchScrollRow = forwardRef<HTMLDivElement, SketchScrollRowProps>(
           msOverflowStyle: "none",
           paddingBottom: space[1.5],
           outline: "none",
+          // Content fades out under each paging button instead of running beneath its arrow.
+          ...(fullBleed || (!canScrollLeft && !canScrollRight)
+            ? {}
+            : {
+                WebkitMaskImage: edgeMask(!fullBleed && canScrollLeft, !fullBleed && canScrollRight),
+                maskImage: edgeMask(!fullBleed && canScrollLeft, !fullBleed && canScrollRight),
+              }),
         } as React.CSSProperties}
       >
         <div style={{ display: "flex", flexWrap: "nowrap", width: "max-content" }}>
@@ -198,35 +255,17 @@ export const SketchScrollRow = forwardRef<HTMLDivElement, SketchScrollRowProps>(
             left: 0,
             top: 0,
             bottom: 0,
-            width: 32,
-            background: `linear-gradient(to right, ${colors.bg}, transparent)`,
+            width: 64,
             display: "flex",
             alignItems: "center",
             justifyContent: "flex-start",
+            paddingLeft: space[1],
             pointerEvents: "none",
             zIndex: 2,
           }}
         >
           {/* Pages the row. Out of the tab order: the focused row already pages with the keys. */}
-          <button
-            type="button"
-            tabIndex={-1}
-            aria-label="Scroll left"
-            onClick={() => pageBy(-1)}
-            style={{
-              pointerEvents: "auto",
-              cursor: "pointer",
-              background: "none",
-              border: 0,
-              padding: 0,
-              font: "inherit",
-              color: colors.muted,
-              fontSize: typography.size.lg,
-              marginLeft: space[0.5],
-            }}
-          >
-            &#8249;
-          </button>
+<EdgeButton label="Scroll left" icon="chevron-left" onClick={() => pageBy(-1)} />
         </div>
       )}
 
@@ -237,35 +276,17 @@ export const SketchScrollRow = forwardRef<HTMLDivElement, SketchScrollRowProps>(
             right: 0,
             top: 0,
             bottom: 0,
-            width: 32,
-            background: `linear-gradient(to left, ${colors.bg}, transparent)`,
+            width: 64,
             display: "flex",
             alignItems: "center",
             justifyContent: "flex-end",
+            paddingRight: space[1],
             pointerEvents: "none",
             zIndex: 2,
           }}
         >
           {/* Pages the row. Out of the tab order: the focused row already pages with the keys. */}
-          <button
-            type="button"
-            tabIndex={-1}
-            aria-label="Scroll right"
-            onClick={() => pageBy(1)}
-            style={{
-              pointerEvents: "auto",
-              cursor: "pointer",
-              background: "none",
-              border: 0,
-              padding: 0,
-              font: "inherit",
-              color: colors.muted,
-              fontSize: typography.size.lg,
-              marginRight: space[0.5],
-            }}
-          >
-            &#8250;
-          </button>
+<EdgeButton label="Scroll right" icon="chevron-right" onClick={() => pageBy(1)} />
         </div>
       )}
     </div>

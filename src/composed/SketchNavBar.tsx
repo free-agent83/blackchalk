@@ -4,7 +4,7 @@
  * `title` and `children` (the right-hand action slot) are both optional.
  */
 import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from "react";
-import { SketchDivider } from "../primitives";
+import { InkRule } from "./_InkRule";
 import { colors, space, typography } from "../tokens";
 
 export interface SketchNavBarProps extends Omit<ComponentPropsWithoutRef<"div">, "title"> {
@@ -39,7 +39,7 @@ export const SketchNavBar = forwardRef<HTMLDivElement, SketchNavBarProps>(functi
           </div>
         )}
       </div>
-      <SketchDivider />
+      <InkRule />
     </div>
   );
 });

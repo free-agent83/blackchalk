@@ -34,12 +34,18 @@ export const Open: Story = {
 
 export const Sides: Story = {
   render: () => (
-    <div style={{ padding: `${space[10]} ${space[20]}`, display: "flex", gap: space[20] }}>
+    <div style={{ padding: space[20], minHeight: 360, display: "grid", gridTemplateColumns: "repeat(2, max-content)", alignItems: "start", justifyItems: "start", gap: `${space[20]} 260px` }}>
+      <SketchTooltip content="Above" side="top" open>
+        <SketchButton>Top</SketchButton>
+      </SketchTooltip>
       <SketchTooltip content="On the right" side="right" open>
         <SketchButton>Right</SketchButton>
       </SketchTooltip>
       <SketchTooltip content="Underneath" side="bottom" open>
         <SketchButton>Bottom</SketchButton>
+      </SketchTooltip>
+      <SketchTooltip content="On the left" side="left" open>
+        <SketchButton>Left</SketchButton>
       </SketchTooltip>
     </div>
   ),

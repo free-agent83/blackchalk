@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { SketchToast } from "./SketchToast";
 import { SketchButton } from "../primitives";
 import { space } from "../tokens";
@@ -20,7 +20,7 @@ export const Default: Story = {
 export const Triggered: Story = {
   render: () => {
     const Demo = () => {
-      const [visible, setVisible] = useState(false);
+      const [visible, setVisible] = useState(true);
       return (
         <div style={{ padding: space[6] }}>
           <SketchButton onClick={() => setVisible(true)}>Show toast</SketchButton>
@@ -28,7 +28,7 @@ export const Triggered: Story = {
             message="Your draft has been published."
             visible={visible}
             onClose={() => setVisible(false)}
-            duration={3000}
+            duration={600000}
           />
         </div>
       );
@@ -38,9 +38,14 @@ export const Triggered: Story = {
 };
 
 /** Mount `<SketchToaster />` once, then call `toast()` from anywhere. Hover or focus a toast to hold it. */
-export const Toaster: Story = {
-  render: () => (
-    <div style={{ padding: space[6], display: "flex", flexWrap: "wrap", gap: space[2] }}>
+function ToasterDemo() {
+  // One toast on load, so the story shows what the buttons make.
+  useEffect(() => {
+    const id = toast.success("Invoice sent", { description: "Ada will get it within the hour.", duration: 600000 });
+    return () => void toast.dismiss(id);
+  }, []);
+  return (
+    <div style={{ padding: space[6], display: "flex", flexWrap: "wrap", gap: space[3] }}>
       <SketchToaster />
       <SketchButton onClick={() => toast("Changes saved")}>Default</SketchButton>
       <SketchButton onClick={() => toast.success("Invoice sent", { description: "Ada will get it within the hour." })}>Success</SketchButton>
@@ -57,16 +62,24 @@ export const Toaster: Story = {
       >
         With action
       </SketchButton>
-      <SketchButton variant="tertiary" onClick={() => toast.dismiss()}>Dismiss all</SketchButton>
+      <SketchButton onClick={() => toast.dismiss()}>Dismiss all</SketchButton>
     </div>
-  ),
-};
+  );
+}
 
-export const ToasterTopCenter: Story = {
-  render: () => (
+export const Toaster: Story = { render: () => <ToasterDemo /> };
+
+function TopCenterDemo() {
+  useEffect(() => {
+    const id = toast.info("Centred at the top", { duration: 600000 });
+    return () => void toast.dismiss(id);
+  }, []);
+  return (
     <div style={{ padding: space[6] }}>
       <SketchToaster position="top-center" />
       <SketchButton onClick={() => toast.info("Centred at the top")}>Show</SketchButton>
     </div>
-  ),
-};
+  );
+}
+
+export const ToasterTopCenter: Story = { render: () => <TopCenterDemo /> };

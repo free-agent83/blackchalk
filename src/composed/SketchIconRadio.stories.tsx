@@ -20,7 +20,11 @@ const layouts = [
 
 // A single, standalone tile. Tab to focus, Space to choose.
 export const Single: Story = {
-  render: () => <SketchIconRadio icon={<SketchIcon name="star" size={22} />} label="Starred" value="a" defaultChecked />,
+  render: () => (
+    <div style={{ width: 120 }}>
+      <SketchIconRadio icon={<SketchIcon name="star" size={28} />} label="Starred" value="a" defaultChecked />
+    </div>
+  ),
 };
 
 // Tab to the chosen tile, then the arrow keys move the choice and the focus (roving).
@@ -53,10 +57,10 @@ export const GridLayout: Story = {
         grid
         defaultValue="xs"
         options={[
-          { label: "XS", value: "xs" },
-          { label: "S", value: "s" },
-          { label: "M", value: "m" },
-          { label: "L", value: "l" },
+          { label: "Small", value: "xs" },
+          { label: "Medium", value: "s" },
+          { label: "Large", value: "m" },
+          { label: "Huge", value: "l" },
         ]}
       />
     </div>

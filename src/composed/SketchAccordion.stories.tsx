@@ -32,9 +32,9 @@ export const Multiple: Story = {
 
 export const Sizes: Story = {
   render: () => (
-    <div style={{ maxWidth: 420, display: "grid", gap: 24 }}>
+    <div style={{ maxWidth: 420, display: "grid", gap: 16, paddingBottom: 24 }}>
       {(["sm", "md", "lg"] as const).map((size) => (
-        <SketchAccordion key={size} size={size} items={items.map((it) => ({ ...it, title: `${it.title} (${size})` }))} defaultValue="0" />
+        <SketchAccordion key={size} size={size} items={items.slice(0, 2).map((it) => ({ ...it, title: `${it.title} (${size})` }))} defaultValue="0" />
       ))}
     </div>
   ),

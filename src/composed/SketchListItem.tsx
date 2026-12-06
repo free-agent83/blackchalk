@@ -69,12 +69,13 @@ export const SketchListItem = forwardRef<HTMLDivElement, SketchListItemProps>(fu
         color: colors.fg,
         fontFamily: "inherit",
         fontSize: typography.size.md,
+        fontWeight: active ? 700 : 400,
         outline: "none",
         ...style,
       }}
     >
       {/* Active row highlight: rough-edged fill, never a flat CSS rectangle. */}
-      <SketchRoughFill active={!!active} fill={fills.light} />
+      <SketchRoughFill active={!!active} fill={fills.ghost} />
       {interactive && <SketchFocusHalo visible={keyboardFocus} overhang={2} />}
       <span style={{ position: "relative", zIndex: 1, display: "flex", alignItems: "center", width: "100%" }}>
         {children}

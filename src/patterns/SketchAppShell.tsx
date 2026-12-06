@@ -88,7 +88,7 @@ export const SketchAppShell = forwardRef<HTMLDivElement, SketchAppShellProps>(fu
             {typeof sidebar === "function" ? sidebar({ collapsed }) : sidebar}
             {collapsible && (
               <SketchButton
-                variant="tertiary"
+                variant="secondary"
                 size="sm"
                 aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
                 aria-expanded={!collapsed}
@@ -96,7 +96,7 @@ export const SketchAppShell = forwardRef<HTMLDivElement, SketchAppShellProps>(fu
                 onClick={() => setCollapsed(!collapsed)}
                 style={{ alignSelf: collapsed ? "center" : "flex-start" }}
               >
-                <SketchIcon name={collapsed ? "chevron-right" : "chevron-left"} size="sm" />
+                <SketchIcon name={collapsed ? "chevron-right" : "chevron-left"} size="md" />
               </SketchButton>
             )}
           </div>

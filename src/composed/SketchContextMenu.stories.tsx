@@ -33,10 +33,10 @@ function Example({ openOnMount }: { openOnMount?: boolean }) {
     const el = area.current;
     if (!openOnMount || !el) return;
     const r = el.getBoundingClientRect();
-    el.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, clientX: r.left + 40, clientY: r.top + 30 }));
+    el.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, clientX: r.right - 24, clientY: r.bottom - 14 }));
   }, [openOnMount]);
   return (
-    <div style={{ padding: space[6], minHeight: 420 }}>
+    <div style={{ padding: space[6], paddingBottom: space[10], minHeight: 460 }}>
       <SketchContextMenu modal={!openOnMount}>
         <SketchContextMenuTrigger ref={area}>
           <div style={{ width: 280 }}>

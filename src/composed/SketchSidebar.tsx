@@ -50,8 +50,11 @@ export interface SketchSidebarProps extends Omit<ComponentPropsWithoutRef<"nav">
 }
 
 /** A named icon is drawn at the row's control size, so it sits in scale with the label. */
-function resolveIcon(icon: ReactNode | IconName, size: SketchSidebarSize): ReactNode {
-  if (typeof icon === "string") return <SketchIcon name={icon as IconName} size={size} />;
+const COLLAPSED_ICON_PX = { sm: 22, md: 26, lg: 30 } as const;
+
+function resolveIcon(icon: ReactNode | IconName, size: SketchSidebarSize, collapsed: boolean): ReactNode {
+  // Collapsed, the icon is the whole row: draw it larger, in full ink.
+  if (typeof icon === "string") return <SketchIcon name={icon as IconName} size={collapsed ? COLLAPSED_ICON_PX[size] : size} />;
   return icon;
 }
 
@@ -87,7 +90,7 @@ function SidebarRow({ item, depth, size, collapsed, isActive, select }: RowProps
   const { boxRef, svgProps } = useSketchBox<HTMLElement>(
     (rc, { w, h }) =>
       active
-        ? rc.rectangle(2, 2, w - 4, h - 4, { roughness: roughness.loose, fill: fills.ghost, fillStyle: "solid", stroke: "none" })
+        ? rc.rectangle(3, 3, w - 6, h - 6, { roughness: roughness.loose, fill: fills.ghost, fillStyle: "solid", stroke: "none" })
         : null,
     [active],
   );
@@ -143,8 +146,8 @@ function SidebarRow({ item, depth, size, collapsed, isActive, select }: RowProps
         {active && <svg {...svgProps} style={{ ...svgProps.style, zIndex: 0 }} />}
         {interactive && <SketchFocusHalo overhang={2} />}
         {item.icon && (
-          <span aria-hidden={collapsed ? true : undefined} style={{ position: "relative", display: "flex", flexShrink: 0, zIndex: 1 }}>
-            {resolveIcon(item.icon, size)}
+          <span aria-hidden={collapsed ? true : undefined} style={{ position: "relative", display: "flex", flexShrink: 0, zIndex: 1, color: collapsed || active ? colors.fg : undefined }}>
+            {resolveIcon(item.icon, size, collapsed)}
           </span>
         )}
         {!item.icon && collapsed && (
@@ -213,7 +216,7 @@ export const SketchSidebar = forwardRef<HTMLElement, SketchSidebarProps>(functio
         ...style,
       }}
     >
-      <ul style={{ display: "flex", flexDirection: "column", gap: space[0.5], padding: `${space[2]} 0`, margin: 0 }}>
+      <ul style={{ display: "flex", flexDirection: "column", gap: space[0.5], padding: `${space[2]} ${space[2]}`, margin: 0 }}>
         {items.map((item, i) => (
           <SidebarRow key={item.value ?? `${item.label}-${i}`} item={item} depth={0} size={size} collapsed={collapsed} isActive={isActive} select={select} />
         ))}

@@ -5,6 +5,7 @@
  * `className`, `style` and native `div` props go on the root; the ref reaches the root `<div>`.
  * Not for the label beside the control (SketchFormRow) or the whole form (SketchForm).
  */
+import { FieldError } from "./_FieldError";
 import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from "react";
 import { colors, space, typography } from "../tokens";
 import { useFieldIds, wireControl } from "../_forms/wireControl";
@@ -13,7 +14,7 @@ export interface SketchFormFieldProps extends Omit<ComponentPropsWithoutRef<"div
   label: ReactNode;
   /** Helper text under the label's control; linked to it with `aria-describedby`. */
   description?: ReactNode;
-  /** An error message, shown underlined below the control; sets `invalid` on the control. */
+  /** An error message, shown below, after a warning mark, the control; sets `invalid` on the control. */
   error?: ReactNode;
   /** Marks the control `required` and adds an asterisk to the label. */
   required?: boolean;
@@ -58,14 +59,7 @@ export const SketchFormField = forwardRef<HTMLDivElement, SketchFormFieldProps>(
         </span>
       )}
       {node}
-      {hasError && (
-        <span
-          id={ids.errorId}
-          style={{ fontSize: typography.size.sm, fontWeight: 700, color: colors.fg, textDecoration: "underline", fontFamily: "inherit" }}
-        >
-          {error}
-        </span>
-      )}
+      {hasError && <FieldError id={ids.errorId}>{error}</FieldError>}
     </div>
   );
 });

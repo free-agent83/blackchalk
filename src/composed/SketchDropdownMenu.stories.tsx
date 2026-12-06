@@ -68,7 +68,8 @@ function Everything({ subOpen }: { subOpen?: boolean }) {
             <SketchDropdownMenuRadioItem value="list">List</SketchDropdownMenuRadioItem>
           </SketchDropdownMenuRadioGroup>
           <SketchDropdownMenuSeparator />
-          <SketchDropdownMenuSub defaultOpen={subOpen}>
+          {/* Held open for the story: Radix would close a merely default-open submenu as focus settles. */}
+          <SketchDropdownMenuSub {...(subOpen ? { open: true } : {})}>
             <SketchDropdownMenuSubTrigger>Move to</SketchDropdownMenuSubTrigger>
             <SketchDropdownMenuSubContent>
               <SketchDropdownMenuItem>Inbox</SketchDropdownMenuItem>

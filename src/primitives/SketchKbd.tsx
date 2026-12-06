@@ -10,6 +10,13 @@ import { colors, control, roughness, space, strokes, typography, type SketchCont
 
 export type SketchKbdSize = SketchControlSize;
 
+/** Cap text per size. The control scale steps too gently for a keycap, so md and lg skip a rung. */
+const capText = {
+  sm: control.sm.text,
+  md: control.lg.text,
+  lg: `calc(${control.lg.text} * 1.4)`,
+} as const;
+
 export interface SketchKbdProps extends ComponentPropsWithoutRef<"kbd"> {
   /** Default "md". Compact density steps every size down. */
   size?: SketchKbdSize;
@@ -22,12 +29,12 @@ export const SketchKbd = forwardRef<HTMLElement, SketchKbdProps>(function Sketch
 ) {
   const { boxRef, svgProps } = useSketchBox<HTMLElement>(
     (rc, { w, h }) => [
-      rc.rectangle(1, 1, w - 2, h - 3, {
+      rc.rectangle(2, 2, w - 4, h - 5, {
         roughness: roughness.surface,
         stroke: colors.fg,
         strokeWidth: strokes.surface,
       }),
-      rc.line(2, h - 1, w - 2, h - 1, {
+      rc.line(4, h - 2, w - 4, h - 2, {
         roughness: roughness.fine,
         stroke: colors.fg,
         strokeWidth: strokes.interactive,
@@ -47,11 +54,11 @@ export const SketchKbd = forwardRef<HTMLElement, SketchKbdProps>(function Sketch
         display: "inline-flex",
         alignItems: "center",
         justifyContent: "center",
-        minWidth: "1.6em",
+        minWidth: "2em",
         boxSizing: "border-box",
-        padding: `${space[0.5]} ${space[1.5]}`,
+        padding: `${space[1]} ${space[2.5]}`,
         fontFamily: "inherit",
-        fontSize: control[size].text,
+        fontSize: capText[size],
         lineHeight: typography.leading.snug,
         color: colors.fg,
         whiteSpace: "nowrap",

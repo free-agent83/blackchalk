@@ -13,7 +13,7 @@ type Story = StoryObj<typeof SketchSearchBar>;
 export const Default: Story = {
   render: () => (
     <div style={{ width: 360 }}>
-      <SketchSearchBar placeholder="Search products..." />
+      <SketchSearchBar placeholder="Search projects…" />
     </div>
   ),
 };
@@ -25,7 +25,7 @@ export const Interactive: Story = {
       <div style={{ width: 360 }}>
         <SketchSearchBar
           value={value}
-          placeholder="Search products..."
+          placeholder="Search projects…"
           onChange={setValue}
         />
       </div>

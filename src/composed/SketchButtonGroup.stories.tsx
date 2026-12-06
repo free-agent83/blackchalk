@@ -24,7 +24,7 @@ export const Default: Story = {
 
 export const Capped: Story = {
   render: () => (
-    <SketchButtonGroup maxWidth={240} gap={space[1]}>
+    <SketchButtonGroup maxWidth={280} gap={space[3]}>
       <SketchButton>One</SketchButton>
       <SketchButton>Two</SketchButton>
       <SketchButton>Three</SketchButton>

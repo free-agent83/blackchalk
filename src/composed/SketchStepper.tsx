@@ -30,9 +30,9 @@ const ROW_HEIGHT = 56;
 const HORIZONTAL_HEIGHT = 56;
 
 function nodeFill(index: number, currentStep: number) {
-  if (index < currentStep) return { fill: fills.strong, stroke: colors.fg };
-  if (index === currentStep) return { fill: fills.mid, stroke: colors.fg };
-  return { fill: colors.bg, stroke: colors.border };
+  // Complete and current share one solid look; the current one also gets a ring (see drawNode).
+  if (index <= currentStep) return { fill: fills.strong, stroke: colors.fg };
+  return { fill: colors.bg, stroke: colors.muted };
 }
 
 const stateOf = (i: number, current: number) => (i < current ? "complete" : i === current ? "active" : "inactive");
@@ -50,6 +50,9 @@ function drawNode(rc: RoughSVG, cx: number, cy: number, i: number, currentStep: 
       roughness: roughness.interactive,
     }),
   );
+  if (i === currentStep) {
+    out.push(rc.circle(cx, cy, (NODE_R + 4) * 2, { stroke: colors.fg, strokeWidth: strokes.surface, fill: "none", roughness: roughness.interactive }));
+  }
   if (nodeContent === "number") {
     const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
     text.setAttribute("x", String(cx));
@@ -58,16 +61,16 @@ function drawNode(rc: RoughSVG, cx: number, cy: number, i: number, currentStep: 
     // SVG attribute values don't resolve CSS vars: set via style so --sketch-font cascades.
     text.style.fontFamily = "var(--sketch-font)";
     text.style.fontSize = typography.size.xs;
-    text.setAttribute("fill", i < currentStep ? colors.bg : colors.fg);
+    text.setAttribute("fill", i <= currentStep ? colors.bg : colors.fg);
     text.textContent = String(i + 1);
     out.push(text);
   } else {
     const dotR = 5;
     out.push(
       rc.circle(cx, cy, dotR * 2, {
-        stroke: i < currentStep ? colors.bg : stroke,
+        stroke: i <= currentStep ? colors.bg : stroke,
         strokeWidth: strokes.surface,
-        fill: i < currentStep ? colors.bg : stroke,
+        fill: i <= currentStep ? colors.bg : stroke,
         fillStyle: "solid",
         roughness: roughness.fine,
       }),
@@ -76,8 +79,9 @@ function drawNode(rc: RoughSVG, cx: number, cy: number, i: number, currentStep: 
   return out;
 }
 
-const connector = (rc: RoughSVG, x1: number, y1: number, x2: number, y2: number) =>
-  rc.line(x1, y1, x2, y2, { stroke: colors.border, strokeWidth: strokes.surface, roughness: roughness.surface });
+/** A joint between two nodes: ink once the step it leaves is complete, a firm grey line until then. */
+const connector = (rc: RoughSVG, x1: number, y1: number, x2: number, y2: number, done: boolean) =>
+  rc.line(x1, y1, x2, y2, { stroke: done ? colors.fg : colors.muted, strokeWidth: strokes.interactive, roughness: roughness.surface });
 
 /* @__PURE__ */
 export const SketchStepper = forwardRef<HTMLDivElement, SketchStepperProps>(function SketchStepper(
@@ -96,7 +100,7 @@ export const SketchStepper = forwardRef<HTMLDivElement, SketchStepperProps>(func
         steps.forEach((_, i) => {
           const cy = i * ROW_HEIGHT + NODE_R + 8;
           if (i < steps.length - 1) {
-            els.push(connector(rc, cx, cy + NODE_R + 4, cx, (i + 1) * ROW_HEIGHT + NODE_R + 8 - NODE_R - 4));
+            els.push(connector(rc, cx, cy + NODE_R + 4, cx, (i + 1) * ROW_HEIGHT + NODE_R + 8 - NODE_R - 4, i < currentStep));
           }
           els.push(...drawNode(rc, cx, cy, i, currentStep, nodeContent));
         });
@@ -105,7 +109,7 @@ export const SketchStepper = forwardRef<HTMLDivElement, SketchStepperProps>(func
         const spacing = steps.length > 1 ? (w - NODE_R * 2 - 20) / (steps.length - 1) : 0;
         steps.forEach((_, i) => {
           const cx = NODE_R + 10 + i * spacing;
-          if (i < steps.length - 1) els.push(connector(rc, cx + NODE_R + 4, cy, cx + spacing - NODE_R - 4, cy));
+          if (i < steps.length - 1) els.push(connector(rc, cx + NODE_R + 4, cy, cx + spacing - NODE_R - 4, cy, i < currentStep));
           els.push(...drawNode(rc, cx, cy, i, currentStep, nodeContent));
         });
       }
@@ -145,7 +149,7 @@ export const SketchStepper = forwardRef<HTMLDivElement, SketchStepperProps>(func
             data-state={stateOf(i, currentStep)}
             style={
               vertical
-                ? { height: ROW_HEIGHT, display: "flex", flexDirection: "column", justifyContent: "center", paddingLeft: space[3] }
+                ? { height: ROW_HEIGHT, display: "flex", flexDirection: "column", justifyContent: "center", paddingLeft: space[5] }
                 : { flex: "1 1 0", minWidth: 0, textAlign: i === 0 ? "left" : i === steps.length - 1 ? "right" : "center" }
             }
           >

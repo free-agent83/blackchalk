@@ -21,6 +21,7 @@ import { ScrollArea } from "../_behaviour";
 import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
 import { useKeyboardFocus } from "../_focus/useKeyboardFocus";
 import { useSketchBox } from "../_rough/useSketchBox";
+import { drawnRect } from "../_rough/drawnSurface";
 import { colors, fills, roughness, space, strokes } from "../tokens";
 
 export type SketchScrollAreaOrientation = "vertical" | "horizontal" | "both";
@@ -69,9 +70,9 @@ export const SketchScrollArea = forwardRef<HTMLDivElement, SketchScrollAreaProps
         display: "flex",
         flexDirection: "column",
         // A gutter for each scrollbar, so content is clipped before it and never runs under it.
-        paddingRight: vertical && dir !== "rtl" ? space[3] : undefined,
-        paddingLeft: vertical && dir === "rtl" ? space[3] : undefined,
-        paddingBottom: horizontal ? space[3] : undefined,
+        paddingRight: vertical && dir !== "rtl" ? space[4] : undefined,
+        paddingLeft: vertical && dir === "rtl" ? space[4] : undefined,
+        paddingBottom: horizontal ? space[4] : undefined,
         boxSizing: "border-box",
         ...style,
       }}
@@ -110,7 +111,7 @@ export const SketchScrollArea = forwardRef<HTMLDivElement, SketchScrollAreaProps
         }}
       >
         {/* A block when only scrolling down, so text wraps; as wide as its content otherwise. */}
-        <ScrollArea.Content style={horizontal ? undefined : { display: "block" }}>{children}</ScrollArea.Content>
+        <ScrollArea.Content style={{ padding: space[2], ...(horizontal ? {} : { display: "block" }) }}>{children}</ScrollArea.Content>
       </ScrollArea.Viewport>
       {vertical && <Scrollbar orientation="vertical" />}
       {horizontal && <Scrollbar orientation="horizontal" />}
@@ -127,7 +128,7 @@ function Scrollbar({ orientation }: { orientation: "vertical" | "horizontal" }) 
       style={{
         display: "flex",
         flexDirection: vertical ? "row" : "column",
-        [vertical ? "width" : "height"]: 12,
+        [vertical ? "width" : "height"]: 16,
         touchAction: "none",
         userSelect: "none",
       }}
@@ -142,12 +143,11 @@ function Scrollbar({ orientation }: { orientation: "vertical" | "horizontal" }) 
 function ThumbDrawing() {
   const { boxRef, svgProps } = useSketchBox<HTMLSpanElement>(
     (rc, { w, h }) =>
-      rc.rectangle(2, 2, w - 4, h - 4, {
-        roughness: roughness.line,
-        fill: fills.light,
-        fillStyle: "solid",
-        stroke: colors.fg,
-        strokeWidth: strokes.surface,
+      // A hand-drawn pill: a loose line round a fill that sits under it.
+      drawnRect(rc, w, h, {
+        inset: 3,
+        fill: fills.mid,
+        line: { roughness: roughness.wash, stroke: colors.fg, strokeWidth: strokes.interactive },
       }),
     [],
   );

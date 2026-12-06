@@ -113,7 +113,7 @@ function useBarItem(disabled?: boolean) {
     position: "relative",
     display: "inline-flex",
     alignItems: "center",
-    gap: space[1],
+    gap: space[2],
     padding: `${sizing.paddingY} ${sizing.paddingX}`,
     background: "none",
     border: "none",
@@ -166,7 +166,7 @@ const TriggerButton = /* @__PURE__ */ forwardRef<
       <SketchFocusHalo overhang={1} />
       <span style={{ position: "relative" }}>{children}</span>
       <span aria-hidden="true" style={{ position: "relative", display: "flex", transform: open ? "rotate(180deg)" : undefined }}>
-        <SketchIcon name="chevron-down" size={16} />
+        <SketchIcon name="chevron-down" size={20} />
       </span>
     </button>
   );
@@ -190,7 +190,7 @@ export const SketchNavigationMenuContent = forwardRef<HTMLDivElement, SketchNavi
             position: "absolute",
             top: "100%",
             [align === "end" ? "right" : "left"]: 0,
-            marginTop: space[1],
+            marginTop: space[2],
             width: "max-content",
             minWidth: 220,
             maxWidth: 360,

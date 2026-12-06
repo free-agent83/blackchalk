@@ -27,7 +27,7 @@ export interface SketchBadgeProps extends ComponentPropsWithoutRef<"span"> {
 }
 
 const TEXT = { sm: typography.size.xs, md: typography.size.sm, lg: typography.size.md } as const;
-const ICON = { sm: 12, md: 14, lg: 16 } as const;
+const ICON = { sm: 14, md: 18, lg: 20 } as const;
 
 /* @__PURE__ */
 export const SketchBadge = forwardRef<HTMLSpanElement, SketchBadgeProps>(function SketchBadge(
@@ -63,8 +63,9 @@ export const SketchBadge = forwardRef<HTMLSpanElement, SketchBadgeProps>(functio
         position: "relative",
         display: "inline-flex",
         alignItems: "center",
-        gap: space[1],
-        padding: `${space[0.5]} ${space[2]}`,
+        gap: onRemove ? space[2] : space[1],
+        // A hand font sits low in its line box, so the badge takes less above the text than below.
+        padding: onRemove ? `0 ${space[1.5]} ${space[1]} ${space[2.5]}` : `0 ${space[2]} ${space[1]}`,
         fontSize: TEXT[size],
         fontFamily: "inherit",
         color: textColor,

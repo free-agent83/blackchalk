@@ -74,4 +74,17 @@ describe("SketchFormField", () => {
     const c = screen.getByRole("checkbox", { name: "Terms" });
     expect(c.getAttribute("aria-invalid")).toBe("true");
   });
+
+  it("shows an error with a warning mark and no underline", () => {
+    render(
+      <SketchFormField label="Email" error="Please enter a valid email">
+        <SketchInput />
+      </SketchFormField>,
+    );
+    const msg = screen.getByText("Please enter a valid email");
+    const row = msg.parentElement as HTMLElement;
+    expect(row.querySelector("svg")).not.toBeNull();
+    expect(row.style.textDecoration).toBe("");
+    expect(screen.getByRole("textbox").getAttribute("aria-invalid")).toBe("true");
+  });
 });

@@ -5,7 +5,8 @@
  * items by string. Not for a desktop tab strip with panels, use SketchTabs.
  */
 import { forwardRef, type ComponentPropsWithoutRef } from "react";
-import { SketchIcon, SketchDivider } from "../primitives";
+import { SketchIcon } from "../primitives";
+import { InkRule } from "./_InkRule";
 import type { IconName } from "../primitives/icon-paths";
 import { colors, space, typography } from "../tokens";
 import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
@@ -63,7 +64,7 @@ export const SketchTabBar = forwardRef<HTMLElement, SketchTabBarProps>(function 
       {...rest}
       style={{ fontFamily: "inherit", width: "100%", ...style }}
     >
-      <SketchDivider />
+      <InkRule />
       <div style={{ display: "flex", justifyContent: "space-around", alignItems: "stretch" }}>
         {items.map((item, i) => {
           const v = valueOf(item, i);
@@ -95,15 +96,16 @@ export const SketchTabBar = forwardRef<HTMLElement, SketchTabBarProps>(function 
                 cursor: item.disabled ? "default" : "pointer",
                 fontFamily: "inherit",
                 textDecoration: "none",
-                color: active ? colors.fg : colors.muted,
+                color: colors.fg,
                 opacity: item.disabled ? 0.45 : 1,
                 // No extra opacity on inactive tabs: it stacked on top of `muted` and pushed the
                 // label below AA contrast. Active/inactive stay distinct via colour and weight.
               }}
             >
               <SketchFocusHalo overhang={2} />
-              <SketchIcon name={item.icon} size={22} aria-hidden />
-              <span style={{ fontSize: typography.size.xs, fontWeight: active ? 700 : 400 }}>{item.label}</span>
+              {active && <InkRule bold style={{ position: "absolute", bottom: 3, left: "20%", width: "60%" }} />}
+              <SketchIcon name={item.icon} size={28} aria-hidden />
+              <span style={{ fontSize: typography.size.sm, fontWeight: active ? 700 : 400 }}>{item.label}</span>
             </Tag>
           );
         })}
