@@ -26,15 +26,18 @@ export function roughnessScale(el: Element): number {
  * A rough.js surface for `svg`. Pass `seed` (from `useSketchSeed`) so every shape keeps
  * its wobble across redraws: unseeded, rough.js draws a fresh random line each time and a
  * component re-scribbles itself on every resize. Each call gets its own seed, offset from
- * the base, so two shapes on one surface don't wobble in step.
+ * the base, so two shapes on one surface don't wobble in step. Dashed strokes draw
+ * as a single pass (two dashed passes never line up).
  */
 export function sketchSvg(svg: SVGSVGElement, seed?: number): RoughSVG {
   const rc = rough.svg(svg);
   const k = roughnessScale(svg);
-  if (k === 1 && seed === undefined) return rc;
   let n = 0;
-  // rough.js defaults `roughness` to 1 when a call leaves it out.
+  // rough.js defaults `roughness` to 1 when a call leaves it out. A dashed line is drawn
+  // once: rough.js draws every stroke twice, and two passes of dashes never line up, so
+  // the dashes double into a smudge.
   const o = (opts?: Options): Options => ({
+    ...(opts?.strokeLineDash?.length ? { disableMultiStroke: true } : {}),
     ...opts,
     roughness: (opts?.roughness ?? 1) * k,
     ...(seed !== undefined && opts?.seed === undefined ? { seed: seed + n++ * 7919 } : {}),

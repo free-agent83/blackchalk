@@ -63,12 +63,13 @@ export const SketchFocusHalo = ({
     };
   }, []);
 
-  const w = size.w + overhangX * 2;
-  const h = size.h + overhang * 2;
+  // An inset halo (negative overhang) on a box not yet measured would be negative: clamp to 0.
+  const w = Math.max(0, size.w + overhangX * 2);
+  const h = Math.max(0, size.h + overhang * 2);
 
   useEffect(() => {
     const svg = svgRef.current;
-    if (!svg || size.w <= 0 || size.h <= 0) return;
+    if (!svg || size.w <= 0 || size.h <= 0 || w <= 2 || h <= 2) return;
     svg.replaceChildren();
     const rc = sketchSvg(svg);
     const opts = { roughness, fill: "none", stroke: colors.fg, strokeWidth: strokes.surface };

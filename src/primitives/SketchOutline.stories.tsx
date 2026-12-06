@@ -64,7 +64,7 @@ export const Variations: Story = {
         <SketchText variant="caption">Filled and heavier: the one to look at.</SketchText>
       </SketchOutline>
       <SketchOutline tone="faint" style={{ padding: space[5], width: 200 }}>
-        <SketchText variant="heading" as="p">Storefront</SketchText>
+        <SketchText variant="heading" as="p">Backdrop</SketchText>
         <SketchText variant="caption">Faint: a frame that stays out of the way.</SketchText>
       </SketchOutline>
     </div>

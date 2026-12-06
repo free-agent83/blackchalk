@@ -10,10 +10,10 @@ export default meta;
 type Story = StoryObj<typeof SketchStepper>;
 
 const steps = [
-  { label: "Cart", sublabel: "Review items" },
-  { label: "Shipping", sublabel: "Enter address" },
-  { label: "Payment", sublabel: "Add card" },
-  { label: "Confirm", sublabel: "Place order" },
+  { label: "Account", sublabel: "Your details" },
+  { label: "Workspace", sublabel: "Name it" },
+  { label: "Team", sublabel: "Invite people" },
+  { label: "Done", sublabel: "Start working" },
 ];
 
 export const Horizontal: Story = {
