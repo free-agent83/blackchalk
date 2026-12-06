@@ -1,7 +1,7 @@
 // Rendered responsive audit: load the _Responsive/Probes story at 3 viewport
 // widths and measure, per component: overflow (content wider than container) and
 // whether the rendered width tracks the container (responsive) or stays fixed.
-import puppeteer from "/Users/chrislearey/Documents/Projects/delible/webapp/node_modules/puppeteer-core/lib/puppeteer/puppeteer-core.js";
+import puppeteer from "puppeteer-core";
 
 const CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const ID = "responsive-probes--probes";

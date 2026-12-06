@@ -56,4 +56,3 @@ three sizes and a compact density, and the controls a SaaS app needs.
    0.6.0`, and adds this entry to the site's changelog (`blackchalk-site/app/(home)/changelog/page.tsx`).
 2. `npm publish` runs `prepublishOnly` (every check plus the a11y gate). Publishing needs the owner's
    npm login.
-3. Update Delible to the new text-field `onChange`, using the migration notes.

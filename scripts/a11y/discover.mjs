@@ -111,7 +111,7 @@ async function scanStory(page, axeSource, port, story, theme) {
     const res = await window.axe.run(root, {
       resultTypes: ["violations"],
       // iframe is full-bleed; region/landmark rules are page-composition concerns
-      // (Delible's job), not component-level — keep them off the component queue.
+      // (the consuming app's job), not component-level — keep them off the component queue.
       rules: { region: { enabled: false }, "page-has-heading-one": { enabled: false } },
     });
     return res.violations.map((v) => ({

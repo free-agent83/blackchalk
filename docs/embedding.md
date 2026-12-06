@@ -43,7 +43,7 @@ import { createRoot } from "react-dom/client";
 // or fetch("/path/to/sketch.host.css").then(r => r.text()), or read it at build time.
 import sketchHostCss from "blackchalk/styles.host.css?inline";
 
-class DiamanticEmbed extends HTMLElement {
+class SketchEmbed extends HTMLElement {
   connectedCallback() {
     const shadow = this.attachShadow({ mode: "open" });
 
@@ -67,7 +67,7 @@ class DiamanticEmbed extends HTMLElement {
     createRoot(mount).render(<App shadowRoot={shadow} />);
   }
 }
-customElements.define("diamantic-embed", DiamanticEmbed);
+customElements.define("sketch-embed", SketchEmbed);
 ```
 
 ```tsx

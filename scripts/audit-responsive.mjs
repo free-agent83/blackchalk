@@ -4,7 +4,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, basename } from "node:path";
 
-const SRC = "/Users/chrislearey/Documents/Projects/blackchalk/src";
+const SRC = new URL("../src", import.meta.url).pathname;
 
 function walk(dir) {
   const out = [];

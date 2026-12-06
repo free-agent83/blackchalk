@@ -51,7 +51,7 @@ rebuilt. Three ways to get there:
 traps, roving focus, typeahead, collision-aware positioning and dismiss handling, already tested.
 blackchalk then only paints: rough.js outlines, the halo, the type. That retires most of the
 hand-written behaviour behind gaps 3 and 6, and the app already has Radix installed. The existing
-`Sketch*` API stays for wireframe-only projects (Delible, the starter) and becomes thin wrappers over
+`Sketch*` API stays for wireframe-only projects and the starter and becomes thin wrappers over
 the same internals.
 
 **Staying agnostic (owner, 2026-12-06).** shadcn is the first target, not the only one: someone
@@ -184,7 +184,7 @@ stories from section 3, each built only from the library, as the proof that it c
 
 Docs site in step with npm (per-component pages with the shadcn mapping), a stable API, deprecation
 notes for anything renamed, `CATALOG.md` regrouped for `blackchalk/ui`, and a migration note for
-0.x users (Delible).
+0.x users.
 
 **1.0 is done when:** the reference SaaS app's screens build entirely from blackchalk with no
 hand-written control, flip to shadcn by alias, pass the a11y gate in both themes and both densities,

@@ -2,7 +2,7 @@
 // then per story cell computes (a) text/background contrast ratio and (b) horizontal
 // overflow. Flags low-contrast (invisible-in-dark) and overflow (layout-blowout) bugs.
 // Also writes a full-page screenshot for eyeball review.
-import puppeteer from "/Users/chrislearey/Documents/Projects/delible/webapp/node_modules/puppeteer-core/lib/puppeteer/puppeteer-core.js";
+import puppeteer from "puppeteer-core";
 
 const CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const URL = "http://localhost:6007/iframe.html?id=sweep-all-components--light-and-dark&viewMode=story";
@@ -107,7 +107,7 @@ const result = await page.evaluate(() => {
   return findings;
 });
 
-await page.screenshot({ path: "/Users/chrislearey/Documents/Projects/blackchalk/.claude-dev/sweep-full.png", fullPage: true });
+await page.screenshot({ path: process.cwd() + "/.claude-dev/sweep-full.png", fullPage: true });
 await browser.close();
 
 // Report: flag contrast < 3.0 (likely invisible/very low) and any overflow.

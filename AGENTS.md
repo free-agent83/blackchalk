@@ -138,8 +138,8 @@ A change is done when all of the above pass; CI runs them on every push.
 - Every component uses the tokens above; `src/tokens.ts` is the only place a value is decided.
 - A new component earns its place by repeating: the same piece built by hand in more than one
   screen or project, or a control with behaviour that is easy to get wrong (every control a
-  product UI needs counts). A list of what other systems have is not a reason on its own. `SketchPhoneFrame` is the worked example: Delible's phone
-  sketches and a marketing homepage both built the same phone from `SketchOutline`, so it became a
+  product UI needs counts). A list of what other systems have is not a reason on its own. `SketchPhoneFrame` is the worked example: two separate
+  projects' phone sketches both built the same phone from `SketchOutline`, so it became a
   component, and gained what hand-built copies lacked (overlays that stay inside the screen).
 - Every component follows `docs/contract.md`: refs, native props, value naming, sizes, data
   attributes. `SketchButton` is the worked example.

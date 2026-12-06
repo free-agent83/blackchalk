@@ -1,7 +1,7 @@
 // Measure the _Responsive/CountStress story: overflow per (component, count) at
 // 3 widths. Flags components whose overflow GROWS with item count (i.e. they
 // don't degrade gracefully — no wrap/scroll).
-import puppeteer from "/Users/chrislearey/Documents/Projects/delible/webapp/node_modules/puppeteer-core/lib/puppeteer/puppeteer-core.js";
+import puppeteer from "puppeteer-core";
 
 const CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const ID = "responsive-countstress--stress";

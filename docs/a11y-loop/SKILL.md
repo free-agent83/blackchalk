@@ -38,7 +38,7 @@ keyboard-reachability sweep. Writes `a11y-report.json` (gitignored): a per-compo
 - `orphanRoles` flags a widget-role element (`role="button"`, `tab`, etc.) that is
   NOT keyboard-focusable — a keyboard-reachability red flag for the checker.
 - `region` / `page-has-heading-one` axe rules are **disabled**: those are page-
-  composition concerns (Delible's job), not component-level.
+  composition concerns (the consuming app's job), not component-level.
 
 ## Focus-visible: the house pattern (already designed — REUSE, don't reinvent)
 

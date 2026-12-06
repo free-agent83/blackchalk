@@ -1,11 +1,11 @@
 // Capture readable screenshots of the sweep: dark panel and light panel separately,
 // each clipped to its own column at full width, plus the dark column sliced into
 // vertical chunks so text stays legible for visual review.
-import puppeteer from "/Users/chrislearey/Documents/Projects/delible/webapp/node_modules/puppeteer-core/lib/puppeteer/puppeteer-core.js";
+import puppeteer from "puppeteer-core";
 
 const CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const URL = "http://localhost:6007/iframe.html?id=sweep-all-components--light-and-dark&viewMode=story";
-const OUT = "/Users/chrislearey/Documents/Projects/blackchalk/.claude-dev";
+const OUT = process.cwd() + "/.claude-dev";
 
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ["--no-sandbox", "--force-color-profile=srgb"] });
 const page = await browser.newPage();

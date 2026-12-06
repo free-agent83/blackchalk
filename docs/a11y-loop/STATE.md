@@ -39,84 +39,11 @@ _Component(s) currently being worked. Empty = idle / awaiting a human go-ahead._
     full `npm run a11y` = **83/83 axe-clean**; typecheck + build green. Docs: new
     `docs/motion.md` + pointer from `docs/embedding.md`.
 
-- **Embeddability work stream (Diamantic brief, started 2026-07-15).** Making
-  blackchalk mountable in an open shadow root on third-party pages, per
-  `docs/blackchalk-embeddable-brief.md`. Every change additive & default-preserving
-  (existing `document.body`/`:root` consumers unchanged). Order: BC-1 → BC-2 → BC-4
-  (the diamantic-embed gate; **pause & report when all three green**) → BC-3 → BC-5
-  → BC-7 → BC-6.
-  - **BC-1 ✅ (2026-07-15)** — optional `container?: Element | null` on
-    `SketchDialog`/`SketchModal`/`SketchDrawer` (the only three
-    `createPortal(…, document.body)` call sites); new `SketchPortalProvider` context
-    sets the target once for a subtree; resolution is `explicit prop ?? provider ??
-    document.body`. `src/_portal/`. typecheck + build green; a11y `--only
-    SketchModal,SketchDrawer,SketchDialog` → 3/3 axe-clean light+dark (default path
-    unchanged). Shadow-root mount assertion is proven by the BC-4 harness.
-  - **BC-2 ✅ (2026-07-15)** — `:host`-ready theming. New generated artefact
-    `dist/sketch.host.css` (export `blackchalk/styles.host.css`) emits token defaults
-    for `:root, :host` and dark for `[data-theme="dark"], :host([data-theme="dark"])`.
-    Generated from `sketch.css` by `scripts/gen-host-css.mjs` (selector-only transform,
-    gitignored, regenerated in `prebuild`/`prestorybook`/`prebuild-storybook`) so the
-    two can't drift; **`dist/sketch.css` stays byte-identical** (5118 B). Recipe in
-    `docs/embedding.md`: adopt `sketch.host.css` via `adoptedStyleSheets`, theme the
-    host with `applyTheme(theme, hostEl)`; `@font-face` stays document-level (fonts.css,
-    documented why). Tested by BC-4.
-  - **BC-4 ✅ (2026-07-15)** — shadow-root harness `src/embed/ShadowRoot.stories.tsx`
-    (two stories, in the normal sweep — not under `src/_`, so gated like everything
-    else). Renders the rough.js halo + a `SketchModal` INSIDE a real open shadow root
-    with `sketch.host.css` adopted. Independently verified (puppeteer, light+dark):
-    `adoptedSheets=1`, modal `getRootNode() === shadowRoot`, halo `<svg>` drawn inside
-    the shadow with 2 rough paths, mount `color` resolves to fg in both themes (no
-    `:root` reliance). axe-green light+dark; **vision-judge PASS** (halo visible both
-    themes; modals legibly themed). This is the diamantic-embed gate — **BC-1+BC-2+BC-4
-    all green.**
-  - **BC-3 ✅ (2026-07-15)** — scroll-lock opt-out. `useDialogA11y` takes
-    `{ lockScroll = true }`; `SketchModal`/`SketchDrawer` expose `lockScroll?: boolean`
-    (default true). Verified (puppeteer): default modal sets
-    `document.body.style.overflow="hidden"`; `lockScroll={false}` leaves it untouched
-    (empty). New story `SketchModal › NoScrollLock`; axe-green. typecheck+build green.
-  - **BC-5 ✅ (2026-07-15)** — `SketchSpinViewer` (`ecommerce/`), a frame-scrub 360
-    viewer. Accepts `frames: string[]` or `frameCount + srcFor(i)`; drag (one turn per
-    width) / ←→ ±1 frame (wraps) / Home-End ends / optional `autoPlay` (reduced-motion
-    aware, yields on first interaction); `SketchImagePlaceholder` fallback while the
-    current frame loads; hand-drawn rough frame + JS-mode focus halo. `role="slider"`
-    over the frame index (`aria-valuemin/max/now` + `aria-valuetext` "Frame N of M").
-    Verified (puppeteer): arrows ±1, Home/End, wrap both ways, valuenow/valuetext
-    correct, halo shows on keyboard focus. axe-green light+dark; **vision-judge PASS**
-    (frame + distinct focus halo visible both themes, dial rotates). typecheck+build
-    green.
-  - **BC-7 ✅ (2026-07-15)** — full-bleed `SketchScrollRow` (promoted from DIV-013).
-    New `fullBleed?: boolean` (default false): drops the contained fade-to-bg + chevron
-    edge masks so content spills raw off BOTH edges (leading + trailing peek) and
-    doesn't assume a page bg to fade into. Neither mode forces side padding (verified
-    `padding-left/right: 0px` both); viewport-breakout wrapping stays the consumer's
-    job. Verified (puppeteer): full-bleed pre-scrolled → 0 fade overlays,
-    `spillLeft && spillRight` both true; screenshot shows partial cards cut off at both
-    viewport edges. New story `SketchScrollRow › FullBleed`; axe-green; typecheck+build
-    green. (Partly addresses the open "Wide/uneven scroll rows" note below — the
-    fade-masking half; the wide enclosing-halo half is still an open design call.)
-  - **BC-6 ✅ (2026-07-15) — spiked, decided: DO NOT build. No blackchalk change.**
-    Checked the diamantic reference spec (read-only: `parity/spec/{feed,divergences,
-    reference-recon}.*`, `docs/scope/2026-07-15-design-system-replacement-note.md`):
-    - *Live facet counts next to options* — the reference has NO per-option counts; it
-      shows a single "Results - N Diamonds" line (+ a mobile "View N results" CTA,
-      divergences L224). That's diamantic-rendered text. If per-chip counts were ever
-      wanted, `SketchFilterBar`'s existing `label` prop composes them
-      (`label: "Round (93)"`) with zero change. → **leave blackchalk alone.**
-    - *Histogram-backed range slider* — NO reference basis anywhere. Range facets are
-      from/to numerics (`sizes{from,to}`, `dollar_value{from,to}`), which
-      `SketchRangeInput` already covers exactly. → **leave blackchalk alone.**
-    - *Diamond-shape glyphs* — domain content; belongs in diamantic's `packages/ui`
-      per the symmetric rule, NOT blackchalk. (The replacement-note also states
-      diamantic wraps blackchalk behind its own neutral-prop `<FilterBar>` etc. and
-      "do not leak Blackchalk past packages/ui" — composition is already their model.)
-    No components touched; honors "don't build speculatively."
-
-  **Embeddability stream COMPLETE** — BC-1…BC-7 all resolved (BC-6 = no-build). Final
-  full `npm run a11y` = **83/83 axe-clean** (81 original + ShadowRoot harness +
-  SketchSpinViewer); typecheck + build green throughout. The diamantic-embed gate
-  (BC-1+BC-2+BC-4) was reported to the human mid-run. Publishing the next version stays
-  the human's call (never auto-published).
+- **Embeddability work stream (2026-07-15, complete).** blackchalk mounts in an open shadow
+  root on a third-party page: overlays take a `container` (or `SketchPortalProvider`),
+  `blackchalk/styles.host.css` resolves tokens under `:host`, `lockScroll` can be turned off,
+  `SketchSpinViewer` and the full-bleed `SketchScrollRow` landed, and `src/embed/ShadowRoot.stories.tsx`
+  is the harness. All axe-clean in light and dark; see `docs/embedding.md`.
 
 - **Idle — full library is GREEN.** `npm run a11y`: 83/83 components, 0 axe
   violations, light + dark; typecheck + storybook build clean. All 12 original
