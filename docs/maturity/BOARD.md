@@ -18,11 +18,11 @@ merged.
 | Ticket | Components | Status |
 |---|---|---|
 | P2-A fields | SketchInput, SketchTextarea, SketchSearchInput, SketchCheckbox, SketchToggle, SketchRadioGroup, SketchFormField, SketchFormRow, SketchForm | merged `6c4a001` |
-| P2-B value controls | SketchSelect (onto Radix Select), SketchCombobox, SketchSlider, SketchRangeSlider, SketchRangeInput, SketchIconRadio(+Group), SketchDatePicker | todo |
+| P2-B value controls | SketchSelect (onto Radix Select), SketchCombobox, SketchSlider, SketchRangeSlider, SketchRangeInput, SketchIconRadio(+Group), SketchDatePicker | running (p2b-values) |
 | P2-C overlays | SketchDialog, SketchModal, SketchDrawer (onto Radix Dialog), SketchDropdown (onto Radix DropdownMenu), SketchTooltip (onto Radix Tooltip) | merged `ce0d686` |
 | P2-D navigation | SketchTab, SketchTabs, SketchTabBar, SketchAccordion, SketchSidebar, SketchNavBar, SketchBreadcrumb, SketchPagination, SketchScrollRow, SketchStepper | merged `2b9737e` |
-| P2-E display + feedback | SketchCard, SketchText, SketchOutline, SketchShape, SketchIcon, SketchDivider, SketchVerticalDivider, SketchBadge, SketchAvatar, SketchList, SketchListItem, SketchTable (contract only), SketchProgress, SketchSpinner, SketchSkeleton, SketchImagePlaceholder, SketchAlert, SketchToast, SketchEmptyState, SketchMetricTile, SketchButtonGroup, SketchThemeToggle, SketchPaper | todo |
-| P2-F layout, charts, commerce | everything in `layout/`, `patterns/`, `charts/`, `ecommerce/` | todo |
+| P2-E display + feedback | SketchCard, SketchText, SketchOutline, SketchShape, SketchIcon, SketchDivider, SketchVerticalDivider, SketchBadge, SketchAvatar, SketchList, SketchListItem, SketchTable (contract only), SketchProgress, SketchSpinner, SketchSkeleton, SketchImagePlaceholder, SketchAlert, SketchToast, SketchEmptyState, SketchMetricTile, SketchButtonGroup, SketchThemeToggle, SketchPaper | merged `256b8e8` |
+| P2-F layout, charts, commerce | everything in `layout/`, `patterns/`, `charts/`, `ecommerce/` | running (p2f-rest) |
 
 | P2-G cleanup (orchestrator) | One controllable-state hook: fold `_util/useControllable`, `_behaviour/useOpenState` and `_forms/helpers` together; sidebar icons follow control size (16px reads small beside 24px labels) | todo |
 
