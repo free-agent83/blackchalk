@@ -44,6 +44,7 @@ import { SketchIcon } from "./SketchIcon";
 import { mergeRefs, useSketchBox } from "../_rough/useSketchBox";
 import { CheckMark, MarkSlot, optionLabelStyle, optionRowStyle, useActiveWash, useFieldBox } from "../_forms/optionParts";
 import { warnOnce } from "../_util/warnOnce";
+import { useControllable } from "../_util/useControllable";
 import { colors, control, roughness, space, strokes, typography, type SketchControlSize } from "../tokens";
 
 export type SketchSelectSize = SketchControlSize;
@@ -55,6 +56,8 @@ export interface SketchSelectOption {
 }
 
 const SizeContext = createContext<SketchSelectSize>("md");
+/** Whether the list is open: Radix hides the page from assistive tech then, so the trigger leaves the tab order. */
+const OpenContext = createContext(false);
 
 /* ------------------------------------------------------------------ trigger */
 
@@ -73,6 +76,7 @@ export const SketchSelectTrigger = forwardRef<HTMLButtonElement, SketchSelectTri
   ref,
 ) {
   const inherited = useContext(SizeContext);
+  const isOpen = useContext(OpenContext);
   const size = sizeProp ?? inherited;
   const { boxRef, svgProps } = useFieldBox<HTMLButtonElement>(invalid, disabled);
   const setRef = useMemo(() => mergeRefs(boxRef, ref), [boxRef, ref]);
@@ -82,6 +86,7 @@ export const SketchSelectTrigger = forwardRef<HTMLButtonElement, SketchSelectTri
       ref={setRef}
       disabled={disabled}
       {...rest}
+      tabIndex={isOpen ? -1 : rest.tabIndex}
       aria-invalid={invalid || rest["aria-invalid"] || undefined}
       data-size={size}
       data-invalid={invalid ? "" : undefined}
@@ -311,19 +316,20 @@ export const SketchSelect = forwardRef<HTMLButtonElement, SketchSelectProps>(fun
   // The old API was controlled by `selected` with `onChange`, and only seeded without it.
   const controlledValue = value ?? (onChange ? selected : undefined);
   const seed = defaultValue ?? (onChange ? undefined : selected);
+  const [isOpen, setOpen] = useControllable<boolean>(open, defaultOpen ?? false, onOpenChange);
   const handleChange = (next: string) => {
     onValueChange?.(next);
     onChange?.(next);
   };
   return (
     <SizeContext.Provider value={size}>
+      <OpenContext.Provider value={isOpen}>
       <Select.Root
         value={controlledValue}
         defaultValue={seed}
         onValueChange={handleChange}
-        open={open}
-        defaultOpen={defaultOpen}
-        onOpenChange={onOpenChange}
+        open={isOpen}
+        onOpenChange={setOpen}
         name={name}
         required={required}
         disabled={disabled}
@@ -343,6 +349,7 @@ export const SketchSelect = forwardRef<HTMLButtonElement, SketchSelectProps>(fun
           children
         )}
       </Select.Root>
+      </OpenContext.Provider>
     </SizeContext.Provider>
   );
 });

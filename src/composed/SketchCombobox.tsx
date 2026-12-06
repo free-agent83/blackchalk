@@ -366,7 +366,7 @@ export const SketchCombobox = forwardRef<HTMLInputElement, SketchComboboxProps>(
                 ref={setRef}
                 role="combobox"
                 aria-expanded={showList}
-                aria-controls={showList && filtered.length ? listId : undefined}
+                aria-controls={listId}
                 aria-autocomplete="list"
                 aria-haspopup="listbox"
                 aria-activedescendant={showList && active >= 0 ? optionId(active) : undefined}
