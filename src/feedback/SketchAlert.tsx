@@ -21,10 +21,10 @@ export type SketchAlertVariant = "info" | "success" | "warning" | "error";
 const VARIANT_ICON: Record<SketchAlertVariant, IconName> = {
   info: "info",
   success: "check-circle",
-  // Error is the warning triangle (a circled X reads as a second close button); the warning
-  // variant takes the circled "!" so the two still differ.
-  warning: "alert-circle",
-  error: "warning",
+  // Three shapes, readable at a glance without colour: circle (info), triangle (warning),
+  // octagon (error, a stop sign). A circled X would read as a second close button.
+  warning: "warning",
+  error: "alert-octagon",
 };
 
 export interface SketchAlertProps extends Omit<ComponentPropsWithoutRef<"div">, "title"> {

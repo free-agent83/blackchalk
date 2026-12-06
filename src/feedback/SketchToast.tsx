@@ -191,10 +191,10 @@ export const toast = Object.assign(
 
 const VARIANT_ICON: Partial<Record<SketchToastVariant, IconName>> = {
   success: "check-circle",
-  // As in SketchAlert: an X in a circle reads as a close button, so error takes the triangle.
-  error: "warning",
+  // As in SketchAlert: circle (info), triangle (warning), octagon (error, a stop sign).
+  error: "alert-octagon",
   info: "info",
-  warning: "alert-circle",
+  warning: "warning",
 };
 
 function ToastView({ entry, duration }: { entry: ToastEntry; duration: number }) {

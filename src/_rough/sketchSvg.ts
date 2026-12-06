@@ -32,8 +32,8 @@ function isBareFill(opts?: Options): boolean {
   return !!opts && opts.fillStyle === "solid" && !!opts.fill && opts.fill !== "none" && (opts.stroke === "none" || opts.strokeWidth === 0);
 }
 
-/** Wobble of a bare fill's edge: about a pixel either way, before the theme's scale. */
-const BARE_FILL_WOBBLE = 0.55;
+/** Wobble of a bare fill's edge: a pixel or two either way, before the theme's scale. */
+const BARE_FILL_WOBBLE = 0.8;
 /** Distance between the points along a bare fill's edge, in px. */
 const EDGE_STEP = 14;
 

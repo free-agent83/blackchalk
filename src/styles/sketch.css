@@ -262,9 +262,12 @@
   opacity: 1;
 }
 
-/* Text selection in ink, never the browser's blue: the system has no hue. */
+/* Text selection in ink, never the browser's blue: the system has no hue. Fields carry their own
+ * rule too, because a field in a portalled popover sits outside any .sketch-paper. */
 .sketch-paper ::selection,
-[data-theme] ::selection {
+[data-theme] ::selection,
+.sketch-field ::selection,
+.sketch-field::selection {
   background: var(--sketch-fg);
   color: var(--sketch-bg);
 }
