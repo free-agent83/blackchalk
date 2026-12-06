@@ -104,3 +104,12 @@ export { SketchDateField, SketchDateRangeField } from "./SketchDateField";
 export type { SketchDateFieldProps, SketchDateRangeFieldProps, SketchDateFieldSize } from "./SketchDateField";
 export { SketchPopover, SketchPopoverTrigger, SketchPopoverAnchor, SketchPopoverContent, SketchPopoverClose } from "./SketchPopover";
 export type { SketchPopoverProps, SketchPopoverTriggerProps, SketchPopoverContentProps } from "./SketchPopover";
+export { SketchInputGroup, SketchInputGroupAddon, SketchInputGroupButton } from "./SketchInputGroup";
+export type {
+  SketchInputGroupProps,
+  SketchInputGroupSize,
+  SketchInputGroupAddonProps,
+  SketchInputGroupButtonProps,
+} from "./SketchInputGroup";
+export { SketchFileUpload } from "./SketchFileUpload";
+export type { SketchFileUploadProps, SketchFileUploadSize, SketchFileRejection } from "./SketchFileUpload";

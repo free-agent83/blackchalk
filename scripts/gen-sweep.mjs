@@ -41,7 +41,8 @@ function walk(dir) {
 const COMMONALITY = [
   "SketchButton", "SketchButtonGroup", "SketchInput", "SketchTextarea", "SketchSelect",
   "SketchCheckbox", "SketchToggle", "SketchRadioGroup", "SketchIconRadio", "SketchSlider",
-  "SketchRangeInput", "SketchSearchInput",
+  "SketchRangeInput", "SketchSearchInput", "SketchNumberInput", "SketchInputGroup", "SketchLabel",
+  "SketchTimeField", "SketchOTPInput", "SketchFileUpload",
   "SketchIcon", "SketchCard", "SketchBadge", "SketchAvatar", "SketchDivider", "SketchShape",
   "SketchPaper",
   "SketchTabs", "SketchTabBar", "SketchTab", "SketchNavBar", "SketchBreadcrumb",

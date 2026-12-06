@@ -176,6 +176,12 @@
   cursor: text;
 }
 
+/* SketchOTPInput's real input is invisible over its drawn cells; its selection must be too. */
+.sketch-otp-input::selection {
+  background: transparent;
+  color: transparent;
+}
+
 /* Range slider handles — no browser focus ring; a hand-drawn rough.js halo is
  * shown instead, gated to keyboard focus in JS (input-modality tracking, not
  * CSS :focus-visible, which misfires for mouse clicks on a tabindex div). */
