@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { SketchButton } from "./SketchButton";
+import { SketchToaster, toast } from "../feedback/SketchToast";
 import { space } from "../tokens";
 import { SketchIcon } from "./SketchIcon";
 
@@ -81,10 +82,13 @@ export const AsLink: Story = {
 /** Inside a form only the submit button submits; Cancel is `type="button"` by default. */
 export const InAForm: Story = {
   render: () => (
-    <form onSubmit={(e) => { e.preventDefault(); alert("submitted"); }} style={row}>
-      <SketchButton>Cancel</SketchButton>
-      <SketchButton variant="primary" type="submit">Save</SketchButton>
-    </form>
+    <>
+      <form onSubmit={(e) => { e.preventDefault(); toast("Saved"); }} style={row}>
+        <SketchButton>Cancel</SketchButton>
+        <SketchButton variant="primary" type="submit">Save</SketchButton>
+      </form>
+      <SketchToaster />
+    </>
   ),
 };
 

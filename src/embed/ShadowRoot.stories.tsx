@@ -127,29 +127,35 @@ export const FocusHaloInShadowRoot: Story = {
  * A modal portalled INTO the shadow root via `container={shadowRoot}` (BC-1). It stays
  * within the embed's adopted stylesheet scope (BC-2) and self-asserts its root node.
  */
+function ShadowModalDemo({ shadow }: { shadow: ShadowRoot }) {
+  const [open, setOpen] = useState(true);
+  return (
+    <>
+      <RootNodeAssertion shadow={shadow} />
+      <SketchButton onClick={() => setOpen(true)}>Open modal</SketchButton>
+      <SketchModal
+        open={open}
+        onOpenChange={setOpen}
+        container={shadow as unknown as Element}
+        title="In-scope modal"
+      >
+        <p style={{ marginTop: 0 }}>
+          This modal is portalled into the shadow root, not document.body.
+        </p>
+        <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
+          <SketchButton variant="primary" onClick={() => setOpen(false)}>
+            OK
+          </SketchButton>
+        </div>
+      </SketchModal>
+    </>
+  );
+}
+
 export const OverlayInShadowRoot: Story = {
   render: (_args, { globals }) => (
     <ShadowStage dark={globals.theme === "dark"}>
-      {(shadow) => (
-        <>
-          <RootNodeAssertion shadow={shadow} />
-          <SketchModal
-            open
-            onClose={() => {}}
-            container={shadow as unknown as Element}
-            title="In-scope modal"
-          >
-            <p style={{ marginTop: 0 }}>
-              This modal is portalled into the shadow root, not document.body.
-            </p>
-            <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
-              <SketchButton variant="primary" onClick={() => {}}>
-                OK
-              </SketchButton>
-            </div>
-          </SketchModal>
-        </>
-      )}
+      {(shadow) => <ShadowModalDemo shadow={shadow} />}
     </ShadowStage>
   ),
 };

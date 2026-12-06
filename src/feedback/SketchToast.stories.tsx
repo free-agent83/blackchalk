@@ -14,7 +14,20 @@ export default meta;
 type Story = StoryObj<typeof SketchToast>;
 
 export const Default: Story = {
-  render: () => <SketchToast message="Changes saved." visible onClose={() => {}} />,
+  render: () => {
+    const Demo = () => {
+      const [visible, setVisible] = useState(true);
+      return (
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: space[4] }}>
+          <SketchButton size="sm" variant="secondary" onClick={() => setVisible(true)}>
+            Show toast
+          </SketchButton>
+          <SketchToast message="Changes saved." visible={visible} onClose={() => setVisible(false)} />
+        </div>
+      );
+    };
+    return <Demo />;
+  },
 };
 
 export const Triggered: Story = {

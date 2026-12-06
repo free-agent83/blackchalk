@@ -39,6 +39,13 @@ describe("SketchNumberInput", () => {
     expect(spin().getAttribute("aria-valuemax")).toBe("100");
   });
 
+  it("ignores letters while typing", async () => {
+    const user = userEvent.setup();
+    render(<SketchNumberInput aria-label="Seats" />);
+    await user.type(spin(), "1a2b");
+    expect(spin().value).toBe("12");
+  });
+
   it("keeps decimal steps exact", async () => {
     render(<SketchNumberInput aria-label="Rate" defaultValue={0.2} step={0.1} />);
     await userEvent.click(spin());

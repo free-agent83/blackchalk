@@ -11,7 +11,7 @@
 import { forwardRef } from "react";
 import { useSketchBox } from "../_rough/useSketchBox";
 import { fillUnder } from "../_rough/drawnSurface";
-import { colors, strokes, roughness } from "../tokens";
+import { colors, space, strokes, roughness } from "../tokens";
 import { ChartFrame, ChartLegend, ChartPoint, PAD, SERIES_FILLS, SVG_FONT, axisTicks, measureLabels, minDrawable, summarise, svgOf, svgText, useDataKey, valueToY, visibleLabels, type ChartBaseProps } from "./_chart";
 
 export interface SketchStackedBarDatum {
@@ -120,7 +120,27 @@ export const SketchStackedBarChart = forwardRef<HTMLDivElement, SketchStackedBar
         <svg {...svgProps} style={{ ...svgProps.style, ...SVG_FONT, position: "absolute" }} />
         {tooltip &&
           data.map((d, i) => (
-            <ChartPoint key={`${d.label}-${i}`} x={PAD.left + i * slotW} y={PAD.top} w={slotW} h={chartH} label={describe(d, totals[i])} />
+            <ChartPoint
+              key={`${d.label}-${i}`}
+              x={PAD.left + i * slotW}
+              y={PAD.top}
+              w={slotW}
+              h={chartH}
+              side="right"
+              label={describe(d, totals[i])}
+              content={
+                <span style={{ display: "grid", gap: space[1] }}>
+                  <strong>
+                    {d.label}: {formatValue(totals[i])}
+                  </strong>
+                  {d.segments.map((v, j) => (
+                    <span key={j}>
+                      {names[j]} {formatValue(v)}
+                    </span>
+                  ))}
+                </span>
+              }
+            />
           ))}
       </div>
       {showLegend && count > 0 && <ChartLegend items={names.map((label, i) => ({ label, fill: SERIES_FILLS[i % SERIES_FILLS.length] }))} />}

@@ -27,33 +27,29 @@ const DialogBody = ({ onClose }: { onClose: () => void }) => (
   </div>
 );
 
+/** A reopen button beside the dialog, so every story can be closed and opened again. */
+function Demo({ initiallyOpen, modal }: { initiallyOpen?: boolean; modal?: boolean }) {
+  const [open, setOpen] = useState(!!initiallyOpen);
+  return (
+    <>
+      <SketchButton onClick={() => setOpen(true)}>Open dialog</SketchButton>
+      <SketchDialog open={open} onOpenChange={setOpen} modal={modal} aria-label="Delete item">
+        <DialogBody onClose={() => setOpen(false)} />
+      </SketchDialog>
+    </>
+  );
+}
+
 export const Open: Story = {
-  render: () => (
-    <SketchDialog open>
-      <DialogBody onClose={() => {}} />
-    </SketchDialog>
-  ),
+  render: () => <Demo initiallyOpen />,
 };
 
+/** Controlled: the button opens it; Cancel, Delete and Escape close it. */
 export const Toggleable: Story = {
-  render: () => {
-    const [open, setOpen] = useState(false);
-    return (
-      <>
-        <SketchButton onClick={() => setOpen(true)}>Open dialog</SketchButton>
-        <SketchDialog open={open}>
-          <DialogBody onClose={() => setOpen(false)} />
-        </SketchDialog>
-      </>
-    );
-  },
+  render: () => <Demo />,
 };
 
-/** `modal` blocks the page and closes on an outside click. */
+/** `modal` blocks the page, freezes its scroll and closes on an outside click. */
 export const Modal: Story = {
-  render: () => (
-    <SketchDialog defaultOpen modal aria-label="Delete item">
-      <DialogBody onClose={() => {}} />
-    </SketchDialog>
-  ),
+  render: () => <Demo initiallyOpen modal />,
 };

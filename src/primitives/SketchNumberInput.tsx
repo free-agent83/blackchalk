@@ -69,6 +69,9 @@ const decimals = (n: number) => {
   return Math.max(0, (mantissa.split(".")[1]?.length ?? 0) - Number(exponent ?? 0));
 };
 
+/** Text that is, or could become, a number while it is being typed. */
+const NUMBERISH = /^[-+−]?[\d\s.,]*$/;
+
 /* @__PURE__ */
 export const SketchNumberInput = forwardRef<HTMLInputElement, SketchNumberInputProps>(function SketchNumberInput(
   {
@@ -211,8 +214,10 @@ export const SketchNumberInput = forwardRef<HTMLInputElement, SketchNumberInputP
           data-invalid={invalid ? "" : undefined}
           data-disabled={disabled ? "" : undefined}
           onChange={(e: ChangeEvent<HTMLInputElement>) => {
-            onChange?.(e);
             const next = e.target.value;
+            // Only what could become a number gets in: digits, one sign, separators.
+            if (!NUMBERISH.test(next)) return;
+            onChange?.(e);
             setTyped(next);
             const parsed = read(next);
             if (parsed === null || (parsed !== undefined && inRange(parsed))) commit(parsed);

@@ -50,41 +50,33 @@ export const Default: Story = {
  * A bottom sheet opened inside the phone slides up the phone's screen, not the page: the frame
  * is the portal target for every overlay inside it.
  */
-export const WithBottomSheet: Story = {
-  render: function WithBottomSheet() {
-    const [open, setOpen] = useState(false);
-    return (
-      <SketchPhoneFrame aria-label="Phone with a filter sheet" height={700}>
-        <div style={{ display: "grid", gap: space[3] }}>
-          <SketchSearchInput aria-label="Search tasks" placeholder="Search tasks…" />
-          <SketchButton variant="primary" onClick={() => setOpen(true)}>Filters</SketchButton>
-          <Screen />
+function SheetDemo({ initiallyOpen }: { initiallyOpen?: boolean }) {
+  const [open, setOpen] = useState(!!initiallyOpen);
+  return (
+    <SketchPhoneFrame aria-label="Phone with a filter sheet" height={700}>
+      <div style={{ display: "grid", gap: space[3] }}>
+        <SketchSearchInput aria-label="Search tasks" placeholder="Search tasks…" />
+        <SketchButton variant="primary" onClick={() => setOpen(true)}>Filters</SketchButton>
+        <Screen />
+      </div>
+      <SketchDrawer open={open} onOpenChange={setOpen} side="bottom" size={360} title="Filters" lockScroll={false}>
+        <div style={{ display: "grid", gap: space[3], padding: space[4] }}>
+          <SketchText variant="label">Status</SketchText>
+          <SketchFilterBar filters={[{ label: "Open", active: true }, { label: "In review" }, { label: "Done" }]} />
+          <SketchButton variant="primary" onClick={() => setOpen(false)}>Show 12 tasks</SketchButton>
         </div>
-        <SketchDrawer open={open} onClose={() => setOpen(false)} side="bottom" size={360} title="Filters" lockScroll={false}>
-          <div style={{ display: "grid", gap: space[3], padding: space[4] }}>
-            <SketchText variant="label">Status</SketchText>
-            <SketchFilterBar filters={[{ label: "Open", active: true }, { label: "In review" }, { label: "Done" }]} />
-            <SketchButton variant="primary" onClick={() => setOpen(false)}>Show 12 tasks</SketchButton>
-          </div>
-        </SketchDrawer>
-      </SketchPhoneFrame>
-    );
-  },
+      </SketchDrawer>
+    </SketchPhoneFrame>
+  );
+}
+
+export const WithBottomSheet: Story = {
+  render: () => <SheetDemo />,
 };
 
 /** The same sheet, already open: it covers the phone's screen and nothing outside it. */
 export const BottomSheetOpen: Story = {
-  render: () => (
-    <SketchPhoneFrame aria-label="Phone with an open filter sheet" height={700}>
-      <Screen />
-      <SketchDrawer defaultOpen side="bottom" size={320} title="Filters" lockScroll={false}>
-        <div style={{ display: "grid", gap: space[3], padding: space[4] }}>
-          <SketchText variant="label">Status</SketchText>
-          <SketchButton variant="primary">Show 12 tasks</SketchButton>
-        </div>
-      </SketchDrawer>
-    </SketchPhoneFrame>
-  ),
+  render: () => <SheetDemo initiallyOpen />,
 };
 
 /** `height="auto"` fits the content instead of a phone's height, for a short screen in a page. */

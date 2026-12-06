@@ -200,14 +200,25 @@
   pointer-events: auto;
 }
 
-/* Hover affordance — raw opacity dim, no transition. */
-.sketch-interactive:not([disabled]):hover {
-  opacity: 0.75;
+/* Hover affordance — raw opacity dim, no transition. `!important` because components set their
+ * own opacity inline (for the disabled look), which would otherwise always win. */
+.sketch-interactive:not([disabled]):not([data-disabled]):hover {
+  opacity: 0.75 !important;
 }
 
 /* Primary button has a dark fill — a gentler dim so the shift isn't jarring. */
-.sketch-btn-primary:not([disabled]):hover {
-  opacity: 0.88;
+.sketch-btn-primary:not([disabled]):not([data-disabled]):hover {
+  opacity: 0.88 !important;
+}
+
+/* A switch's label clicks the switch, so hovering it shows the switch's hover too. */
+label:hover > .sketch-toggle-track.sketch-interactive {
+  opacity: 0.75;
+}
+
+/* Pressed: the control sinks a pixel while held. `translate` composes with any motion transform. */
+.sketch-interactive:not([disabled]):not([data-disabled]):active {
+  translate: 0 1px;
 }
 
 .sketch-field {

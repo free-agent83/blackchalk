@@ -124,12 +124,14 @@ interface PointProps {
   h: number;
   /** The tooltip text, also the point's accessible name. */
   label: string;
-  side?: "top" | "bottom";
+  /** What the tooltip shows, when it should differ from the one-line `label` (several lines, say). */
+  content?: ReactNode;
+  side?: "top" | "bottom" | "left" | "right";
 }
 
 /** A point of the chart: reachable by Tab, showing its value in a tooltip on hover and on focus. */
-export const ChartPoint = ({ x, y, w, h, label, side = "top" }: PointProps) => (
-  <SketchTooltip content={label} side={side}>
+export const ChartPoint = ({ x, y, w, h, label, content, side = "top" }: PointProps) => (
+  <SketchTooltip content={content ?? label} side={side}>
     <span
       role="img"
       tabIndex={0}

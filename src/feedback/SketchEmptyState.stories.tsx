@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { SketchEmptyState } from "./SketchEmptyState";
 import { SketchButton } from "../primitives";
+import { SketchToaster, toast } from "./SketchToast";
 
 const meta: Meta<typeof SketchEmptyState> = {
   title: "Feedback/SketchEmptyState",
@@ -14,9 +15,10 @@ export const Default: Story = {
     <SketchEmptyState
       title="No sketches yet"
       description="Create your first sketch to start prototyping."
-      action={<SketchButton>New sketch</SketchButton>}
+      action={<SketchButton onClick={() => toast("Sketch created")}>New sketch</SketchButton>}
     />
   ),
+  decorators: [(Story) => (<><Story /><SketchToaster /></>)],
 };
 
 export const NoResults: Story = {
