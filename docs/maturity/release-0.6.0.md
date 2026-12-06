@@ -1,4 +1,4 @@
-# blackchalk 0.6.0: release notes (draft, awaiting owner approval to publish)
+# blackchalk 0.6.0: release notes (approved 2026-12-06)
 
 **Summary:** every component now behaves like the element it renders, so blackchalk can carry a
 real product's screens: forms that work with react-hook-form, menus and popovers that stay on screen,

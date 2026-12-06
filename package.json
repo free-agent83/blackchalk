@@ -1,6 +1,6 @@
 {
   "name": "blackchalk",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Hand-drawn, monochrome React UI components built on rough.js.",
   "type": "module",
   "license": "MIT",
