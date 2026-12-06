@@ -1,137 +1,150 @@
 /**
- * Hover/focus-triggered floating text callout above its trigger child, linked via `aria-describedby`.
- * Not for a persistent or timed notification, use SketchAlert or SketchToast instead.
- * `content` is the tooltip text; `children` is the single trigger element it wraps.
+ * Hover/focus-triggered floating text callout beside its trigger child, linked to it via
+ * `aria-describedby`. It shows after a short hover delay or at once on keyboard focus, hides on
+ * leave, blur, Escape or a click, and flips to the other side when there is no room.
+ * `content` is the tooltip text; `children` is the single trigger element it wraps (it gets
+ * the ref and handlers, so use a SketchButton or another element that forwards them; text or
+ * a fragment is wrapped in a focusable span).
+ *
+ *   <SketchTooltip content="Saves your changes" side="bottom"><SketchButton>Save</SketchButton></SketchTooltip>
+ *
+ * Wrap a screen in `SketchTooltipProvider` to set one delay for every tooltip and to skip the
+ * delay when moving between neighbours; without it each tooltip brings its own.
+ * Not for a persistent or timed notification (SketchAlert, SketchToast), nor for anything
+ * interactive (SketchPopover).
  */
-import {
-  useState,
-  useRef,
-  useEffect,
-  useId,
-  cloneElement,
-  isValidElement,
-  type KeyboardEvent,
-  type ReactElement,
-  type ReactNode,
-} from "react";
-import { AnimatePresence, motion } from "motion/react";
-import { sketchSvg } from "../_rough/sketchSvg";
-import { colors, fills, strokes, roughness, space, typography } from "../tokens";
-import { sketchPanelSpring } from "../animations";
+import { createContext, forwardRef, isValidElement, useContext, useMemo, type ComponentPropsWithoutRef, type ReactElement, type ReactNode } from "react";
+import { Tooltip } from "../_behaviour";
+import { floatingZIndex } from "../_behaviour/layers";
+import { useResolvedPortalContainer } from "../_portal/PortalContainerContext";
+import { PortalThemeScope } from "../theme/PortalThemeScope";
+import { useSketchBox, mergeRefs } from "../_rough/useSketchBox";
+import { colors, fills, roughness, space, strokes, typography } from "../tokens";
 
-interface SketchTooltipProps {
-  content: string;
-  children: ReactNode;
+const InProviderContext = createContext(false);
+
+export interface SketchTooltipProviderProps {
+  /** Milliseconds a hover waits before a tooltip opens. Default 400. */
+  delayDuration?: number;
+  /** After one tooltip, how long moving to another opens it at once. Default 300. */
+  skipDelayDuration?: number;
+  children?: ReactNode;
 }
 
-export const SketchTooltip = ({ content, children }: SketchTooltipProps) => {
-  const tooltipId = `sketch-tooltip-${useId().replace(/:/g, "")}`;
-  const [visible, setVisible] = useState(false);
-  const timeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const svgRef = useRef<SVGSVGElement>(null);
-  const [size, setSize] = useState({ w: 0, h: 0 });
+export const SketchTooltipProvider = ({ delayDuration = 400, skipDelayDuration = 300, children }: SketchTooltipProviderProps) => (
+  <InProviderContext.Provider value>
+    <Tooltip.Provider delayDuration={delayDuration} skipDelayDuration={skipDelayDuration}>
+      {children}
+    </Tooltip.Provider>
+  </InProviderContext.Provider>
+);
 
-  const showTip = () => {
-    clearTimeout(timeoutRef.current);
-    setVisible(true);
-  };
+export interface SketchTooltipProps extends Omit<ComponentPropsWithoutRef<"div">, "content" | "dir"> {
+  /** The tooltip text. */
+  content: ReactNode;
+  /** The trigger. */
+  children: ReactNode;
+  /** Which side of the trigger to show on. It flips when there is no room. Default "top". */
+  side?: "top" | "right" | "bottom" | "left";
+  /** Alignment against the trigger. Default "center". */
+  align?: "start" | "center" | "end";
+  /** Gap between trigger and tooltip, in px. Default 8. */
+  sideOffset?: number;
+  /** Hover delay in ms. Default 400, or the provider's. */
+  delayDuration?: number;
+  /** Controlled open state. */
+  open?: boolean;
+  /** Initial open state when uncontrolled. */
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  /** Portal target; defaults to the nearest SketchPortalProvider, then document.body. */
+  container?: Element | null;
+}
 
-  const hideTip = () => {
-    timeoutRef.current = setTimeout(() => setVisible(false), 100);
-  };
-
-  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (e.key === "Escape" && visible) {
-      clearTimeout(timeoutRef.current);
-      setVisible(false);
-    }
-  };
-
-  // Associate the description with the actual trigger element when possible.
-  const describedChild =
-    isValidElement(children) && visible
-      ? cloneElement(children as ReactElement<{ "aria-describedby"?: string }>, { "aria-describedby": tooltipId })
-      : children;
-
-  // Measure tooltip size
-  useEffect(() => {
-    if (!visible || !containerRef.current) return;
-    const ro = new ResizeObserver(([entry]) => {
-      const { width, height } = entry.contentRect;
-      setSize({ w: Math.round(width), h: Math.round(height) });
-    });
-    ro.observe(containerRef.current);
-    return () => ro.disconnect();
-  }, [visible]);
-
-  // Draw rough.js filled background
-  useEffect(() => {
-    const svg = svgRef.current;
-    if (!svg || size.w === 0 || size.h === 0) return;
-    svg.innerHTML = "";
-    const rc = sketchSvg(svg);
-    svg.appendChild(
-      rc.rectangle(2, 2, size.w - 4, size.h - 4, {
+/** The callout: an inked box drawn behind paper-coloured text. */
+const Callout = forwardRef<HTMLDivElement, ComponentPropsWithoutRef<"div">>(function Callout({ style, children, ...rest }, ref) {
+  const { boxRef, svgProps } = useSketchBox<HTMLDivElement>(
+    (rc, { w, h }) =>
+      rc.rectangle(2, 2, w - 4, h - 4, {
         roughness: roughness.interactive,
         fill: fills.strong,
         fillStyle: "solid",
         stroke: colors.fg,
         strokeWidth: strokes.surface,
-      })
-    );
-  }, [size.w, size.h, visible]);
-
+      }),
+    [],
+  );
+  const setRef = useMemo(() => mergeRefs(boxRef, ref), [boxRef, ref]);
   return (
     <div
-      onMouseEnter={showTip}
-      onMouseLeave={hideTip}
-      onFocus={showTip}
-      onBlur={hideTip}
-      onKeyDown={onKeyDown}
-      style={{ position: "relative", display: "inline-block" }}
+      ref={setRef}
+      {...rest}
+      style={{
+        position: "relative",
+        boxSizing: "border-box",
+        padding: `${space[1.5]} ${space[3]}`,
+        maxWidth: "min(24rem, var(--radix-tooltip-content-available-width))",
+        fontFamily: typography.fontFamily,
+        fontSize: typography.size.sm,
+        lineHeight: typography.leading.snug,
+        color: colors.bg,
+        zIndex: floatingZIndex,
+        ...style,
+      }}
     >
-      {describedChild}
-      <AnimatePresence>
-        {visible && (
-          <motion.div
-            ref={containerRef}
-            role="tooltip"
-            id={tooltipId}
-            initial={{ opacity: 0, x: "-50%", y: 5, scale: 0.92 }}
-            animate={{ opacity: 1, x: "-50%", y: 0, scale: 1 }}
-            exit={{ opacity: 0, x: "-50%", y: 3, scale: 0.96 }}
-            transition={sketchPanelSpring}
-            style={{
-              position: "absolute",
-              bottom: `calc(100% + ${space[2]})`,
-              left: "50%",
-              zIndex: 1000,
-              pointerEvents: "none",
-              transformOrigin: "bottom center",
-            }}
-          >
-            <svg
-              ref={svgRef}
-              width={size.w}
-              height={size.h}
-              style={{ position: "absolute", top: 0, left: 0, pointerEvents: "none" }}
-            />
-            <div
-              style={{
-                position: "relative",
-                padding: `${space[1.5]} ${space[3]}`,
-                whiteSpace: "nowrap",
-                fontSize: typography.size.sm,
-                fontFamily: "inherit",
-                color: colors.bg,
-              }}
-            >
-              {content}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <svg {...svgProps} />
+      <span style={{ position: "relative" }}>{children}</span>
     </div>
   );
-};
+});
+
+/* @__PURE__ */
+export const SketchTooltip = forwardRef<HTMLDivElement, SketchTooltipProps>(function SketchTooltip(
+  {
+    content,
+    children,
+    side = "top",
+    align = "center",
+    sideOffset = 8,
+    delayDuration,
+    open,
+    defaultOpen,
+    onOpenChange,
+    container,
+    ...rest
+  },
+  ref,
+) {
+  const inProvider = useContext(InProviderContext);
+  const target = useResolvedPortalContainer(container);
+  const tip = (
+    <Tooltip.Root open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange} delayDuration={delayDuration}>
+      <Tooltip.Trigger asChild>
+        {isValidElement(children) ? (
+          (children as ReactElement)
+        ) : (
+          <span tabIndex={0} style={{ display: "inline-block" }}>
+            {children}
+          </span>
+        )}
+      </Tooltip.Trigger>
+      <Tooltip.Portal container={target as HTMLElement | null}>
+        <PortalThemeScope>
+          <Tooltip.Content
+            asChild
+            side={side}
+            align={align}
+            sideOffset={sideOffset}
+            collisionPadding={8}
+            aria-label={typeof content === "string" ? content : undefined}
+          >
+            <Callout ref={ref} {...rest}>
+              {content}
+            </Callout>
+          </Tooltip.Content>
+        </PortalThemeScope>
+      </Tooltip.Portal>
+    </Tooltip.Root>
+  );
+  return inProvider ? tip : <Tooltip.Provider delayDuration={400} skipDelayDuration={300}>{tip}</Tooltip.Provider>;
+});

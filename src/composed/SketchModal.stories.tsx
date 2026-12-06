@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
-import { SketchModal } from "./SketchModal";
+import { SketchModal, SketchModalTitle, SketchModalDescription, SketchModalClose } from "./SketchModal";
 import { SketchButton } from "../primitives";
 import { space } from "../tokens";
 
@@ -72,4 +72,31 @@ export const NoTitle: Story = {
     };
     return <Wrapper />;
   },
+};
+
+/** The parts: a title that names the dialog, a description that describes it, a close button. */
+export const WithParts: Story = {
+  render: () => (
+    <SketchModal defaultOpen>
+      <SketchModalTitle>Invite a teammate</SketchModalTitle>
+      <SketchModalDescription>They will get an email with a link to join this workspace.</SketchModalDescription>
+      <div style={{ display: "flex", gap: space[2], justifyContent: "flex-end" }}>
+        <SketchModalClose>
+          <SketchButton>Cancel</SketchButton>
+        </SketchModalClose>
+        <SketchModalClose>
+          <SketchButton variant="primary">Send invite</SketchButton>
+        </SketchModalClose>
+      </div>
+    </SketchModal>
+  ),
+};
+
+/** Uncontrolled: it opens from its own `trigger`, and focus returns to it on close. */
+export const WithTrigger: Story = {
+  render: () => (
+    <SketchModal trigger={<SketchButton>Open modal</SketchButton>} title="Opened from a trigger">
+      <p style={{ marginTop: 0 }}>Press Escape or the close button, and focus goes back to the trigger.</p>
+    </SketchModal>
+  ),
 };

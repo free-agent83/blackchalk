@@ -72,6 +72,21 @@ export const WithBottomSheet: Story = {
   },
 };
 
+/** The same sheet, already open: it covers the phone's screen and nothing outside it. */
+export const BottomSheetOpen: Story = {
+  render: () => (
+    <SketchPhoneFrame aria-label="Phone with an open filter sheet" height={700}>
+      <Screen />
+      <SketchDrawer defaultOpen side="bottom" size={320} title="Filters" lockScroll={false}>
+        <div style={{ display: "grid", gap: space[3], padding: space[4] }}>
+          <SketchText variant="label">Shape</SketchText>
+          <SketchButton variant="primary">Show 39 stones</SketchButton>
+        </div>
+      </SketchDrawer>
+    </SketchPhoneFrame>
+  ),
+};
+
 /** `height="auto"` fits the content instead of a phone's height, for a short screen in a page. */
 export const FitsContent: Story = {
   render: () => (

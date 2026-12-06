@@ -1,81 +1,61 @@
-import type { ReactNode } from "react";
-import { createPortal } from "react-dom";
-import { AnimatePresence, motion } from "motion/react";
+/**
+ * Low-level dialog shell: a centred, drawn panel over the page, with no dimmed backdrop. It is
+ * non-modal by default (the page behind stays live and a click outside does not close it);
+ * pass `modal` to block the page and close on an outside click. Escape closes it either way.
+ * Open it with `open` (controlled), `defaultOpen` plus a `trigger`, and listen with
+ * `onOpenChange`. Name it with `aria-label`, or with a `SketchModalTitle` inside.
+ * Not for a blocking question with a dimmed backdrop (SketchModal) or an edge-anchored panel
+ * (SketchDrawer).
+ */
+import { forwardRef, type ComponentPropsWithoutRef, type ReactElement, type ReactNode } from "react";
+import { SketchDialogLayer } from "../_behaviour/SketchDialogLayer";
 import { SketchCard } from "./SketchCard";
-import { sketchPanelSpring } from "../animations";
-import { PortalThemeScope } from "../theme/PortalThemeScope";
-import { useResolvedPortalContainer } from "../_portal/PortalContainerContext";
 
-interface SketchDialogProps {
+export interface SketchDialogProps extends Omit<ComponentPropsWithoutRef<"div">, "title" | "dir"> {
+  /** Controlled open state. */
   open?: boolean;
-  children?: ReactNode;
-  className?: string;
-  style?: React.CSSProperties;
+  /** Initial open state when uncontrolled. */
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  /** Called when it closes (Escape, an outside click when modal, a close button). */
+  onClose?: () => void;
+  /** One element that opens it, usually a SketchButton. */
+  trigger?: ReactElement;
+  /** Block the page behind and close on an outside click. Default false. */
+  modal?: boolean;
   /**
    * Element the dialog portals into. Defaults to `document.body` (or the nearest
-   * `SketchPortalProvider`). Pass an element inside a shadow root to keep the
-   * dialog within an embed's stylesheet scope.
+   * `SketchPortalProvider`). Pass an element inside a shadow root to keep the dialog within an
+   * embed's stylesheet scope.
    */
   container?: Element | null;
-  /** Accessible name for the dialog (or use aria-labelledby). */
-  "aria-label"?: string;
-  "aria-labelledby"?: string;
+  /** Freeze the page's scroll while open. Only matters with `modal`. Default true. */
+  lockScroll?: boolean;
+  children?: ReactNode;
 }
 
-/**
- * Low-level non-modal dialog shell: a centred, click-through (pointer-events:none
- * backdrop) panel. It carries `role="dialog"` and a label, but does NOT trap focus
- * or lock scroll — for a true modal with focus management use SketchModal.
- */
-export const SketchDialog = ({
-  open,
-  children,
-  className,
-  style,
-  container,
-  "aria-label": ariaLabel,
-  "aria-labelledby": ariaLabelledby,
-}: SketchDialogProps) => {
-  const target = useResolvedPortalContainer(container);
-  if (!target) return null;
-  return createPortal(
-    <PortalThemeScope>
-    <AnimatePresence>
-      {open && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          style={{
-            position: "fixed",
-            inset: 0,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            zIndex: 9998,
-            pointerEvents: "none",
-            fontFamily: "inherit",
-          }}
-        >
-          <motion.div
-            role="dialog"
-            aria-label={ariaLabel}
-            aria-labelledby={ariaLabelledby}
-            initial={{ opacity: 0, y: 18, scale: 0.92, rotate: -0.4 }}
-            animate={{ opacity: 1, y: 0, scale: 1, rotate: 0 }}
-            exit={{ opacity: 0, y: 10, scale: 0.96 }}
-            transition={sketchPanelSpring}
-            className={className}
-            style={{ pointerEvents: "auto", ...style }}
-          >
-            <SketchCard surface padding={0}>
-              {children}
-            </SketchCard>
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
-    </PortalThemeScope>,
-    target,
+/* @__PURE__ */
+export const SketchDialog = forwardRef<HTMLDivElement, SketchDialogProps>(function SketchDialog(
+  { modal = false, children, ...rest },
+  ref,
+) {
+  return (
+    <SketchDialogLayer
+      ref={ref}
+      modal={modal}
+      backdrop={false}
+      zIndex={9998}
+      panelStyle={{ inset: 0, margin: "auto", width: "fit-content", height: "fit-content", maxWidth: "90vw" }}
+      panelMotion={{
+        initial: { opacity: 0, y: 18, scale: 0.92, rotate: -0.4 },
+        animate: { opacity: 1, y: 0, scale: 1, rotate: 0 },
+        exit: { opacity: 0, y: 10, scale: 0.96 },
+      }}
+      {...rest}
+    >
+      <SketchCard surface padding={0}>
+        {children}
+      </SketchCard>
+    </SketchDialogLayer>
   );
-};
+});

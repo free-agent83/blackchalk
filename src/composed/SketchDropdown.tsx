@@ -1,162 +1,99 @@
-import { useState, useRef, useEffect, type KeyboardEvent, type ReactNode } from "react";
-import { AnimatePresence, motion } from "motion/react";
-import { sketchSvg } from "../_rough/sketchSvg";
-import { colors, strokes, roughness, space } from "../tokens";
-import { sketchPanelSpring } from "../animations";
-import { useKeyboardFocus } from "../_focus/useKeyboardFocus";
-import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
+/**
+ * Click-triggered menu anchored to any trigger element: the simple wrapper over the
+ * SketchDropdownMenu parts, for a short list of plain actions.
+ *
+ *   <SketchDropdown aria-label="Options" trigger={<SketchButton>Options</SketchButton>}>
+ *     <SketchDropdownMenuItem onSelect={edit}>Edit</SketchDropdownMenuItem>
+ *     <SketchDropdownMenuItem onSelect={remove}>Delete</SketchDropdownMenuItem>
+ *   </SketchDropdown>
+ *
+ * Children are menu entries (the SketchDropdownMenu parts). A SketchListItem with an `onClick`
+ * is still accepted and becomes an item. It opens on click, Enter, Space or ArrowDown, moves
+ * with the arrow keys, and closes on a choice, Escape or an outside click, returning focus to
+ * the trigger. Use the parts directly for submenus, checkbox or radio items, shortcuts and
+ * labels.
+ * Not for choosing a form value (SketchSelect, SketchCombobox) or arbitrary panel content
+ * (SketchPopover).
+ */
+import { Children, isValidElement, type ReactElement, type ReactNode } from "react";
+import {
+  SketchDropdownMenu,
+  SketchDropdownMenuTrigger,
+  SketchDropdownMenuContent,
+  SketchDropdownMenuItem,
+} from "./SketchDropdownMenu";
+import { SketchListItem } from "./SketchListItem";
+import { colors, typography } from "../tokens";
 
-interface SketchDropdownProps {
+export interface SketchDropdownProps {
+  /** What opens the menu. An element (a SketchButton) is used as is; anything else is wrapped in a button. */
   trigger: ReactNode;
   children: ReactNode;
   /** Accessible name for the trigger (e.g. when it's an icon). */
   "aria-label"?: string;
+  /** Controlled open state. */
+  open?: boolean;
+  /** Initial open state when uncontrolled. */
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  /** Which side of the trigger to open on. Default "bottom". */
+  side?: "top" | "right" | "bottom" | "left";
+  /** Alignment against the trigger. Default "start". */
+  align?: "start" | "center" | "end";
+  /** Portal target; defaults to the nearest SketchPortalProvider, then document.body. */
+  container?: Element | null;
 }
 
-function RoughFilledCard({ children, style }: { children: ReactNode; style?: React.CSSProperties }) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const svgRef = useRef<SVGSVGElement>(null);
-  const [size, setSize] = useState({ w: 0, h: 0 });
-
-  useEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
-    const ro = new ResizeObserver(([entry]) => {
-      const { width, height } = entry.contentRect;
-      setSize({ w: Math.round(width), h: Math.round(height) });
-    });
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-
-  useEffect(() => {
-    const svg = svgRef.current;
-    if (!svg || size.w === 0 || size.h === 0) return;
-    svg.innerHTML = "";
-    const rc = sketchSvg(svg);
-    // White solid fill with rough edges
-    svg.appendChild(
-      rc.rectangle(2, 2, size.w - 4, size.h - 4, {
-        roughness: roughness.interactive,
-        fill: colors.bg,
-        fillStyle: "solid",
-        stroke: colors.border,
-        strokeWidth: strokes.surface,
-      })
+/** The pre-0.6 menu entries were SketchListItems with an `onClick`; keep them working. */
+const asItem = (child: ReactNode): ReactNode => {
+  if (isValidElement(child) && child.type === SketchListItem) {
+    const { onClick, children } = child.props as { onClick?: () => void; children?: ReactNode };
+    return (
+      <SketchDropdownMenuItem key={child.key} onSelect={() => onClick?.()}>
+        {children}
+      </SketchDropdownMenuItem>
     );
-  }, [size.w, size.h]);
-
-  return (
-    <div ref={containerRef} style={{ position: "relative", ...style }}>
-      <svg
-        ref={svgRef}
-        width={size.w}
-        height={size.h}
-        style={{ position: "absolute", top: 0, left: 0, pointerEvents: "none" }}
-      />
-      <div style={{ position: "relative" }}>{children}</div>
-    </div>
-  );
-}
-
-export const SketchDropdown = ({ trigger, children, "aria-label": ariaLabel }: SketchDropdownProps) => {
-  const [open, setOpen] = useState(false);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const triggerRef = useRef<HTMLDivElement>(null);
-  const { keyboardFocus, focusBind, revealFocus } = useKeyboardFocus();
-
-  useEffect(() => {
-    if (!open) return;
-    const handleClick = (e: MouseEvent) => {
-      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
-        setOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", handleClick);
-    return () => document.removeEventListener("mousedown", handleClick);
-  }, [open]);
-
-  const close = (refocus = true) => {
-    setOpen(false);
-    if (refocus) triggerRef.current?.focus();
-  };
-
-  const onTriggerKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    revealFocus();
-    if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      setOpen((v) => !v);
-    } else if (e.key === "ArrowDown") {
-      e.preventDefault();
-      setOpen(true);
-    } else if (e.key === "Escape" && open) {
-      e.preventDefault();
-      close();
-    }
-  };
-
-  return (
-    <div ref={containerRef} style={{ position: "relative", display: "inline-block" }}>
-      <div
-        ref={triggerRef}
-        className="sketch-interactive"
-        role="button"
-        tabIndex={0}
-        aria-haspopup="menu"
-        aria-expanded={open}
-        aria-label={ariaLabel}
-        onClick={() => setOpen((v) => !v)}
-        onKeyDown={onTriggerKeyDown}
-        {...focusBind}
-        style={{ position: "relative", cursor: "pointer", outline: "none" }}
-      >
-        <SketchFocusHalo visible={keyboardFocus} overhang={3} />
-        {/* The outer div is the single interactive trigger. Render the supplied
-            trigger content as inert presentation so any focusable control inside
-            it (e.g. a SketchButton's real <button>) is removed from the tab order
-            and a11y tree — otherwise axe flags nested-interactive controls. */}
-        <span inert style={{ display: "contents" }}>
-          {trigger}
-        </span>
-      </div>
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            initial={{ opacity: 0, y: -6, scaleY: 0.94 }}
-            animate={{ opacity: 1, y: 0, scaleY: 1 }}
-            exit={{ opacity: 0, y: -4, scaleY: 0.96 }}
-            transition={sketchPanelSpring}
-            style={{
-              position: "absolute",
-              top: `calc(100% + ${space[1]})`,
-              left: 0,
-              zIndex: 1000,
-              minWidth: 160,
-              transformOrigin: "top center",
-            }}
-          >
-            <RoughFilledCard style={{ padding: `${space[1.5]} 0` }}>
-              <div
-                role="menu"
-                onClick={() => setOpen(false)}
-                onKeyDown={(e) => {
-                  if (e.key === "Escape") {
-                    e.preventDefault();
-                    close();
-                  }
-                }}
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  fontFamily: "inherit",
-                }}
-              >
-                {children}
-              </div>
-            </RoughFilledCard>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
-  );
+  }
+  return child;
 };
+
+export const SketchDropdown = ({
+  trigger,
+  children,
+  "aria-label": ariaLabel,
+  open,
+  defaultOpen,
+  onOpenChange,
+  side,
+  align,
+  container,
+}: SketchDropdownProps) => (
+  <SketchDropdownMenu open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange}>
+    <SketchDropdownMenuTrigger aria-label={ariaLabel}>
+      {isValidElement(trigger) ? (
+        (trigger as ReactElement)
+      ) : (
+        // A bare string or fragment still needs a real button to carry the menu's keys.
+        // eslint-disable-next-line no-restricted-syntax
+        <button
+          type="button"
+          className="sketch-interactive sketch-kb-focus"
+          style={{
+            cursor: "pointer",
+            border: "none",
+            background: "none",
+            padding: 0,
+            fontFamily: "inherit",
+            fontSize: typography.size.md,
+            color: colors.fg,
+          }}
+        >
+          {trigger}
+        </button>
+      )}
+    </SketchDropdownMenuTrigger>
+    <SketchDropdownMenuContent side={side} align={align} container={container}>
+      {Children.map(children, asItem)}
+    </SketchDropdownMenuContent>
+  </SketchDropdownMenu>
+);

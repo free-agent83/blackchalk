@@ -48,3 +48,12 @@ export const Toggleable: Story = {
     );
   },
 };
+
+/** `modal` blocks the page and closes on an outside click. */
+export const Modal: Story = {
+  render: () => (
+    <SketchDialog defaultOpen modal aria-label="Delete item">
+      <DialogBody onClose={() => {}} />
+    </SketchDialog>
+  ),
+};
