@@ -49,8 +49,9 @@ export interface SketchSidebarProps extends Omit<ComponentPropsWithoutRef<"nav">
   onValueChange?: (value: string) => void;
 }
 
-function resolveIcon(icon: ReactNode | IconName): ReactNode {
-  if (typeof icon === "string") return <SketchIcon name={icon as IconName} size={16} />;
+/** A named icon is drawn at the row's control size, so it sits in scale with the label. */
+function resolveIcon(icon: ReactNode | IconName, size: SketchSidebarSize): ReactNode {
+  if (typeof icon === "string") return <SketchIcon name={icon as IconName} size={size} />;
   return icon;
 }
 
@@ -143,7 +144,7 @@ function SidebarRow({ item, depth, size, collapsed, isActive, select }: RowProps
         {interactive && <SketchFocusHalo overhang={2} />}
         {item.icon && (
           <span aria-hidden={collapsed ? true : undefined} style={{ position: "relative", display: "flex", flexShrink: 0, zIndex: 1 }}>
-            {resolveIcon(item.icon)}
+            {resolveIcon(item.icon, size)}
           </span>
         )}
         {!item.icon && collapsed && (

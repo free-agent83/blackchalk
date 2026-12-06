@@ -1,9 +1,10 @@
 /**
  * Open state for a disclosure that can be controlled (`open`) or uncontrolled (`defaultOpen`),
- * per docs/contract.md section 3. `onClose` is the older convenience callback some overlays
- * keep for 0.x: it fires alongside `onOpenChange(false)`.
+ * per docs/contract.md section 3. A thin layer over `useControllable`: `onClose` is the older
+ * convenience callback some overlays keep for 0.x, fired alongside `onOpenChange(false)`.
  */
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useRef } from "react";
+import { useControllable } from "../_util/useControllable";
 
 export interface OpenStateProps {
   open?: boolean;
@@ -13,16 +14,13 @@ export interface OpenStateProps {
 }
 
 export function useOpenState({ open, defaultOpen = false, onOpenChange, onClose }: OpenStateProps) {
-  const [internal, setInternal] = useState(defaultOpen);
-  const controlled = open !== undefined;
   // Read through a ref so a fresh inline handler never changes the setter's identity.
-  const latest = useRef({ controlled, onOpenChange, onClose });
-  latest.current = { controlled, onOpenChange, onClose };
-  const setOpen = useCallback((next: boolean) => {
-    const { controlled: c, onOpenChange: change, onClose: close } = latest.current;
-    if (!c) setInternal(next);
-    change?.(next);
-    if (!next) close?.();
+  const latest = useRef({ onOpenChange, onClose });
+  latest.current = { onOpenChange, onClose };
+  const report = useCallback((next: boolean) => {
+    latest.current.onOpenChange?.(next);
+    if (!next) latest.current.onClose?.();
   }, []);
-  return [controlled ? open : internal, setOpen] as const;
+  const [current, setOpen] = useControllable(open, defaultOpen, report);
+  return [current, setOpen] as const;
 }

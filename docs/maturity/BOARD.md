@@ -24,7 +24,7 @@ merged.
 | P2-E display + feedback | SketchCard, SketchText, SketchOutline, SketchShape, SketchIcon, SketchDivider, SketchVerticalDivider, SketchBadge, SketchAvatar, SketchList, SketchListItem, SketchTable (contract only), SketchProgress, SketchSpinner, SketchSkeleton, SketchImagePlaceholder, SketchAlert, SketchToast, SketchEmptyState, SketchMetricTile, SketchButtonGroup, SketchThemeToggle, SketchPaper | merged `256b8e8` |
 | P2-F layout, charts, commerce | everything in `layout/`, `patterns/`, `charts/`, `ecommerce/` | running (p2f-rest) |
 
-| P2-G cleanup (orchestrator) | One controllable-state hook: fold `_util/useControllable`, `_behaviour/useOpenState` and `_forms/helpers` together; sidebar icons follow control size (16px reads small beside 24px labels) | todo |
+| P2-G cleanup (orchestrator) | One controllable-state hook: fold `_util/useControllable`, `_behaviour/useOpenState` and `_forms/helpers` together; sidebar icons follow control size (16px reads small beside 24px labels) | merged |
 
 ## Phase 3+: see PLAN.md section 4. Tickets are cut when phase 2 lands.
 
