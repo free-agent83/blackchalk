@@ -1,5 +1,11 @@
 export { SketchTable } from "./SketchTable";
-export type { SketchTableProps, SketchTableColumn } from "./SketchTable";
+export type {
+  SketchTableProps,
+  SketchTableColumn,
+  SketchTableRowKey,
+  SketchTableSort,
+  SketchTableSortDirection,
+} from "./SketchTable";
 export { SketchSidebar } from "./SketchSidebar";
 export type { SketchSidebarProps, SketchSidebarItem, SketchSidebarSize } from "./SketchSidebar";
 export { SketchNavBar } from "./SketchNavBar";
@@ -219,3 +225,25 @@ export type {
 } from "./SketchInputGroup";
 export { SketchFileUpload } from "./SketchFileUpload";
 export type { SketchFileUploadProps, SketchFileUploadSize, SketchFileRejection } from "./SketchFileUpload";
+export {
+  SketchCommand,
+  SketchCommandInput,
+  SketchCommandList,
+  SketchCommandGroup,
+  SketchCommandItem,
+  SketchCommandEmpty,
+  SketchCommandSeparator,
+  SketchCommandDialog,
+} from "./SketchCommand";
+export type {
+  SketchCommandProps,
+  SketchCommandSize,
+  SketchCommandSearchable,
+  SketchCommandInputProps,
+  SketchCommandListProps,
+  SketchCommandGroupProps,
+  SketchCommandItemProps,
+  SketchCommandEmptyProps,
+  SketchCommandSeparatorProps,
+  SketchCommandDialogProps,
+} from "./SketchCommand";
