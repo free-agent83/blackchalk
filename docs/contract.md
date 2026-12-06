@@ -138,3 +138,38 @@ uncontrolled behaviour and its ref; a clean `npm run a11y -- --only <Name>`; and
 - **Drawing is seeded.** Components that drew with their own `ResizeObserver` and an unseeded
   `sketchSvg` now draw through `useSketchBox` or `useSketchSeed`, so a line keeps its shape across
   re-renders and resizes. Pixel output changes slightly for that reason; layout does not.
+
+### Value controls (P2-B, 0.x)
+
+- **`SketchSelect`: rebuilt on Radix Select.** `selected` and `onChange(value)` are kept as deprecated
+  aliases of `value` (or `defaultValue` when there is no `onChange`) and `onValueChange`, and warn
+  once in development. The root `div` is gone: the ref, `className`, `style` and native props
+  now reach the trigger button. Grouped or custom content uses the new parts (`SketchSelectTrigger`,
+  `SketchSelectContent`, `SketchSelectItem`, `SketchSelectGroup`, `SketchSelectLabel`,
+  `SketchSelectSeparator`). `SketchSortSelect` still passes the old names and keeps working.
+- **`SketchCombobox`: `onChange(value)` is kept as a deprecated alias** of `onValueChange` and warns
+  once. `value` alone now controls (it used to need `onChange` too); use `defaultValue` to seed. The
+  list is a floating popover, not an in-flow absolute box, and "No matches" is now `emptyText`.
+  `multiple` is new (`value` is then a `string[]`).
+- **`SketchSlider`, `SketchRangeSlider`: `onChange` is kept as a deprecated alias** of `onValueChange`
+  and warns once. `value` alone now controls: a static sketch such as `<SketchSlider value={20} />`
+  no longer moves; use `defaultValue={20}`. Values land on multiples of `step` (default 1, as the
+  old code rounded to integers). The ref and native props reach the slider thumb
+  (`SketchRangeSlider`: the ref reaches the low thumb and native props the `role="group"`
+  wrapper); `className` and `style` go on the track.
+- **`SketchRangeInput`: `min`, `max`, `onMinChange` and `onMaxChange` are kept as deprecated aliases**
+  of `value`/`defaultValue` (a `[min, max]` pair of strings) and `onValueChange`, and warn once. The old
+  pair controlled only together with a change handler, and still does. `unit`, `minPlaceholder`
+  and `maxPlaceholder` are unchanged; the ref reaches the minimum input (`maxRef` the maximum).
+- **`SketchIconRadio`, `SketchIconRadioGroup`: now native radios** (a hidden `<input type="radio">` per
+  tile). The group's `onChange(value)` is kept as a deprecated alias of `onValueChange`; `value` alone
+  now controls; `name` is no longer required and no longer doubles as the accessible name when
+  `aria-label` or `aria-labelledby` is given (it still does when neither is). A tile's `checked` +
+  `onChange(value)` is deprecated for `checked` + `onCheckedChange(checked)`; a standalone tile no
+  longer toggles back off on a second click (a radio cannot be unchecked by clicking it). The tile's
+  ref reaches its input.
+- **`SketchDatePicker`: `value` is `Date | null`, `onChange(date)` is kept as a deprecated alias** of
+  `onValueChange(date | null)` and warns once. `value` alone now controls (use `defaultValue` to
+  seed). The day cells and month buttons are real `<button>`s (they were `role="button"` divs) and the
+  ref reaches the root. New: `mode="range"`, `min`/`max`, `disabledDates`, `size`, `bare`;
+  `SketchDateField` and `SketchDateRangeField` are new.

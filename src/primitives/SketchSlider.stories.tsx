@@ -11,20 +11,20 @@ export default meta;
 
 type Story = StoryObj<typeof SketchSlider>;
 
+const col = { display: "flex", flexDirection: "column", gap: space[4], width: 320 } as const;
+
 export const Default: Story = {
-  args: { value: 50, min: 0, max: 100, "aria-label": "Volume" },
-  render: (args) => (
+  render: () => (
     <div style={{ width: 320 }}>
-      <SketchSlider {...args} />
+      <SketchSlider defaultValue={50} aria-label="Volume" />
     </div>
   ),
 };
 
-export const CustomRange: Story = {
-  args: { value: 7, min: 0, max: 10, "aria-label": "Rating" },
-  render: (args) => (
+export const Stepped: Story = {
+  render: () => (
     <div style={{ width: 320 }}>
-      <SketchSlider {...args} />
+      <SketchSlider defaultValue={7} min={0} max={10} step={1} aria-label="Rating" />
     </div>
   ),
 };
@@ -34,9 +34,35 @@ export const Controlled: Story = {
     const [value, setValue] = useState(30);
     return (
       <div style={{ width: 320 }}>
-        <SketchSlider value={value} min={0} max={100} onChange={setValue} aria-label="Volume" />
+        <SketchSlider value={value} onValueChange={setValue} aria-label="Volume" />
         <p style={{ fontFamily: "inherit", marginTop: space[2] }}>Value: {value}</p>
       </div>
     );
   },
+};
+
+export const Disabled: Story = {
+  render: () => (
+    <div style={{ width: 320 }}>
+      <SketchSlider defaultValue={40} disabled aria-label="Volume" />
+    </div>
+  ),
+};
+
+export const Sizes: Story = {
+  render: () => (
+    <div style={col}>
+      <SketchSlider size="sm" defaultValue={30} aria-label="Small" />
+      <SketchSlider size="md" defaultValue={50} aria-label="Medium" />
+      <SketchSlider size="lg" defaultValue={70} aria-label="Large" />
+    </div>
+  ),
+};
+
+export const Compact: Story = {
+  render: () => (
+    <div data-density="compact" style={col}>
+      <SketchSlider defaultValue={50} aria-label="Volume" />
+    </div>
+  ),
 };

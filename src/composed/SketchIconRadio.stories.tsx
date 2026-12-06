@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
 import { SketchIcon } from "../primitives";
 import { SketchIconRadio, SketchIconRadioGroup } from "./SketchIconRadio";
+import { space } from "../tokens";
 
 const meta: Meta<typeof SketchIconRadio> = {
   title: "Composed/SketchIconRadio",
@@ -11,91 +12,81 @@ export default meta;
 
 type Story = StoryObj<typeof SketchIconRadio>;
 
-// A single, standalone SketchIconRadio (the atom). Keyboard: Tab to focus,
-// Space/Enter to select. Arrow-key navigation belongs to the group (see Pair) —
-// a lone radio has no siblings to rove between.
+const layouts = [
+  { icon: <SketchIcon name="grid" size={22} />, label: "Grid", value: "grid" },
+  { icon: <SketchIcon name="list" size={22} />, label: "List", value: "list" },
+  { icon: <SketchIcon name="layout" size={22} />, label: "Cards", value: "cards" },
+];
+
+// A single, standalone tile. Tab to focus, Space to choose.
 export const Single: Story = {
-  render: () => {
-    const Wrapper = () => {
-      const [on, setOn] = useState(true);
-      return (
-        <SketchIconRadio
-          icon={<SketchIcon name="star" size={22} />}
-          label="Starred"
-          value="a"
-          checked={on}
-          onChange={() => setOn((v) => !v)}
-        />
-      );
-    };
-    return <Wrapper />;
-  },
+  render: () => <SketchIconRadio icon={<SketchIcon name="star" size={22} />} label="Starred" value="a" defaultChecked />,
 };
 
-// Two options as a proper radiogroup — Tab to focus the selected one, then
-// arrow keys move the selection between them (roving tabindex).
+// Tab to the chosen tile, then the arrow keys move the choice and the focus (roving).
 export const Pair: Story = {
   render: () => {
-    const Wrapper = () => {
-      const [value, setValue] = useState("a");
-      return (
-        <SketchIconRadioGroup
-          name="bookmark-type"
-          value={value}
-          onChange={setValue}
-          options={[
-            { icon: <SketchIcon name="star" size={22} />, label: "Starred", value: "a" },
-            { icon: <SketchIcon name="bookmark" size={22} />, label: "Saved", value: "b" },
-          ]}
-        />
-      );
-    };
-    return <Wrapper />;
+    const [value, setValue] = useState("a");
+    return (
+      <SketchIconRadioGroup
+        aria-label="Bookmark type"
+        value={value}
+        onValueChange={setValue}
+        options={[
+          { icon: <SketchIcon name="star" size={22} />, label: "Starred", value: "a" },
+          { icon: <SketchIcon name="bookmark" size={22} />, label: "Saved", value: "b" },
+        ]}
+      />
+    );
   },
 };
 
 export const Group: Story = {
-  render: () => {
-    const Wrapper = () => {
-      const [value, setValue] = useState("grid");
-      return (
-        <SketchIconRadioGroup
-          name="layout"
-          value={value}
-          onChange={setValue}
-          options={[
-            { icon: <SketchIcon name="grid" size={22} />, label: "Grid", value: "grid" },
-            { icon: <SketchIcon name="list" size={22} />, label: "List", value: "list" },
-            { icon: <SketchIcon name="layout" size={22} />, label: "Cards", value: "cards" },
-          ]}
-        />
-      );
-    };
-    return <Wrapper />;
-  },
+  render: () => <SketchIconRadioGroup aria-label="Layout" name="layout" defaultValue="grid" options={layouts} />,
 };
 
 export const GridLayout: Story = {
-  render: () => {
-    const Wrapper = () => {
-      const [value, setValue] = useState("xs");
-      return (
-        <div style={{ width: 360 }}>
-          <SketchIconRadioGroup
-            name="size"
-            grid
-            value={value}
-            onChange={setValue}
-            options={[
-              { label: "XS", value: "xs" },
-              { label: "S", value: "s" },
-              { label: "M", value: "m" },
-              { label: "L", value: "l" },
-            ]}
-          />
-        </div>
-      );
-    };
-    return <Wrapper />;
-  },
+  render: () => (
+    <div style={{ width: 360 }}>
+      <SketchIconRadioGroup
+        aria-label="Size"
+        grid
+        defaultValue="xs"
+        options={[
+          { label: "XS", value: "xs" },
+          { label: "S", value: "s" },
+          { label: "M", value: "m" },
+          { label: "L", value: "l" },
+        ]}
+      />
+    </div>
+  ),
+};
+
+const col = { display: "flex", flexDirection: "column", gap: space[4] } as const;
+
+export const Sizes: Story = {
+  render: () => (
+    <div style={col}>
+      <SketchIconRadioGroup size="sm" aria-label="Small" defaultValue="grid" options={layouts} />
+      <SketchIconRadioGroup size="md" aria-label="Medium" defaultValue="grid" options={layouts} />
+      <SketchIconRadioGroup size="lg" aria-label="Large" defaultValue="grid" options={layouts} />
+    </div>
+  ),
+};
+
+export const Invalid: Story = {
+  render: () => <SketchIconRadioGroup invalid aria-label="Layout" options={layouts} />,
+};
+
+export const Disabled: Story = {
+  render: () => <SketchIconRadioGroup disabled aria-label="Layout" defaultValue="list" options={layouts} />,
+};
+
+export const Compact: Story = {
+  render: () => (
+    <div data-density="compact">
+      <SketchIconRadioGroup aria-label="Layout" defaultValue="grid" options={layouts} />
+    </div>
+  ),
 };
