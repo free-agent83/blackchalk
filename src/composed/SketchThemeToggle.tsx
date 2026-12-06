@@ -44,7 +44,7 @@ export const SketchThemeToggle = ({ label = "Dark mode", style }: SketchThemeTog
   return (
     <SketchToggle
       checked={theme === "dark"}
-      onChange={onChange}
+      onCheckedChange={onChange}
       label={label}
       style={{
         fontSize: typography.size.sm,

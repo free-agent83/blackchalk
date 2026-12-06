@@ -26,23 +26,23 @@ tokens rather than leaving it out; `AGENTS.md` rule 3 says how.
 
 | Component | For | Not for | Interactive |
 |---|---|---|---|
-| SketchInput | Single-line text field with a rough.js outline; manages its own text unless both `value` and `onChange` are supplied. | SketchTextarea for multi-line, SketchSearchInput for a search field with an icon | yes |
-| SketchTextarea | Multi-line text field, the same rough.js box as SketchInput plus a `rows` prop. | SketchInput for a single line | yes |
-| SketchSearchInput | Text field pre-fitted with a search icon and a "Search…" placeholder. | SketchInput for a generic field with no icon | yes |
-| SketchCheckbox | Binary checkbox (`role="checkbox"`) with an animated hand-drawn tick; Space or Enter toggles it. | SketchToggle for an instant on/off switch rather than a list checkbox | yes |
-| SketchToggle | Pill-and-knob on/off switch (`role="switch"`) with a spring-animated knob and an optional inline label. | SketchCheckbox for a selection-list checkbox | yes |
+| SketchInput | Single-line text field with a rough.js outline; a native `<input>` (ref, `value`/`defaultValue`, `onChange(event)` for react-hook-form's `register()`, plus `onValueChange(value)`), with `size` and `invalid`. | SketchTextarea for multi-line, SketchSearchInput for a search field with an icon | yes |
+| SketchTextarea | Multi-line text field, the same rough.js box and native-element behaviour as SketchInput plus a `rows` prop. | SketchInput for a single line | yes |
+| SketchSearchInput | Text field pre-fitted with a search icon and a "Search…" placeholder; behaves like SketchInput (native props, `onValueChange`, `size`, `invalid`). | SketchInput for a generic field with no icon | yes |
+| SketchCheckbox | Binary checkbox backed by a hidden native `<input type="checkbox">` (submits with a form) with an animated hand-drawn tick; `checked`/`defaultChecked`/`onCheckedChange`, `size`, `invalid`; Space or Enter toggles it. | SketchToggle for an instant on/off switch rather than a list checkbox | yes |
+| SketchToggle | Pill-and-knob on/off switch backed by a hidden native `<input role="switch">` with a spring-animated knob and an optional inline label; `checked`/`defaultChecked`/`onCheckedChange`, `size`, `invalid`. | SketchCheckbox for a selection-list checkbox | yes |
 | SketchSelect | Single-select dropdown: a rough.js trigger plus an animated `role="listbox"` panel with full keyboard navigation. | SketchCombobox for a searchable, filterable select | yes |
 | SketchCombobox | Searchable select: a text field that filters an option list as it is typed into, with a hand-drawn dropdown panel. | SketchSelect for a non-searchable dropdown | yes |
-| SketchRadioGroup | Text radio-button group; each option is backed by a visually-hidden native `<input type="radio">` for keyboard and screen-reader support. | SketchIconRadioGroup for icon-and-label tiles, SketchSelect for long option lists | yes |
+| SketchRadioGroup | Text radio-button group; each option is backed by a visually-hidden native `<input type="radio">` for keyboard and screen-reader support; `value`/`defaultValue`/`onValueChange`, `size`, `invalid`. | SketchIconRadioGroup for icon-and-label tiles, SketchSelect for long option lists | yes |
 | SketchIconRadio | A single icon-and-label tile acting as one radio option (`role="radio"`); usable standalone or as the item rendered by SketchIconRadioGroup. | SketchIconRadioGroup to wire up a full option set | yes |
 | SketchIconRadioGroup | Row or responsive grid of icon-and-label tiles with `role="radiogroup"`, roving tab index and arrow-key navigation. | SketchRadioGroup for plain text radios with no icons | yes |
 | SketchSlider | Single-value drag-and-keyboard slider (`role="slider"`) with a rough.js track and thumb. | SketchRangeSlider for a two-handle range | yes |
 | SketchRangeSlider | Dual-handle `[low, high]` range slider; each handle has its own keyboard and drag logic. | SketchSlider for a single value | yes |
 | SketchRangeInput | Two rough.js text fields, minimum and maximum, separated by a dash, for typed numeric range entry. | SketchRangeSlider for a draggable dual-handle slider over the same kind of range | yes |
 | SketchDatePicker | Self-contained calendar month grid (`role="grid"`) with previous/next navigation and full keyboard day navigation. | SketchInput for a plain text field; this is the calendar grid itself, not a field | yes |
-| SketchForm | Form container: wraps children in a SketchCard, lays them out vertically, and calls `onSubmit` with `preventDefault` already handled. | SketchFormField for a single labelled field within the form | container |
-| SketchFormField | Labelled wrapper pairing one input with an optional inline error message, stacked vertically. | SketchFormRow for the label beside the control instead of above it, SketchForm for the whole form | container |
-| SketchFormRow | Pairs a bold label, with an optional description, and a form control in a two-column row. | SketchFormField for the label above the control, with inline error support | container |
+| SketchForm | Form container: a real `<form>` (ref and native props pass through) in a SketchCard, laid out vertically; calls `onSubmit` with `preventDefault` already handled. | SketchFormField for a single labelled field within the form | container |
+| SketchFormField | Labelled wrapper pairing one control with an optional description and inline error, stacked vertically; wires label, description and error to the control by `id` and sets `invalid` on it. | SketchFormRow for the label beside the control instead of above it, SketchForm for the whole form | container |
+| SketchFormRow | Pairs a bold label, with an optional description and error, and a form control in a two-column row; wires them to the control like SketchFormField. | SketchFormField for the label above the control, with inline error support | container |
 
 ## Overlays
 

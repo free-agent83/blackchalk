@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
 import { SketchSearchInput } from "./SketchSearchInput";
+import { space } from "../tokens";
 
 const meta: Meta<typeof SketchSearchInput> = {
   title: "Primitives/SketchSearchInput",
@@ -20,7 +21,7 @@ export const Default: Story = {
 };
 
 export const WithValue: Story = {
-  args: { value: "invoices" },
+  args: { defaultValue: "invoices" },
   render: (args) => (
     <div style={{ width: 280 }}>
       <SketchSearchInput {...args} />
@@ -29,7 +30,7 @@ export const WithValue: Story = {
 };
 
 export const Disabled: Story = {
-  args: { value: "disabled search", disabled: true },
+  args: { defaultValue: "disabled search", disabled: true },
   render: (args) => (
     <div style={{ width: 280 }}>
       <SketchSearchInput {...args} />
@@ -42,8 +43,26 @@ export const Controlled: Story = {
     const [value, setValue] = useState("");
     return (
       <div style={{ width: 280 }}>
-        <SketchSearchInput value={value} onChange={setValue} placeholder="Filter results" />
+        <SketchSearchInput value={value} onValueChange={setValue} placeholder="Filter results" />
       </div>
     );
   },
+};
+
+export const Sizes: Story = {
+  render: () => (
+    <div style={{ display: "flex", flexDirection: "column", gap: space[4], width: 280 }}>
+      <SketchSearchInput size="sm" />
+      <SketchSearchInput size="md" />
+      <SketchSearchInput size="lg" />
+    </div>
+  ),
+};
+
+export const Invalid: Story = {
+  render: () => (
+    <div style={{ width: 280 }}>
+      <SketchSearchInput invalid defaultValue="no results" aria-label="Search" />
+    </div>
+  ),
 };

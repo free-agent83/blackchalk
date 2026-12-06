@@ -1,40 +1,18 @@
-import { useEffect, useRef, useState } from "react";
-import { sketchSvg } from "../_rough/sketchSvg";
-import { colors, fills, strokes, roughness, space } from "../tokens";
+/**
+ * Text radio buttons with a hand-drawn indicator. A visually hidden native `<input type="radio">`
+ * backs each option, so a form submits the group's `name` and arrow keys move between options
+ * (the group is one tab stop). `value`/`defaultValue`/`onValueChange(value)`. The ref reaches the
+ * first option's input (what a form library focuses on error); native `div` props (`id`,
+ * `aria-describedby`, `data-*`) land on the `role="radiogroup"` element. `invalid` marks the group
+ * (`aria-invalid`, dashed marks); `size` scales the marks.
+ * Not for icon-and-label tiles (SketchIconRadioGroup) or long option lists (SketchSelect).
+ */
+import { forwardRef, useId, useState, type ComponentPropsWithoutRef, type Ref } from "react";
+import { useSketchBox } from "../_rough/useSketchBox";
+import { colors, control, fills, strokes, roughness, space, type SketchControlSize } from "../tokens";
 import { useKeyboardFocus } from "../_focus/useKeyboardFocus";
 import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
-
-// Hand-drawn radio mark: a rough outer circle, with a filled inner dot when selected.
-function RadioMark({ checked }: { checked: boolean }) {
-  const ref = useRef<SVGSVGElement>(null);
-  useEffect(() => {
-    const svg = ref.current;
-    if (!svg) return;
-    svg.replaceChildren();
-    const rc = sketchSvg(svg);
-    svg.appendChild(
-      rc.circle(11, 11, 18, {
-        roughness: roughness.surface,
-        fill: fills.ghost,
-        fillStyle: "solid",
-        stroke: colors.fg,
-        strokeWidth: strokes.interactive,
-      }),
-    );
-    if (checked) {
-      svg.appendChild(
-        rc.circle(11, 11, 9, {
-          roughness: roughness.line,
-          fill: colors.fg,
-          fillStyle: "solid",
-          stroke: colors.fg,
-          strokeWidth: strokes.surface,
-        }),
-      );
-    }
-  }, [checked]);
-  return <svg ref={ref} width={22} height={22} aria-hidden focusable="false" style={{ display: "block", flexShrink: 0 }} />;
-}
+import { warnOnce } from "../_forms/helpers";
 
 export interface SketchRadioOption {
   label: string;
@@ -42,49 +20,105 @@ export interface SketchRadioOption {
   disabled?: boolean;
 }
 
-interface SketchRadioGroupProps {
-  name: string;
+export type SketchRadioGroupSize = SketchControlSize;
+
+export interface SketchRadioGroupProps extends Omit<ComponentPropsWithoutRef<"div">, "onChange" | "defaultValue"> {
+  /** The native `name` every option shares; also the group's accessible name unless `aria-label` is set. */
+  name?: string;
   options: SketchRadioOption[];
+  /** Controlled when defined. */
   value?: string;
+  /** Initial selection when uncontrolled. */
+  defaultValue?: string;
+  /** Called with the chosen option's value. */
+  onValueChange?: (value: string) => void;
+  /** @deprecated Use `onValueChange`. Still called with the value for 0.x; removed at 1.0. */
   onChange?: (value: string) => void;
   orientation?: "vertical" | "horizontal";
-  style?: React.CSSProperties;
+  /** Default "md". */
+  size?: SketchRadioGroupSize;
+  /** The group is in error: sets `aria-invalid` and `data-invalid`, and draws dashed marks. */
+  invalid?: boolean;
+  disabled?: boolean;
+  required?: boolean;
 }
 
-// One option. A visually-hidden native <input type="radio"> backs it (free
-// keyboard roving + screen-reader support); the halo is gated to keyboard focus
-// by the JS modality hook rather than :focus-visible, which misfires on a radio
-// mouse-click in some Chrome versions (a "rogue" halo after clicking).
-function RadioOption({
-  opt,
-  name,
-  checked,
-  onSelect,
-}: {
-  opt: SketchRadioOption;
-  name: string;
-  checked: boolean;
-  onSelect: (value: string) => void;
-}) {
+const MARK = { sm: 18, md: 22, lg: 26 } as const;
+
+// Hand-drawn radio mark: a rough outer circle, with a filled inner dot when selected.
+function RadioMark({ checked, invalid, size }: { checked: boolean; invalid?: boolean; size: SketchControlSize }) {
+  const dim = MARK[size];
+  const { boxRef, svgProps } = useSketchBox<HTMLSpanElement>(
+    (rc, { w, h }) => {
+      const d = Math.min(w, h);
+      return [
+        rc.circle(w / 2, h / 2, d - 4, {
+          roughness: roughness.surface,
+          fill: fills.ghost,
+          fillStyle: "solid",
+          stroke: colors.fg,
+          strokeWidth: invalid ? strokes.interactive + 0.75 : strokes.interactive,
+          ...(invalid ? { strokeLineDash: [6, 4] } : {}),
+        }),
+        checked &&
+          rc.circle(w / 2, h / 2, (d - 4) / 2, {
+            roughness: roughness.line,
+            fill: colors.fg,
+            fillStyle: "solid",
+            stroke: colors.fg,
+            strokeWidth: strokes.surface,
+          }),
+      ];
+    },
+    [checked, invalid],
+  );
+  return (
+    <span ref={boxRef} aria-hidden style={{ position: "relative", display: "inline-block", width: dim, height: dim }}>
+      <svg {...svgProps} />
+    </span>
+  );
+}
+
+// One option. The halo is gated to keyboard focus by the JS modality hook rather than
+// :focus-visible, which misfires on a radio mouse-click in some Chrome versions.
+const RadioOption = forwardRef<
+  HTMLInputElement,
+  {
+    opt: SketchRadioOption;
+    name: string;
+    checked: boolean;
+    size: SketchControlSize;
+    invalid?: boolean;
+    disabled?: boolean;
+    required?: boolean;
+    onSelect: (value: string) => void;
+  }
+>(function RadioOption({ opt, name, checked, size, invalid, disabled, required, onSelect }, ref) {
   const { keyboardFocus, focusBind, revealFocus } = useKeyboardFocus();
+  const off = disabled || opt.disabled;
   return (
     <label
       className="sketch-interactive"
       onPointerDown={focusBind.onPointerDown}
+      data-state={checked ? "checked" : "unchecked"}
+      data-disabled={off ? "" : undefined}
       style={{
         display: "flex",
         alignItems: "center",
         gap: space[2],
-        cursor: opt.disabled ? "default" : "pointer",
-        opacity: opt.disabled ? 0.45 : 1,
+        fontSize: control[size].text,
+        cursor: off ? "default" : "pointer",
+        opacity: off ? 0.45 : 1,
       }}
     >
       <input
+        ref={ref}
         type="radio"
         name={name}
         value={opt.value}
         checked={checked}
-        disabled={opt.disabled}
+        disabled={off}
+        required={required}
         onChange={() => onSelect(opt.value)}
         onFocus={focusBind.onFocus}
         onBlur={focusBind.onBlur}
@@ -93,34 +127,58 @@ function RadioOption({
       />
       <span style={{ position: "relative", display: "inline-flex", flexShrink: 0 }}>
         <SketchFocusHalo visible={keyboardFocus} shape="circle" overhang={3} />
-        <RadioMark checked={checked} />
+        <RadioMark checked={checked} invalid={invalid} size={size} />
       </span>
       <span style={{ color: colors.fg }}>{opt.label}</span>
     </label>
   );
-}
+});
 
-/** Text radio buttons with a hand-drawn indicator. A visually-hidden native
- *  <input type="radio"> backs each option for keyboard + screen-reader support.
- *  The group is one tab stop; arrow keys move between options (ARIA radio
- *  pattern). Uncontrolled (selects on its own) unless both value and onChange
- *  are supplied. */
-export const SketchRadioGroup = ({ name, options, value, onChange, orientation = "vertical", style }: SketchRadioGroupProps) => {
-  const [internal, setInternal] = useState(value);
-  const isControlled = value !== undefined && onChange !== undefined;
-  const current = isControlled ? value : internal;
-  useEffect(() => {
-    if (isControlled) setInternal(value);
-  }, [value, isControlled]);
+/* @__PURE__ */
+export const SketchRadioGroup = forwardRef<HTMLInputElement, SketchRadioGroupProps>(function SketchRadioGroup(
+  {
+    name,
+    options,
+    value,
+    defaultValue,
+    onValueChange,
+    onChange,
+    orientation = "vertical",
+    size = "md",
+    invalid,
+    disabled,
+    required,
+    style,
+    "aria-label": ariaLabel,
+    "aria-labelledby": ariaLabelledby,
+    ...rest
+  },
+  ref,
+) {
+  if (onChange) warnOnce("SketchRadioGroup.onChange", "SketchRadioGroup `onChange` is deprecated; use `onValueChange`. It is removed at 1.0.");
+  const fallbackName = useId();
+  const groupName = name ?? fallbackName;
+  const [internal, setInternal] = useState(defaultValue);
+  const current = value !== undefined ? value : internal;
   const select = (v: string) => {
-    if (!isControlled) setInternal(v);
+    if (value === undefined) setInternal(v);
+    onValueChange?.(v);
     onChange?.(v);
   };
+  const firstRef: Ref<HTMLInputElement> | undefined = ref;
 
   return (
     <div
+      {...rest}
       role="radiogroup"
-      aria-label={name}
+      aria-label={ariaLabel ?? (ariaLabelledby ? undefined : name)}
+      aria-labelledby={ariaLabelledby}
+      aria-invalid={invalid || undefined}
+      aria-required={required || undefined}
+      aria-disabled={disabled || undefined}
+      data-size={size}
+      data-invalid={invalid ? "" : undefined}
+      data-disabled={disabled ? "" : undefined}
       style={{
         display: "flex",
         flexDirection: orientation === "vertical" ? "column" : "row",
@@ -130,9 +188,20 @@ export const SketchRadioGroup = ({ name, options, value, onChange, orientation =
         ...style,
       }}
     >
-      {options.map((opt) => (
-        <RadioOption key={opt.value} opt={opt} name={name} checked={opt.value === current} onSelect={select} />
+      {options.map((opt, i) => (
+        <RadioOption
+          key={opt.value}
+          ref={i === 0 ? firstRef : undefined}
+          opt={opt}
+          name={groupName}
+          checked={opt.value === current}
+          size={size}
+          invalid={invalid}
+          disabled={disabled}
+          required={required}
+          onSelect={select}
+        />
       ))}
     </div>
   );
-};
+});

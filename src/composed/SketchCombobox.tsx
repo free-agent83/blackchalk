@@ -124,7 +124,7 @@ export const SketchCombobox = ({
         <SketchInput
           value={display}
           placeholder={placeholder}
-          onChange={(v) => {
+          onValueChange={(v) => {
             setQuery(v);
             setActiveIndex(0);
             setOpen(true);

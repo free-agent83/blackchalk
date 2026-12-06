@@ -34,3 +34,11 @@ export const WithDescription: Story = {
     </div>
   ),
 };
+
+export const WithError: Story = {
+  render: () => (
+    <SketchFormRow label="Email" description="Used to sign in." error="Enter a valid email" required>
+      <SketchInput defaultValue="ada@" />
+    </SketchFormRow>
+  ),
+};

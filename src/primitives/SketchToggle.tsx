@@ -1,129 +1,132 @@
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+/**
+ * An on/off switch: a pill track and a spring-animated knob. A visually hidden native
+ * `<input type="checkbox" role="switch">` backs it: the ref reaches that input, `name`, `id`,
+ * `required`, `onBlur`, `aria-*` and `data-*` pass through, and a form submits it.
+ * `checked`/`defaultChecked`/`onCheckedChange(checked)`; Space toggles it. With a `label`, the
+ * whole row is one click target. `className` and `style` go on the root `<label>`.
+ * Not for a selection-list checkbox (SketchCheckbox).
+ */
+import { forwardRef, useState, type ChangeEvent, type ComponentPropsWithoutRef, type ReactNode } from "react";
 import { motion } from "motion/react";
-import { sketchSvg } from "../_rough/sketchSvg";
+import { useSketchBox } from "../_rough/useSketchBox";
 import { colors, fills, strokes, roughness, space } from "../tokens";
 import { sketchSpring } from "../animations";
+import { useKeyboardFocus } from "../_focus/useKeyboardFocus";
+import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
+import { callAll, warnOnce } from "../_forms/helpers";
+import { INVALID_DASH, INVALID_STROKE } from "./_TextFieldBox";
 
-export interface SketchToggleProps {
+export type SketchToggleSize = "sm" | "md" | "lg";
+
+export interface SketchToggleProps extends Omit<ComponentPropsWithoutRef<"input">, "size" | "type" | "onChange" | "value" | "role"> {
+  /** Controlled when defined. */
   checked?: boolean;
-  disabled?: boolean;
+  /** Initial state when uncontrolled. */
+  defaultChecked?: boolean;
+  /** Called with the new state. */
+  onCheckedChange?: (checked: boolean) => void;
+  /** @deprecated Use `onCheckedChange`. Still called with the new boolean for 0.x; removed at 1.0. */
   onChange?: (checked: boolean) => void;
-  className?: string;
-  style?: React.CSSProperties;
-  /** When set, text appears after the track; the whole row is one click target and tab stop. */
+  /** The value a form submits when on (native `value`). */
+  value?: string;
+  /** Default "md". */
+  size?: SketchToggleSize;
+  /** A field in error: draws a dashed track and sets `aria-invalid` and `data-invalid`. */
+  invalid?: boolean;
+  /** When set, text appears after the track; the whole row is one click target. */
   label?: ReactNode;
-  id?: string;
-  /** Use when `label` is omitted (otherwise the visible label names the control). */
-  "aria-label"?: string;
 }
 
-const W = 52;
-const H = 26;
-const KNOB_R = 9;
+const DIMS = {
+  sm: { w: 40, h: 20, r: 7 },
+  md: { w: 52, h: 26, r: 9 },
+  lg: { w: 64, h: 32, r: 11 },
+} as const;
 const PAD = 3;
 
-export const SketchToggle = ({
-  checked = false,
-  disabled,
-  onChange,
-  className,
-  style,
-  label,
-  id,
-  "aria-label": ariaLabel,
-}: SketchToggleProps) => {
-  const trackRef = useRef<SVGGElement>(null);
-  const knobSvgRef = useRef<SVGSVGElement>(null);
-  // `checked` is defaulted, so we treat the toggle as controlled only when an
-  // onChange is supplied; otherwise it flips its own internal state (stays live
-  // in a static sketch). Seeded from the initial `checked`.
-  const [internalChecked, setInternalChecked] = useState(checked);
-  const isControlled = onChange !== undefined;
-  const isChecked = isControlled ? checked : internalChecked;
-
-  useEffect(() => {
-    if (isControlled) setInternalChecked(checked);
-  }, [checked, isControlled]);
-
+/* @__PURE__ */
+export const SketchToggle = forwardRef<HTMLInputElement, SketchToggleProps>(function SketchToggle(
+  {
+    checked,
+    defaultChecked,
+    onCheckedChange,
+    onChange,
+    size = "md",
+    invalid,
+    label,
+    disabled,
+    className,
+    style,
+    onFocus,
+    onBlur,
+    onKeyDown,
+    "aria-label": ariaLabel,
+    ...rest
+  },
+  ref,
+) {
+  if (onChange) warnOnce("SketchToggle.onChange", "SketchToggle `onChange` is deprecated; use `onCheckedChange`. It is removed at 1.0.");
+  const [internal, setInternal] = useState(!!defaultChecked);
+  const isChecked = checked !== undefined ? checked : internal;
+  const { w: W, h: H, r: KNOB_R } = DIMS[size];
   const knobX0 = PAD + KNOB_R + 1;
-  const knobX1 = W - PAD - KNOB_R - 1;
-  const knobTravel = knobX1 - knobX0;
-  const knobY = H / 2;
-  /** Mini-SVG width for the knob; extra room so Rough.js stroke isn’t clipped. */
-  const knobSvgW = KNOB_R * 2 + 8;
-  const knobSvgCx = knobSvgW / 2;
+  const knobTravel = W - PAD - KNOB_R - 1 - knobX0;
+  const knobBox = KNOB_R * 2 + 8;
 
-  useEffect(() => {
-    const trackG = trackRef.current;
-    const knobSvg = knobSvgRef.current;
-    if (!trackG || !knobSvg) return;
+  const track = useSketchBox<HTMLSpanElement>(
+    (rc, { w, h }) => {
+      // Pill (stadium) path, inset 2px from each edge.
+      const R = (h - 4) / 2;
+      const d = [
+        `M ${2 + R},2`,
+        `h ${w - 4 - R * 2}`,
+        `a ${R},${R} 0 0,1 ${R},${R}`,
+        `a ${R},${R} 0 0,1 -${R},${R}`,
+        `h -${w - 4 - R * 2}`,
+        `a ${R},${R} 0 0,1 -${R},-${R}`,
+        `a ${R},${R} 0 0,1 ${R},-${R}`,
+        "Z",
+      ].join(" ");
+      return rc.path(d, {
+        roughness: roughness.surface,
+        fill: isChecked ? fills.strong : fills.ghost,
+        fillStyle: "solid",
+        stroke: colors.fg,
+        strokeWidth: invalid ? INVALID_STROKE : strokes.interactive,
+        ...(invalid ? { strokeLineDash: INVALID_DASH } : {}),
+      });
+    },
+    [isChecked, invalid],
+  );
+  const knob = useSketchBox<HTMLDivElement>(
+    (rc, { w, h }) =>
+      rc.circle(w / 2, h / 2, KNOB_R * 2, {
+        roughness: roughness.surface,
+        fill: colors.bg,
+        fillStyle: "solid",
+        stroke: colors.fg,
+        strokeWidth: strokes.interactive,
+      }),
+    [KNOB_R],
+  );
+  const { keyboardFocus, focusBind, revealFocus } = useKeyboardFocus();
 
-    trackG.replaceChildren();
-    const trackSvg = trackG.ownerSVGElement;
-    if (!trackSvg) return;
-    const rcTrack = sketchSvg(trackSvg);
-
-    // Pill / stadium path — R = (H-4)/2 = 11, inset 2px from each edge.
-    // M(R+2,2) top-left start → top edge → right arc → bottom arc → bottom edge → left arc → Z
-    const R = (H - 4) / 2;
-    const pillPath = [
-      `M ${2 + R},2`,
-      `h ${W - 4 - R * 2}`,
-      `a ${R},${R} 0 0,1 ${R},${R}`,
-      `a ${R},${R} 0 0,1 -${R},${R}`,
-      `h -${W - 4 - R * 2}`,
-      `a ${R},${R} 0 0,1 -${R},-${R}`,
-      `a ${R},${R} 0 0,1 ${R},-${R}`,
-      "Z",
-    ].join(" ");
-    const track = rcTrack.path(pillPath, {
-      roughness: roughness.surface,
-      fill: isChecked ? fills.strong : fills.ghost,
-      fillStyle: "solid",
-      stroke: colors.fg,
-      strokeWidth: strokes.interactive,
-    });
-    trackG.appendChild(track);
-
-    knobSvg.replaceChildren();
-    const rcKnob = sketchSvg(knobSvg);
-    const knob = rcKnob.circle(knobSvgCx, knobY, KNOB_R * 2, {
-      roughness: roughness.surface,
-      fill: colors.bg,
-      fillStyle: "solid",
-      stroke: colors.fg,
-      strokeWidth: strokes.interactive,
-    });
-    knobSvg.appendChild(knob);
-  }, [isChecked, knobSvgCx, knobY]);
-
-  const flip = useCallback(() => {
-    if (disabled) return;
-    const next = !isChecked;
-    if (!isControlled) setInternalChecked(next);
+  const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
+    const next = e.target.checked;
+    if (checked === undefined) setInternal(next);
+    onCheckedChange?.(next);
     onChange?.(next);
-  }, [disabled, onChange, isControlled, isChecked]);
-
-  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (disabled) return;
-    if (e.key === " " || e.key === "Enter") {
-      e.preventDefault();
-      flip();
-    }
   };
 
   const hasLabel = label != null && label !== "";
 
   return (
-    <div
-      id={id}
-      role="switch"
-      aria-checked={isChecked}
-      aria-disabled={disabled || undefined}
-      aria-label={hasLabel ? undefined : ariaLabel}
-      tabIndex={disabled ? -1 : 0}
-      onClick={() => flip()}
-      onKeyDown={onKeyDown}
+    <label
+      data-state={isChecked ? "on" : "off"}
+      data-size={size}
+      data-invalid={invalid ? "" : undefined}
+      data-disabled={disabled ? "" : undefined}
+      onPointerDown={focusBind.onPointerDown}
       className={`sketch-interactive${className ? ` ${className}` : ""}`}
       style={{
         display: "inline-flex",
@@ -135,51 +138,43 @@ export const SketchToggle = ({
         ...style,
       }}
     >
-      <div
-        className="sketch-toggle-track"
-        style={{
-          position: "relative",
-          width: W,
-          height: H,
-          flexShrink: 0,
-        }}
-        aria-hidden
-      >
-        <svg
-          width={W}
-          height={H}
-          style={{ display: "block" }}
-          focusable="false"
-        >
-          <g ref={trackRef} />
-        </svg>
-        {/* Let Motion own `x` only. Mixing manual `transform` with Motion leaves internal x at 0;
-            motion-dom then skips tweens when target is also 0 (first click from checked=true → off). */}
+      <span className="sketch-toggle-track" style={{ position: "relative", display: "inline-block", width: W, height: H, flexShrink: 0 }}>
+        <span ref={track.boxRef} aria-hidden style={{ position: "absolute", inset: 0 }}>
+          <svg {...track.svgProps} />
+        </span>
+        {/* Motion owns `x` only; the knob is drawn in its own measured box. */}
         <motion.div
+          ref={knob.boxRef}
+          aria-hidden
           initial={false}
           animate={{ x: isChecked ? knobTravel : 0 }}
           transition={sketchSpring}
-          style={{
-            position: "absolute",
-            top: 0,
-            left: knobX0 - knobSvgCx,
-            width: knobSvgW,
-            height: H,
-            pointerEvents: "none",
-          }}
+          style={{ position: "absolute", top: 0, left: knobX0 - knobBox / 2, width: knobBox, height: H, pointerEvents: "none" }}
         >
-          <svg
-            ref={knobSvgRef}
-            width={knobSvgW}
-            height={H}
-            style={{ display: "block" }}
-            focusable="false"
-          />
+          <svg {...knob.svgProps} />
         </motion.div>
-      </div>
-      {hasLabel ? (
-        <span style={{ fontSize: "inherit", color: "inherit", lineHeight: 1.25, userSelect: "none" }}>{label}</span>
-      ) : null}
-    </div>
+        {!disabled && <SketchFocusHalo visible={keyboardFocus} overhang={3} />}
+        <input
+          {...rest}
+          ref={ref}
+          type="checkbox"
+          role="switch"
+          checked={isChecked}
+          disabled={disabled}
+          onChange={handleChange}
+          onFocus={callAll(focusBind.onFocus, onFocus)}
+          onBlur={callAll(focusBind.onBlur, onBlur)}
+          onKeyDown={callAll(revealFocus, onKeyDown)}
+          aria-label={hasLabel ? undefined : ariaLabel}
+          aria-invalid={invalid || rest["aria-invalid"] || undefined}
+          data-state={isChecked ? "on" : "off"}
+          data-size={size}
+          data-invalid={invalid ? "" : undefined}
+          data-disabled={disabled ? "" : undefined}
+          style={{ position: "absolute", inset: 0, width: "100%", height: "100%", margin: 0, opacity: 0, cursor: "inherit" }}
+        />
+      </span>
+      {hasLabel ? <span style={{ fontSize: "inherit", color: "inherit", lineHeight: 1.25, userSelect: "none" }}>{label}</span> : null}
+    </label>
   );
-};
+});

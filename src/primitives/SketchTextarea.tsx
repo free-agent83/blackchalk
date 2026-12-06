@@ -1,107 +1,48 @@
-import { useRef, useEffect, useState } from "react";
-import { sketchSvg } from "../_rough/sketchSvg";
-import { colors, fills, strokes, roughness, space, typography } from "../tokens";
-import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
+/**
+ * Multi-line text field with a drawn outline. Behaves like a native `<textarea>`: the ref reaches
+ * the `<textarea>`, every native prop passes through, and `value`/`defaultValue`/`onChange(event)`
+ * are the native ones (so `register()` from react-hook-form works). `onValueChange(value)` is
+ * called alongside. `invalid` draws a heavier dashed outline and sets `aria-invalid`.
+ * `className` and `style` go on the drawn box. Not for a single line (SketchInput).
+ */
+import { forwardRef, type ChangeEvent, type ComponentPropsWithoutRef } from "react";
+import { TextFieldBox, fieldElementStyle } from "./_TextFieldBox";
+import type { SketchControlSize } from "../tokens";
 
-interface SketchTextareaProps {
-  value?: string;
-  placeholder?: string;
-  disabled?: boolean;
-  rows?: number;
-  onChange?: (value: string) => void;
-  className?: string;
-  style?: React.CSSProperties;
-  /** Accessible name when there's no visible label. Falls back to the placeholder
-   *  so a static sketch (placeholder-only) is named for free. */
-  "aria-label"?: string;
-  "aria-labelledby"?: string;
+export type SketchTextareaSize = SketchControlSize;
+
+export interface SketchTextareaProps extends ComponentPropsWithoutRef<"textarea"> {
+  /** Default "md". Compact density steps every size down. */
+  size?: SketchTextareaSize;
+  /** A field in error: draws a heavier dashed outline and sets `aria-invalid` and `data-invalid`. */
+  invalid?: boolean;
+  /** Called with the new text alongside `onChange(event)`. */
+  onValueChange?: (value: string) => void;
 }
 
-export const SketchTextarea = ({ value, placeholder, disabled, rows = 4, onChange, className, style, "aria-label": ariaLabel, "aria-labelledby": ariaLabelledby }: SketchTextareaProps) => {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const svgRef = useRef<SVGSVGElement>(null);
-  const [size, setSize] = useState({ w: 0, h: 0 });
-  // Uncontrolled (typeable) unless both value and onChange are supplied.
-  const [internal, setInternal] = useState(value ?? "");
-  const isControlled = value !== undefined && onChange !== undefined;
-  const current = isControlled ? value : internal;
-  useEffect(() => {
-    if (isControlled) setInternal(value ?? "");
-  }, [value, isControlled]);
-
-  useEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
-    const ro = new ResizeObserver(([entry]) => {
-      setSize({ w: Math.round(entry.contentRect.width), h: Math.round(entry.contentRect.height) });
-    });
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-
-  useEffect(() => {
-    const svg = svgRef.current;
-    if (!svg || size.w === 0 || size.h === 0) return;
-    svg.innerHTML = "";
-    const rc = sketchSvg(svg);
-    svg.appendChild(
-      rc.rectangle(2, 2, size.w - 4, size.h - 4, {
-        roughness: roughness.interactive,
-        fill: fills.ghost,
-        fillStyle: "solid",
-        stroke: disabled ? colors.border : colors.fg,
-        strokeWidth: strokes.interactive,
-      })
-    );
-  }, [size.w, size.h, disabled]);
-
+/* @__PURE__ */
+export const SketchTextarea = forwardRef<HTMLTextAreaElement, SketchTextareaProps>(function SketchTextarea(
+  { size = "md", invalid, rows = 4, onChange, onValueChange, className, style, disabled, ...rest },
+  ref,
+) {
+  const handleChange = (e: ChangeEvent<HTMLTextAreaElement>) => {
+    onChange?.(e);
+    onValueChange?.(e.target.value);
+  };
   return (
-    <div
-      ref={containerRef}
-      className={`sketch-field sketch-kb-focus${className ? ` ${className}` : ""}`}
-      style={{
-        position: "relative",
-        width: "100%",
-        ...(disabled ? { opacity: 0.5, cursor: "not-allowed" } : {}),
-        ...style,
-      }}
-    >
-      <svg
-        ref={svgRef}
-        width={size.w}
-        height={size.h}
-        style={{ position: "absolute", top: 0, left: 0, pointerEvents: "none" }}
-      />
-      {!disabled && <SketchFocusHalo overhang={4} />}
+    <TextFieldBox size={size} invalid={invalid} disabled={disabled} className={className} style={style}>
       <textarea
-        aria-label={ariaLabel ?? (ariaLabelledby ? undefined : placeholder)}
-        aria-labelledby={ariaLabelledby}
-        value={current}
-        placeholder={placeholder}
-        disabled={disabled}
+        {...rest}
+        ref={ref}
         rows={rows}
-        onChange={(e) => {
-          const v = e.target.value;
-          if (!isControlled) setInternal(v);
-          onChange?.(v);
-        }}
-        style={{
-          position: "relative",
-          display: "block",
-          width: "100%",
-          boxSizing: "border-box",
-          padding: `${space[2]} ${space[3]}`,
-          fontFamily: "inherit",
-          fontSize: typography.size.sm,
-          color: colors.fg,
-          background: "transparent",
-          border: "none",
-          outline: "none",
-          caretColor: colors.fg,
-          resize: "none",
-          cursor: disabled ? "not-allowed" : "text",
-        }}
+        disabled={disabled}
+        onChange={handleChange}
+        aria-invalid={invalid || rest["aria-invalid"] || undefined}
+        data-size={size}
+        data-invalid={invalid ? "" : undefined}
+        data-disabled={disabled ? "" : undefined}
+        style={{ ...fieldElementStyle(size, disabled), resize: "none" }}
       />
-    </div>
+    </TextFieldBox>
   );
-};
+});
