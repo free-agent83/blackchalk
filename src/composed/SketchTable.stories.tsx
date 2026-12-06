@@ -1,8 +1,17 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { useState } from "react";
 import { SketchTable } from "./SketchTable";
-import type { SketchTableColumn } from "./SketchTable";
+import type { SketchTableColumn, SketchTableRowKey } from "./SketchTable";
 import { SketchBadge } from "./SketchBadge";
 import { SketchAvatar } from "./SketchAvatar";
+import {
+  SketchDropdownMenu,
+  SketchDropdownMenuTrigger,
+  SketchDropdownMenuContent,
+  SketchDropdownMenuItem,
+} from "./SketchDropdownMenu";
+import { SketchIcon } from "../primitives/SketchIcon";
+import { SketchText } from "../primitives/SketchText";
 import { SketchEmptyState } from "../feedback/SketchEmptyState";
 import { SketchButton } from "../primitives/SketchButton";
 import { space } from "../tokens";
@@ -128,4 +137,77 @@ export const StickyHeader: Story = {
       getRowId={(m) => m.id}
     />
   ),
+};
+
+const plainColumns: SketchTableColumn<Member>[] = [
+  { key: "name", label: "Name", sortable: true },
+  { key: "email", label: "Email", sortable: true },
+  { key: "status", label: "Status", width: "140px", sortable: true },
+];
+
+/** Click a header: ascending, descending, then the original order. */
+export const Sortable: Story = {
+  render: () => (
+    <SketchTable<Member>
+      aria-label="Members"
+      columns={plainColumns}
+      data={members}
+      rowKey="id"
+      defaultSort={{ column: "name", direction: "asc" }}
+    />
+  ),
+};
+
+/** Checkboxes per row; the header box is indeterminate while only some are selected. */
+export const Selectable: Story = {
+  render: () => {
+    const Wrapper = () => {
+      const [keys, setKeys] = useState<SketchTableRowKey[]>([2]);
+      return (
+        <div style={{ display: "flex", flexDirection: "column", gap: space[2] }}>
+          <SketchText variant="caption">{keys.length} selected</SketchText>
+          <SketchTable<Member>
+            aria-label="Members"
+            columns={plainColumns}
+            data={members}
+            rowKey="id"
+            selectable
+            selectedKeys={keys}
+            onSelectedKeysChange={setKeys}
+          />
+        </div>
+      );
+    };
+    return <Wrapper />;
+  },
+};
+
+/** A "more" menu at the end of each row. */
+export const RowActions: Story = {
+  render: () => (
+    <SketchTable<Member>
+      aria-label="Members"
+      columns={plainColumns}
+      data={members}
+      rowKey="id"
+      rowActions={(m) => (
+        <SketchDropdownMenu>
+          <SketchDropdownMenuTrigger aria-label={`Actions for ${m.name}`}>
+            <SketchButton size="sm" variant="tertiary">
+              <SketchIcon name="more-vertical" size={16} />
+            </SketchButton>
+          </SketchDropdownMenuTrigger>
+          <SketchDropdownMenuContent align="end">
+            <SketchDropdownMenuItem>Edit</SketchDropdownMenuItem>
+            <SketchDropdownMenuItem>Remove</SketchDropdownMenuItem>
+          </SketchDropdownMenuContent>
+        </SketchDropdownMenu>
+      )}
+    />
+  ),
+};
+
+/** Skeleton rows while the data is on its way. */
+export const Loading: Story = {
+  render: () => <SketchTable<Member> aria-label="Members" columns={plainColumns} data={[]} selectable rowKey="id" loading />,
 };

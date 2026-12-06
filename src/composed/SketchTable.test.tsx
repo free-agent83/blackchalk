@@ -3,6 +3,12 @@ import { createRef } from "react";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { SketchTable, type SketchTableColumn } from "./SketchTable";
+import {
+  SketchDropdownMenu,
+  SketchDropdownMenuTrigger,
+  SketchDropdownMenuContent,
+  SketchDropdownMenuItem,
+} from "./SketchDropdownMenu";
 
 interface Person {
   id: number;
@@ -83,5 +89,165 @@ describe("SketchTable", () => {
     render(<SketchTable columns={columns} data={people} stickyHeader maxHeight={200} />);
     const header = screen.getAllByRole("columnheader")[0].closest("[role=rowgroup]") as HTMLElement;
     expect(header.style.position).toBe("sticky");
+  });
+});
+
+interface Item {
+  id: string;
+  name: string;
+  qty: number | null;
+}
+const items: Item[] = [
+  { id: "b", name: "Banana", qty: 10 },
+  { id: "c", name: "cherry", qty: null },
+  { id: "a", name: "Apple", qty: 9 },
+];
+const itemColumns: SketchTableColumn<Item>[] = [
+  { key: "name", label: "Name", sortable: true },
+  { key: "qty", label: "Qty", sortable: true },
+];
+const names = () => screen.getAllByRole("row").slice(1).map((r) => within(r).getAllByRole("cell").map((c) => c.textContent).find(Boolean));
+const header = (name: RegExp) => screen.getByRole("columnheader", { name });
+const box = (name: string) => screen.getByRole("checkbox", { name }) as HTMLInputElement;
+
+describe("SketchTable sorting", () => {
+  it("cycles ascending, descending and off, with aria-sort on the header", async () => {
+    const onSortChange = vi.fn();
+    render(<SketchTable columns={itemColumns} data={items} rowKey="id" onSortChange={onSortChange} />);
+    const button = screen.getByRole("button", { name: "Name" });
+    expect(header(/Name/).getAttribute("aria-sort")).toBeNull();
+    await userEvent.click(button);
+    expect(names()).toEqual(["Apple", "Banana", "cherry"]);
+    expect(header(/Name/).getAttribute("aria-sort")).toBe("ascending");
+    await userEvent.keyboard("{Enter}");
+    expect(names()).toEqual(["cherry", "Banana", "Apple"]);
+    expect(header(/Name/).getAttribute("aria-sort")).toBe("descending");
+    await userEvent.click(button);
+    expect(names()).toEqual(["Banana", "cherry", "Apple"]);
+    expect(onSortChange.mock.calls.map(([s]) => s)).toEqual([
+      { column: "name", direction: "asc" },
+      { column: "name", direction: "desc" },
+      null,
+    ]);
+  });
+
+  it("sorts numbers as numbers and keeps blanks last both ways", async () => {
+    render(<SketchTable columns={itemColumns} data={items} rowKey="id" defaultSort={{ column: "qty", direction: "asc" }} />);
+    expect(names()).toEqual(["Apple", "Banana", "cherry"]);
+    await userEvent.click(screen.getByRole("button", { name: "Qty" }));
+    expect(names()).toEqual(["Banana", "Apple", "cherry"]);
+  });
+
+  it("uses a column's compare, and reports the index in data", async () => {
+    const onRowClick = vi.fn();
+    const columns: SketchTableColumn<Item>[] = [
+      { key: "name", label: "Name", sortable: true, compare: (a, b) => a.id.localeCompare(b.id) },
+    ];
+    render(<SketchTable columns={columns} data={items} rowKey="id" onRowClick={onRowClick} defaultSort={{ column: "name", direction: "desc" }} />);
+    expect(names()).toEqual(["cherry", "Banana", "Apple"]);
+    await userEvent.click(screen.getByText("Apple"));
+    expect(onRowClick).toHaveBeenCalledWith(items[2], 2);
+  });
+
+  it("renders from the prop when controlled, and leaves the order alone with manualSort", async () => {
+    const onSortChange = vi.fn();
+    const { rerender } = render(<SketchTable columns={itemColumns} data={items} rowKey="id" sort={null} onSortChange={onSortChange} />);
+    await userEvent.click(screen.getByRole("button", { name: "Name" }));
+    expect(onSortChange).toHaveBeenCalledWith({ column: "name", direction: "asc" });
+    expect(names()).toEqual(["Banana", "cherry", "Apple"]);
+    rerender(<SketchTable columns={itemColumns} data={items} rowKey="id" sort={{ column: "name", direction: "asc" }} manualSort />);
+    expect(names()).toEqual(["Banana", "cherry", "Apple"]);
+    expect(header(/Name/).getAttribute("aria-sort")).toBe("ascending");
+  });
+
+  it("has no sort buttons unless a column asks", () => {
+    render(<SketchTable columns={columns} data={people} />);
+    expect(screen.queryByRole("button")).toBeNull();
+    expect(screen.queryByRole("checkbox")).toBeNull();
+  });
+});
+
+describe("SketchTable selection", () => {
+  it("selects rows and makes the header indeterminate, then checked", async () => {
+    const onChange = vi.fn();
+    render(<SketchTable columns={itemColumns} data={items} rowKey="id" selectable onSelectedKeysChange={onChange} />);
+    const all = box("Select all rows");
+    expect([all.checked, all.indeterminate]).toEqual([false, false]);
+    await userEvent.click(box("Select Apple"));
+    expect([all.checked, all.indeterminate]).toEqual([false, true]);
+    expect(onChange).toHaveBeenLastCalledWith(["a"]);
+    expect(box("Select Apple").closest("[role=row]")!.getAttribute("data-state")).toBe("selected");
+    await userEvent.click(all);
+    expect([all.checked, all.indeterminate]).toEqual([true, false]);
+    expect(onChange).toHaveBeenLastCalledWith(["b", "c", "a"]);
+    await userEvent.click(all);
+    expect(onChange).toHaveBeenLastCalledWith([]);
+    expect(box("Select Apple").checked).toBe(false);
+  });
+
+  it("renders from selectedKeys when controlled and keeps keys from other pages", async () => {
+    const onChange = vi.fn();
+    render(<SketchTable columns={itemColumns} data={items} rowKey="id" selectable selectedKeys={["z", "b"]} onSelectedKeysChange={onChange} />);
+    const all = box("Select all rows");
+    await userEvent.click(box("Select Apple"));
+    expect(onChange).toHaveBeenLastCalledWith(["z", "b", "a"]);
+    expect(box("Select Apple").checked).toBe(false);
+    await userEvent.click(all);
+    expect(onChange).toHaveBeenLastCalledWith(["z", "b", "c", "a"]);
+    expect(all.indeterminate).toBe(true);
+  });
+
+  it("follows the row, not the position, through a sort, and does not click the row", async () => {
+    const onRowClick = vi.fn();
+    render(
+      <SketchTable columns={itemColumns} data={items} getRowId={(i) => i.id} selectable defaultSelectedKeys={["a"]} onRowClick={onRowClick} />,
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Name" }));
+    expect(box("Select Apple").checked).toBe(true);
+    await userEvent.click(box("Select Banana"));
+    expect(onRowClick).not.toHaveBeenCalled();
+  });
+});
+
+describe("SketchTable row actions and loading", () => {
+  it("adds a named actions column whose menu does not click the row", async () => {
+    const onRowClick = vi.fn();
+    const onEdit = vi.fn();
+    render(
+      <SketchTable
+        columns={itemColumns}
+        data={items}
+        rowKey="id"
+        onRowClick={onRowClick}
+        rowActions={(item) => (
+          <SketchDropdownMenu>
+            <SketchDropdownMenuTrigger>
+              <button type="button">{`More for ${item.name}`}</button>
+            </SketchDropdownMenuTrigger>
+            <SketchDropdownMenuContent>
+              <SketchDropdownMenuItem onSelect={() => onEdit(item.id)}>Edit</SketchDropdownMenuItem>
+            </SketchDropdownMenuContent>
+          </SketchDropdownMenu>
+        )}
+      />,
+    );
+    expect(header(/Actions/)).toBeTruthy();
+    await userEvent.click(screen.getByRole("button", { name: "More for Apple" }));
+    await userEvent.click(screen.getByRole("menuitem", { name: "Edit" }));
+    expect(onEdit).toHaveBeenCalledWith("a");
+    expect(onRowClick).not.toHaveBeenCalled();
+  });
+
+  it("shows skeleton rows while loading, not the data or the empty slot", () => {
+    const { rerender } = render(<SketchTable columns={itemColumns} data={[]} empty={<p>Nothing</p>} selectable rowKey="id" loading loadingRows={4} />);
+    const table = screen.getByRole("table");
+    expect(table.getAttribute("aria-busy")).toBe("true");
+    expect(table.hasAttribute("data-loading")).toBe(true);
+    expect(screen.getAllByRole("row")).toHaveLength(5);
+    expect(screen.queryByText("Nothing")).toBeNull();
+    expect(box("Select all rows").disabled).toBe(true);
+    rerender(<SketchTable columns={itemColumns} data={items} rowKey="id" />);
+    expect(table.getAttribute("aria-busy")).toBeNull();
+    expect(screen.getAllByRole("row")).toHaveLength(4);
   });
 });

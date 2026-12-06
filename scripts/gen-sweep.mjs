@@ -51,7 +51,7 @@ const COMMONALITY = [
   "SketchEmptyState", "SketchImagePlaceholder",
   "SketchList", "SketchListItem", "SketchTable", "SketchAccordion", "SketchMetricTile",
   "SketchStepper", "SketchScrollRow",
-  "SketchCombobox", "SketchDatePicker", "SketchSortSelect", "SketchSearchBar",
+  "SketchCombobox", "SketchCommand", "SketchDatePicker", "SketchSortSelect", "SketchSearchBar",
   "SketchFilterBar", "SketchForm", "SketchFormField", "SketchFormRow",
   "SketchBarChart", "SketchLineChart", "SketchPieChart", "SketchSparkline",
   "SketchStackedBarChart",

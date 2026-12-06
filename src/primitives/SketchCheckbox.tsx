@@ -2,13 +2,13 @@
  * A checkbox with an animated hand-drawn tick. A visually hidden native `<input type="checkbox">`
  * backs it: the ref reaches that input, `name`, `id`, `required`, `onBlur`, `aria-*` and `data-*`
  * pass through, and a form submits it. `checked`/`defaultChecked`/`onCheckedChange(checked)`;
- * Space or Enter toggles it. `invalid` draws a dashed outline and sets `aria-invalid`.
+ * Space or Enter toggles it. `indeterminate` draws a dash for "some of them" (a select-all box). `invalid` draws a dashed outline and sets `aria-invalid`.
  * `className` and `style` go on the drawn box. `label` is its accessible name when no visible label exists.
  * Not for an instant on/off switch (SketchToggle).
  */
-import { forwardRef, useState, type ChangeEvent, type ComponentPropsWithoutRef, type KeyboardEvent } from "react";
+import { forwardRef, useLayoutEffect, useMemo, useRef, useState, type ChangeEvent, type ComponentPropsWithoutRef, type KeyboardEvent } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { useSketchBox } from "../_rough/useSketchBox";
+import { useSketchBox, mergeRefs } from "../_rough/useSketchBox";
 import { colors, fills, strokes, roughness } from "../tokens";
 import { sketchSpring } from "../animations";
 import { useKeyboardFocus } from "../_focus/useKeyboardFocus";
@@ -29,6 +29,8 @@ export interface SketchCheckboxProps extends Omit<ComponentPropsWithoutRef<"inpu
   onChange?: (checked: boolean) => void;
   /** The value a form submits when checked (native `value`). */
   value?: string;
+  /** Neither on nor off, e.g. some rows of a table selected. Drawn as a dash; announced as mixed. */
+  indeterminate?: boolean;
   /** Default "md". */
   size?: SketchCheckboxSize;
   /** A field in error: draws a dashed outline and sets `aria-invalid` and `data-invalid`. */
@@ -46,6 +48,7 @@ export const SketchCheckbox = forwardRef<HTMLInputElement, SketchCheckboxProps>(
     defaultChecked,
     onCheckedChange,
     onChange,
+    indeterminate = false,
     size = "md",
     invalid,
     label,
@@ -65,6 +68,14 @@ export const SketchCheckbox = forwardRef<HTMLInputElement, SketchCheckboxProps>(
   const [internal, setInternal] = useState(!!defaultChecked);
   const isChecked = checked !== undefined ? checked : internal;
   const dim = BOX[size];
+  const state = indeterminate ? "indeterminate" : isChecked ? "checked" : "unchecked";
+
+  // `indeterminate` is a DOM property with no attribute, so it is set by hand.
+  const inputRef = useRef<HTMLInputElement>(null);
+  const setInputRef = useMemo(() => mergeRefs<HTMLInputElement>(inputRef, ref), [ref]);
+  useLayoutEffect(() => {
+    if (inputRef.current) inputRef.current.indeterminate = indeterminate;
+  });
 
   const { boxRef, svgProps } = useSketchBox<HTMLSpanElement>(
     (rc, { w, h }) =>
@@ -86,6 +97,11 @@ export const SketchCheckbox = forwardRef<HTMLInputElement, SketchCheckboxProps>(
       ],
     [],
   );
+  const dash = useSketchBox<HTMLSpanElement>(
+    (rc, { w, h }) =>
+      rc.line(w * 0.27, h * 0.5, w * 0.73, h * 0.5, { roughness: roughness.interactive, stroke: colors.fg, strokeWidth: strokes.interactive + 0.5 }),
+    [],
+  );
   const { keyboardFocus, focusBind, revealFocus } = useKeyboardFocus();
 
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
@@ -93,6 +109,8 @@ export const SketchCheckbox = forwardRef<HTMLInputElement, SketchCheckboxProps>(
     if (checked === undefined) setInternal(next);
     onCheckedChange?.(next);
     onChange?.(next);
+    // A click clears the property; hold it until the owner says otherwise.
+    e.target.indeterminate = indeterminate;
   };
   const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
     revealFocus();
@@ -106,7 +124,7 @@ export const SketchCheckbox = forwardRef<HTMLInputElement, SketchCheckboxProps>(
     <span
       ref={boxRef}
       onPointerDown={focusBind.onPointerDown}
-      data-state={isChecked ? "checked" : "unchecked"}
+      data-state={state}
       data-size={size}
       data-invalid={invalid ? "" : undefined}
       data-disabled={disabled ? "" : undefined}
@@ -125,7 +143,7 @@ export const SketchCheckbox = forwardRef<HTMLInputElement, SketchCheckboxProps>(
     >
       <svg {...svgProps} />
       <AnimatePresence>
-        {isChecked && (
+        {isChecked && !indeterminate && (
           <motion.span
             key="tick"
             ref={tick.boxRef}
@@ -139,10 +157,15 @@ export const SketchCheckbox = forwardRef<HTMLInputElement, SketchCheckboxProps>(
           </motion.span>
         )}
       </AnimatePresence>
+      {indeterminate && (
+        <span ref={dash.boxRef} style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
+          <svg {...dash.svgProps} />
+        </span>
+      )}
       {!disabled && <SketchFocusHalo visible={keyboardFocus} overhang={3} />}
       <input
         {...rest}
-        ref={ref}
+        ref={setInputRef}
         type="checkbox"
         checked={isChecked}
         disabled={disabled}
@@ -153,7 +176,7 @@ export const SketchCheckbox = forwardRef<HTMLInputElement, SketchCheckboxProps>(
         aria-label={ariaLabel ?? (ariaLabelledby ? undefined : label)}
         aria-labelledby={ariaLabelledby}
         aria-invalid={invalid || rest["aria-invalid"] || undefined}
-        data-state={isChecked ? "checked" : "unchecked"}
+        data-state={state}
         data-size={size}
         data-invalid={invalid ? "" : undefined}
         data-disabled={disabled ? "" : undefined}

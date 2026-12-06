@@ -90,3 +90,18 @@ describe("SketchCheckbox", () => {
     expect(c.dataset.size).toBe("lg");
   });
 });
+
+describe("SketchCheckbox indeterminate", () => {
+  it("is mixed until its owner says otherwise", async () => {
+    const onCheckedChange = vi.fn();
+    const { rerender } = render(<SketchCheckbox label="All" checked={false} indeterminate onCheckedChange={onCheckedChange} />);
+    const box = screen.getByRole("checkbox", { name: "All" }) as HTMLInputElement;
+    expect(box.indeterminate).toBe(true);
+    expect(box.getAttribute("data-state")).toBe("indeterminate");
+    await userEvent.click(box);
+    expect(onCheckedChange).toHaveBeenCalledWith(true);
+    expect(box.indeterminate).toBe(true);
+    rerender(<SketchCheckbox label="All" checked />);
+    expect([box.checked, box.indeterminate]).toEqual([true, false]);
+  });
+});
