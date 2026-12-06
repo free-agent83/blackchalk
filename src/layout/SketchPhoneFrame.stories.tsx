@@ -20,15 +20,15 @@ type Story = StoryObj<typeof SketchPhoneFrame>;
 
 const Screen = () => (
   <div style={{ display: "grid", gap: space[3] }}>
-    <SketchText variant="label">Concept shop · demo stones</SketchText>
-    <SketchText variant="heading" as="p">A sparkly round, about 1.5 carats</SketchText>
+    <SketchText variant="label">Tasks · this week</SketchText>
+    <SketchText variant="heading" as="p">Ship the onboarding flow</SketchText>
     <div style={{ display: "flex", flexWrap: "wrap", gap: space[1.5] }}>
-      <SketchBadge>Round</SketchBadge>
-      <SketchBadge>1.35–1.65 ct</SketchBadge>
-      <SketchBadge>Under $7,000</SketchBadge>
+      <SketchBadge>Design</SketchBadge>
+      <SketchBadge>Due Friday</SketchBadge>
+      <SketchBadge>High</SketchBadge>
     </div>
-    <SketchText variant="title" size="xl" as="p">3 of 39 stones fit your brief</SketchText>
-    {[["Biggest for your money", "★ 93 · 1.61 ct · G · VS1"], ["Best value", "★ 95 · 1.48 ct · D · VS2"], ["Best overall", "★ 96 · 1.50 ct · E · VS1"]].map(([t, s]) => (
+    <SketchText variant="title" size="xl" as="p">3 of 12 tasks left</SketchText>
+    {[["Write the welcome email", "Copy · 2 comments"], ["Sketch the empty states", "Design · 1 comment"], ["Review the invite flow", "Product · no comments"]].map(([t, s]) => (
       <SketchCard key={t} block>
         <SketchText variant="heading" size="md" as="p">{t}</SketchText>
         <SketchText variant="caption" size="xs">{s}</SketchText>
@@ -56,15 +56,15 @@ export const WithBottomSheet: Story = {
     return (
       <SketchPhoneFrame aria-label="Phone with a filter sheet" height={700}>
         <div style={{ display: "grid", gap: space[3] }}>
-          <SketchSearchInput aria-label="Describe your diamond" placeholder="A sparkly round…" />
+          <SketchSearchInput aria-label="Search tasks" placeholder="Search tasks…" />
           <SketchButton variant="primary" onClick={() => setOpen(true)}>Filters</SketchButton>
           <Screen />
         </div>
         <SketchDrawer open={open} onClose={() => setOpen(false)} side="bottom" size={360} title="Filters" lockScroll={false}>
           <div style={{ display: "grid", gap: space[3], padding: space[4] }}>
-            <SketchText variant="label">Shape</SketchText>
-            <SketchFilterBar filters={[{ label: "Round", active: true }, { label: "Oval" }, { label: "Pear" }]} />
-            <SketchButton variant="primary" onClick={() => setOpen(false)}>Show 39 stones</SketchButton>
+            <SketchText variant="label">Status</SketchText>
+            <SketchFilterBar filters={[{ label: "Open", active: true }, { label: "In review" }, { label: "Done" }]} />
+            <SketchButton variant="primary" onClick={() => setOpen(false)}>Show 12 tasks</SketchButton>
           </div>
         </SketchDrawer>
       </SketchPhoneFrame>
@@ -79,8 +79,8 @@ export const BottomSheetOpen: Story = {
       <Screen />
       <SketchDrawer defaultOpen side="bottom" size={320} title="Filters" lockScroll={false}>
         <div style={{ display: "grid", gap: space[3], padding: space[4] }}>
-          <SketchText variant="label">Shape</SketchText>
-          <SketchButton variant="primary">Show 39 stones</SketchButton>
+          <SketchText variant="label">Status</SketchText>
+          <SketchButton variant="primary">Show 12 tasks</SketchButton>
         </div>
       </SketchDrawer>
     </SketchPhoneFrame>

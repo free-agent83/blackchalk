@@ -20,17 +20,17 @@ export default meta;
 type Story = StoryObj<typeof SketchText>;
 
 export const Body: Story = {
-  args: { variant: "body", children: "Shoppers describe the stone they want in their own words." },
+  args: { variant: "body", children: "Sketch the screen first, so the team argues about the idea, not the pixels." },
 };
 
 const SAMPLES: [SketchTextVariant, string][] = [
-  ["label", "For jewellers on WooCommerce"],
-  ["display", "Your diamond search, in plain English"],
-  ["title", "Three picks, not three hundred rows"],
-  ["heading", "Best value"],
-  ["lead", "Shoppers say what they want. The page answers with the three stones that fit best."],
-  ["body", "Every pick names its reason, so a shopper can see why it was chosen and compare it with the others."],
-  ["caption", "From £199 a month, plus a one-off setup."],
+  ["label", "For product teams"],
+  ["display", "Plan the product in sketches"],
+  ["title", "One board, the whole flow"],
+  ["heading", "This week"],
+  ["lead", "Draw the flow, share the link, and collect comments before anyone opens a design tool."],
+  ["body", "Every comment is pinned to the part of the sketch it is about, so feedback stays in context."],
+  ["caption", "Free for three boards, then £29 a month."],
   ["note", "the button stays pinned once the hero scrolls away"],
 ];
 
@@ -59,18 +59,18 @@ export const AllStyles: Story = {
 export const Hero: Story = {
   render: () => (
     <div style={{ display: "grid", gap: space[4], maxWidth: 640 }}>
-      <SketchText variant="label">For jewellers on WooCommerce</SketchText>
+      <SketchText variant="label">For product teams</SketchText>
       <SketchText variant="display" size="6xl">
-        Your diamond search, in plain English
+        Plan the product in sketches
       </SketchText>
       <SketchText variant="lead">
-        Shoppers describe the stone they want. Your page answers with the three that fit best, and says why.
+        Draw the flow, share one link, and get feedback on the idea before anyone polishes a pixel.
       </SketchText>
       <SketchButtonGroup>
-        <SketchButton variant="primary">Request a founding place</SketchButton>
+        <SketchButton variant="primary">Start sketching</SketchButton>
         <SketchButton>See it work</SketchButton>
       </SketchButtonGroup>
-      <SketchText variant="caption">From £199 a month · £499 setup</SketchText>
+      <SketchText variant="caption">Free for three boards · then £29 a month</SketchText>
     </div>
   ),
 };

@@ -82,15 +82,15 @@ export const PricingPanel: Story = {
         <SketchText variant="title" as="p">Complete</SketchText>
         <SketchBadge>Recommended</SketchBadge>
       </div>
-      <SketchText variant="caption">For a jeweller who wants customers to find the right stone in a sentence.</SketchText>
+      <SketchText variant="caption">For teams that plan in sketches before they build.</SketchText>
       <div style={{ display: "flex", alignItems: "baseline", gap: space[2] }}>
-        <SketchText variant="display" as="p">£299</SketchText>
+        <SketchText variant="display" as="p">£29</SketchText>
         <SketchText variant="heading" size="md" as="span">a month</SketchText>
       </div>
       <SketchDivider />
-      <SketchText variant="body" size="sm">· Customers describe the diamond in their own words</SketchText>
-      <SketchText variant="body" size="sm">· Three picks, each with its reason</SketchText>
-      <SketchButton variant="primary" style={{ width: "100%" }}>Request a place</SketchButton>
+      <SketchText variant="body" size="sm">· Unlimited boards and comments</SketchText>
+      <SketchText variant="body" size="sm">· Share a link with anyone</SketchText>
+      <SketchButton variant="primary" style={{ width: "100%" }}>Start a trial</SketchButton>
     </SketchOutline>
   ),
 };
@@ -105,15 +105,15 @@ export const BrowserFrame: Story = {
         ))}
         <SketchOutline shape="pill" tone="muted" style={{ flex: 1, padding: `${space[0.5]} ${space[3]}` }}>
           <SketchText variant="caption" as="span">
-            yourshop.com/diamonds
+            example.com/boards
           </SketchText>
         </SketchOutline>
       </div>
       <SketchOutline tone="faint" style={{ padding: space[5], display: "grid", gap: space[3] }}>
         <SketchText variant="title" as="p">
-          Find your diamond
+          Your boards
         </SketchText>
-        <SketchImagePlaceholder label="Your listing, your theme" height={160} />
+        <SketchImagePlaceholder label="Board preview" height={160} />
       </SketchOutline>
     </SketchOutline>
   ),
