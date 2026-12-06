@@ -103,3 +103,38 @@ uncontrolled behaviour and its ref; a clean `npm run a11y -- --only <Name>`; and
   `SketchFormField`) now wins instead of being overridden.
 - `SketchFormField`'s `label` and `SketchFormRow`'s `label`/`description` accept any node, and both
   wire their single child control by `id`.
+
+### Display and feedback (P2-E, 0.x)
+
+- **Everything forwards a ref and passes native props.** `SketchCard`, `SketchText`, `SketchOutline`,
+  `SketchShape`, `SketchIcon`, `SketchDivider`, `SketchVerticalDivider`, `SketchBadge`,
+  `SketchAvatar`, `SketchList`, `SketchListItem`, `SketchTable`, `SketchProgress`, `SketchSpinner`,
+  `SketchSkeleton`, `SketchImagePlaceholder`, `SketchAlert`, `SketchToast`, `SketchEmptyState`,
+  `SketchMetricTile`, `SketchButtonGroup`, `SketchThemeToggle` and `SketchPaper` take `className`,
+  `style`, `id`, `data-*` and `aria-*`, and export their `*Props` types.
+- **`SketchBadge` renders a `<span>`** (it was a `<div>`), and `SketchAvatar` a `<span role="img">`
+  (it was a bare `<svg>`), so both sit in running text. `SketchAvatar` still takes `initials`; it also
+  takes `src`, `name` and `size` ("sm" | "md" | "lg" | pixels, default 40 as before).
+- **`SketchTable` is generic** and no longer cuts off the card with `overflow: hidden` (the focus halo
+  of a clickable row needs the room; use `maxHeight` to scroll). Column `label` and cell values may be
+  nodes. It is now `role="table"` with rows and cells, and a clickable row is focusable and takes
+  Enter and Space. Old calls (`columns`, `data`, `onRowClick`) work unchanged; in TypeScript an
+  untyped `data` infers its row type, and an explicit `Record<string, any>` annotation still compiles.
+- **`SketchListItem` `onClick` now receives the click event** (it was called with no arguments), and
+  Enter and Space synthesise a click. A handler that ignores arguments is unaffected.
+  `SketchList` is a `role="list"` with `role="listitem"` wrappers.
+- **`SketchDivider` and `SketchVerticalDivider` are `role="separator"`.** Pass `decorative` to hide
+  one that only adds rhythm.
+- **`SketchProgress` is a `role="progressbar"`** named "Progress" unless you pass `aria-label` or
+  `aria-labelledby`. `value={null}` is indeterminate. The ref goes to the root `<div>`.
+- **`SketchIcon` is `aria-hidden` unless it has an `aria-label`** (as before), and now also honours
+  `aria-labelledby`. `SketchShape` follows the same rule. Added icon names `log-out` and `help`
+  (aliases of `logout` and `help-circle`); the other icons a SaaS app needs were already baked.
+- **`SketchAlert` is `role="alert"`** for warning and error and `role="status"` for info and success.
+  `title` and `description` accept nodes, and `action` is a new slot.
+- **`SketchToast`** keeps its API (`message`, `visible`, `onClose`, `duration`) and gains
+  `role="status"`. The new queue is `SketchToaster` (mount once) with `toast()`; the old
+  `useSketchToast` still works and is independent of the queue.
+- **Drawing is seeded.** Components that drew with their own `ResizeObserver` and an unseeded
+  `sketchSvg` now draw through `useSketchBox` or `useSketchSeed`, so a line keeps its shape across
+  re-renders and resizes. Pixel output changes slightly for that reason; layout does not.
