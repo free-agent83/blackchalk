@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react";
+import type { Meta, StoryObj } from "@storybook/react-vite";
 import { SketchCard } from "./SketchCard";
 import { colors, space, typography } from "../tokens";
 import { SketchCardHeader, SketchCardTitle, SketchCardDescription, SketchCardContent, SketchCardFooter } from "./SketchCard";

@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react";
+import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { SketchDatePicker, type SketchDateRange } from "./SketchDatePicker";
 import { SketchDateField, SketchDateRangeField } from "./SketchDateField";

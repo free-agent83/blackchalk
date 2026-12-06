@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react";
+import type { Meta, StoryObj } from "@storybook/react-vite";
 import { SketchCompareTable } from "./SketchCompareTable";
 
 const meta: Meta<typeof SketchCompareTable> = {

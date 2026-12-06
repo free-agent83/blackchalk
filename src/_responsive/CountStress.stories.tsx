@@ -2,7 +2,7 @@
 // rendered audit can measure whether it degrades gracefully (wrap/scroll) or
 // overflows as the item count grows. Each instance sits in a full-width probe.
 import * as React from "react";
-import type { Meta, StoryObj } from "@storybook/react";
+import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
   SketchTabs, SketchBarChart, SketchLineChart, SketchPieChart, SketchSparkline,
   SketchStepper, SketchTable, SketchBreadcrumb, SketchSidebar, SketchIconRadioGroup,

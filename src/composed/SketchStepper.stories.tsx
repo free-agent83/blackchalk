@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react";
+import type { Meta, StoryObj } from "@storybook/react-vite";
 import { SketchStepper } from "./SketchStepper";
 
 const meta: Meta<typeof SketchStepper> = {

@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react";
+import type { Meta, StoryObj } from "@storybook/react-vite";
 import { SketchPopover, SketchPopoverTrigger, SketchPopoverContent, SketchPopoverClose } from "./SketchPopover";
 import { SketchButton } from "../primitives/SketchButton";
 import { SketchInput } from "../primitives/SketchInput";

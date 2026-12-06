@@ -1,5 +1,5 @@
-import { addons } from "@storybook/manager-api";
-import { create } from "@storybook/theming";
+import { addons } from "storybook/manager-api";
+import { create } from "storybook/theming";
 import pkg from "../package.json";
 
 // Follow the viewer's OS colour scheme for the manager shell (Storybook's default

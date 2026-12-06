@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react";
+import type { Meta, StoryObj } from "@storybook/react-vite";
 import { SketchThemeProvider, defaultTheme, darkTheme, type SketchTheme } from ".";
 import { SketchButton, SketchCard } from "../primitives";
 import { SketchFilterBar } from "../ecommerce";

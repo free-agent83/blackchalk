@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { Meta, StoryObj } from "@storybook/react";
+import type { Meta, StoryObj } from "@storybook/react-vite";
 import { SketchPhoneFrame } from "./SketchPhoneFrame";
 import { SketchText } from "../primitives/SketchText";
 import { SketchButton } from "../primitives/SketchButton";

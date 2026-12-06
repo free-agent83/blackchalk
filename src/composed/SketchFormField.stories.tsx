@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react";
+import type { Meta, StoryObj } from "@storybook/react-vite";
 import { SketchFormField } from "./SketchFormField";
 import { SketchInput } from "../primitives";
 

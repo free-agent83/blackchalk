@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react";
+import type { Meta, StoryObj } from "@storybook/react-vite";
 import { SketchDropdown } from "./SketchDropdown";
 import { SketchDropdownMenuItem } from "./SketchDropdownMenu";
 import { SketchButton } from "../primitives";

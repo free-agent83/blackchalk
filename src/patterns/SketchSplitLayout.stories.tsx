@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react";
+import type { Meta, StoryObj } from "@storybook/react-vite";
 import { SketchSplitLayout } from "./SketchSplitLayout";
 import { SketchCard, SketchInput } from "../primitives";
 import { space } from "../tokens";

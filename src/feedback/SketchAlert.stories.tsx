@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react";
+import type { Meta, StoryObj } from "@storybook/react-vite";
 import { SketchAlert } from "./SketchAlert";
 import { SketchButton } from "../primitives/SketchButton";
 

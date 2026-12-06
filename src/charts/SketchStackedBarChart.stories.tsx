@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react";
+import type { Meta, StoryObj } from "@storybook/react-vite";
 import { SketchStackedBarChart } from "./SketchStackedBarChart";
 
 const meta: Meta<typeof SketchStackedBarChart> = {

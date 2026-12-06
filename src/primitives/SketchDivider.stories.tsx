@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react";
+import type { Meta, StoryObj } from "@storybook/react-vite";
 import { SketchDivider } from "./SketchDivider";
 import { SketchVerticalDivider } from "./SketchVerticalDivider";
 import { space } from "../tokens";

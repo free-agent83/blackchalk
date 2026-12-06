@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react";
+import type { Meta, StoryObj } from "@storybook/react-vite";
 import { SketchIcon } from "./SketchIcon";
 import { ICON_NAMES } from "./icon-paths";
 import { space, typography } from "../tokens";

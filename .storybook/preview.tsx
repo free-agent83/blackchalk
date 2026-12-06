@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import type { Preview, Decorator } from "@storybook/react";
+import type { Preview, Decorator } from "@storybook/react-vite";
 import "../src/styles/sketch.css";
 // Opt into the bundled default face (Caveat) so stories show the intended look.
 import "../src/styles/fonts.css";
@@ -31,7 +31,6 @@ const preview: Preview = {
   globalTypes: {
     theme: {
       description: "Theme",
-      defaultValue: "light",
       toolbar: {
         title: "Theme",
         icon: "circlehollow",
@@ -45,6 +44,7 @@ const preview: Preview = {
   },
   decorators: [withSketchPaper],
   parameters: { layout: "fullscreen" },
+  initialGlobals: { theme: "light" },
 };
 
 export default preview;

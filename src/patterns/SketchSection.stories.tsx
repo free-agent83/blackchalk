@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react";
+import type { Meta, StoryObj } from "@storybook/react-vite";
 import { SketchSection } from "./SketchSection";
 import { SketchCard } from "../primitives";
 import { space } from "../tokens";
