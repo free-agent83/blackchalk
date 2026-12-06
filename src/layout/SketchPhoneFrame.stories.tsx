@@ -7,7 +7,7 @@ import { SketchCard } from "../primitives/SketchCard";
 import { SketchSearchInput } from "../primitives/SketchSearchInput";
 import { SketchBadge } from "../composed/SketchBadge";
 import { SketchDrawer } from "../composed/SketchDrawer";
-import { SketchFilterBar } from "../ecommerce/SketchFilterBar";
+import { SketchFilterBar } from "../composed/SketchFilterBar";
 import { space } from "../tokens";
 
 const meta: Meta<typeof SketchPhoneFrame> = {

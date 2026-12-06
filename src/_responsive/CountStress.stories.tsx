@@ -6,7 +6,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
   SketchTabs, SketchBarChart, SketchLineChart, SketchPieChart, SketchSparkline,
   SketchStepper, SketchTable, SketchBreadcrumb, SketchSidebar, SketchIconRadioGroup,
-  SketchSelect, SketchSortSelect, SketchOrderStatus, SketchButtonGroup, SketchPagination,
+  SketchSelect, SketchSortSelect, SketchButtonGroup, SketchPagination,
   SketchButton,
 } from "../";
 
@@ -35,7 +35,6 @@ const SPECS: { name: string; render: (n: number) => React.ReactNode }[] = [
   { name: "IconRadio", render: (n) => <SketchIconRadioGroup name="ir" options={range(n).map((i) => ({ label: `Opt ${i + 1}`, value: `o${i}` }))} value="o0" onChange={() => {}} /> },
   { name: "Select", render: (n) => <SketchSelect options={range(n).map((i) => ({ label: `Option ${i + 1}`, value: `o${i}` }))} selected="o0" onChange={() => {}} /> },
   { name: "SortSelect", render: (n) => <SketchSortSelect options={range(n).map((i) => ({ label: `Sort ${i + 1}`, value: `o${i}` }))} selected="o0" onChange={() => {}} /> },
-  { name: "OrderStatus", render: (n) => <SketchOrderStatus steps={range(n).map((i) => `Step ${i + 1}`)} currentStep={1} /> },
   { name: "ButtonGroup", render: (n) => <SketchButtonGroup>{range(n).map((i) => <SketchButton key={i}>Btn {i + 1}</SketchButton>)}</SketchButtonGroup> },
   { name: "Pagination", render: (n) => <SketchPagination value={1} totalPages={n} onValueChange={() => {}} /> },
 ];

@@ -1,4 +1,4 @@
-// Ref and native-prop passthrough for the layout, pattern and commerce components
+// Ref and native-prop passthrough for the layout and pattern components
 // (docs/contract.md, section 1). One cheap check each.
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { cloneElement, createRef, type ReactElement, type Ref } from "react";
@@ -6,21 +6,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { SketchFrame, SketchGrid, SketchPageLayout, SketchPanel, SketchPhoneFrame } from "../layout";
 import { SketchAppShell, SketchCardGrid, SketchPageContainer, SketchPageHeader, SketchSection, SketchSettingsLayout, SketchSplitLayout } from ".";
-import {
-  SketchCartItem,
-  SketchCartSummary,
-  SketchCompareTable,
-  SketchFilterBar,
-  SketchInventoryBadge,
-  SketchOrderStatus,
-  SketchPriceTag,
-  SketchProductCard,
-  SketchProductGrid,
-  SketchRating,
-  SketchSearchBar,
-  SketchSortSelect,
-  SketchSpinViewer,
-} from "../ecommerce";
+import { SketchFilterBar, SketchRating, SketchSearchBar, SketchSortSelect } from "../composed";
 
 // jsdom lacks the pointer-capture and scroll APIs Radix Select calls.
 beforeAll(() => {
@@ -44,17 +30,8 @@ const cases: [string, (ref: Ref<never>) => ReactElement, string][] = [
   ["SketchSection", (ref) => <SketchSection ref={ref as never} title="t">x</SketchSection>, "SECTION"],
   ["SketchSettingsLayout", (ref) => <SketchSettingsLayout ref={ref as never} nav="n">x</SketchSettingsLayout>, "DIV"],
   ["SketchSplitLayout", (ref) => <SketchSplitLayout ref={ref as never} left="l" right="r" />, "DIV"],
-  ["SketchCartItem", (ref) => <SketchCartItem ref={ref as never} name="n" price="1" quantity={1} />, "DIV"],
-  ["SketchCartSummary", (ref) => <SketchCartSummary ref={ref as never} subtotal="1" total="1" />, "DIV"],
-  ["SketchCompareTable", (ref) => <SketchCompareTable ref={ref as never} products={[{ name: "a", attributes: {} }]} attributes={["x"]} />, "DIV"],
   ["SketchFilterBar", (ref) => <SketchFilterBar ref={ref as never} filters={[{ label: "a" }]} />, "DIV"],
-  ["SketchInventoryBadge", (ref) => <SketchInventoryBadge ref={ref as never} status="in-stock" />, "SPAN"],
-  ["SketchOrderStatus", (ref) => <SketchOrderStatus ref={ref as never} />, "DIV"],
-  ["SketchPriceTag", (ref) => <SketchPriceTag ref={ref as never} price="1" />, "SPAN"],
-  ["SketchProductCard", (ref) => <SketchProductCard ref={ref as never} title="t" price="1" />, "DIV"],
-  ["SketchProductGrid", (ref) => <SketchProductGrid ref={ref as never}>x</SketchProductGrid>, "DIV"],
   ["SketchRating", (ref) => <SketchRating ref={ref as never} value={3} />, "SPAN"],
-  ["SketchSpinViewer", (ref) => <SketchSpinViewer ref={ref as never} frames={["a.png", "b.png"]} />, "DIV"],
 ];
 
 describe("layout, patterns and commerce: ref and native props", () => {

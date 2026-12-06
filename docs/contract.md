@@ -110,7 +110,7 @@ uncontrolled behaviour and its ref; a clean `npm run a11y -- --only <Name>`; and
   `SketchShape`, `SketchIcon`, `SketchDivider`, `SketchVerticalDivider`, `SketchBadge`,
   `SketchAvatar`, `SketchList`, `SketchListItem`, `SketchTable`, `SketchProgress`, `SketchSpinner`,
   `SketchSkeleton`, `SketchImagePlaceholder`, `SketchAlert`, `SketchToast`, `SketchEmptyState`,
-  `SketchMetricTile`, `SketchButtonGroup`, `SketchThemeToggle` and `SketchPaper` take `className`,
+  `SketchButtonGroup`, `SketchThemeToggle` and `SketchPaper` take `className`,
   `style`, `id`, `data-*` and `aria-*`, and export their `*Props` types.
 - **`SketchBadge` renders a `<span>`** (it was a `<div>`), and `SketchAvatar` a `<span role="img">`
   (it was a bare `<svg>`), so both sit in running text. `SketchAvatar` still takes `initials`; it also
@@ -174,14 +174,14 @@ uncontrolled behaviour and its ref; a clean `npm run a11y -- --only <Name>`; and
   ref reaches the root. New: `mode="range"`, `min`/`max`, `disabledDates`, `size`, `bare`;
   `SketchDateField` and `SketchDateRangeField` are new.
 
-### Layout, patterns, charts and commerce (P2-F, 0.x)
+### Layout, patterns and charts (P2-F, 0.x)
 
 - **Everything forwards a ref and passes native props.** `SketchFrame`, `SketchGrid`,
   `SketchPageLayout`, `SketchPanel`, `SketchPhoneFrame`, `SketchAppShell`, `SketchCardGrid`,
   `SketchPageContainer`, `SketchPageHeader`, `SketchSection`, `SketchSettingsLayout`,
-  `SketchSplitLayout`, the five charts and the commerce components take `className`, `style`, `id`,
+  `SketchSplitLayout`, the five charts and the filter, sort, search and rating components take `className`, `style`, `id`,
   `data-*` and `aria-*`, and export their `*Props` types. `title` on `SketchPanel`,
-  `SketchPageHeader`, `SketchSection` and `SketchProductCard` is now a node (it was a string), so it
+  `SketchPageHeader` and `SketchSection` is now a node (it was a string), so it
   no longer doubles as the HTML `title` attribute.
 - **`SketchAppShell`: `topBar` is now `header`** (`topBar` still works; `header` wins). The sidebar can
   collapse: `collapsible` shows a toggle, `collapsed`/`defaultCollapsed`/`onCollapsedChange` drive it,
@@ -208,7 +208,14 @@ uncontrolled behaviour and its ref; a clean `npm run a11y -- --only <Name>`; and
   `label`; `selected` and `onChange(value)` are kept as deprecated aliases and warn once. The ref
   reaches the select's trigger; `className`, `style` and native props go on the wrapping `<div>`.
 - **`SketchFilterBar`** chips are `type="button"` (they were submit buttons) with `data-state`, and
-  the bar is a `role="group"`. **`SketchInventoryBadge`** passes `SketchBadge`'s props through and
-  adds `data-status`; **`SketchOrderStatus`** passes `SketchStepper`'s.
-- **`SketchSpinViewer`**: the ref reaches the `role="slider"` element; `className`, `style` and
-  other native props stay on the wrapper. Its frame is drawn through `useSketchBox` (seeded).
+  the bar is a `role="group"`.
+
+### Domain-specific components removed (0.7)
+
+blackchalk keeps to controls and page patterns; a product's own pieces are built in the page from
+`SketchOutline`, `SketchText` and the tokens (AGENTS.md, rule 3). These are gone, with no alias:
+`SketchProductCard`, `SketchProductGrid`, `SketchPriceTag`, `SketchCartItem`, `SketchCartSummary`,
+`SketchOrderStatus`, `SketchInventoryBadge`, `SketchCompareTable`, `SketchSpinViewer` and
+`SketchMetricTile`. To keep one, copy its source from the `v0.6.0` tag of the repository into your app; it imports only
+public blackchalk parts and tokens. `SketchFilterBar`, `SketchSortSelect`, `SketchSearchBar` and
+`SketchRating` stay, as general controls.

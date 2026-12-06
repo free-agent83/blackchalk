@@ -65,6 +65,5 @@ the first-class, no-config version of that.
 
 In the default (motion-on) build, honour the user's OS setting yourself where it
 matters — e.g. wrap a subtree in motion's `MotionConfig reducedMotion="user"`, or gate
-your own `autoPlay`-style props on `prefers-reduced-motion` (as `SketchSpinViewer`
-does). `blackchalk/static` is the strongest form of reduced motion: there is no motion
+your own `autoPlay`-style props on `prefers-reduced-motion` (as a spin-through viewer would). `blackchalk/static` is the strongest form of reduced motion: there is no motion
 to reduce.

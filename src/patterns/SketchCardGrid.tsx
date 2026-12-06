@@ -1,6 +1,6 @@
 /**
  * Thin wrapper over SketchGrid defaulting to three columns, for arranging card-like children.
- * Not for a generic multi-column grid, use SketchGrid; not for product cards specifically, use SketchProductGrid.
+ * Not for a generic multi-column grid, use SketchGrid.
  * `columns` (default 3) and `gap` pass straight through to SketchGrid, and so do its ref and native props.
  */
 import { forwardRef } from "react";

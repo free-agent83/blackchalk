@@ -21,7 +21,6 @@ import { SketchEmptyState } from "../feedback/SketchEmptyState";
 import { SketchList } from "../composed/SketchList";
 import { SketchListItem } from "../composed/SketchListItem";
 import { SketchButtonGroup } from "../composed/SketchButtonGroup";
-import { SketchMetricTile } from "../composed/SketchMetricTile";
 import { SketchThemeToggle } from "../composed/SketchThemeToggle";
 
 const cases: [string, (ref: Ref<never>) => ReactElement, string][] = [
@@ -42,7 +41,6 @@ const cases: [string, (ref: Ref<never>) => ReactElement, string][] = [
   ["SketchList", (ref) => <SketchList ref={ref as never} />, "DIV"],
   ["SketchListItem", (ref) => <SketchListItem ref={ref as never} />, "DIV"],
   ["SketchButtonGroup", (ref) => <SketchButtonGroup ref={ref as never} />, "DIV"],
-  ["SketchMetricTile", (ref) => <SketchMetricTile ref={ref as never} label="l" value="1" />, "DIV"],
   ["SketchThemeToggle", (ref) => <SketchThemeToggle ref={ref as never} />, "INPUT"],
 ];
 

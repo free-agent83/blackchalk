@@ -3,7 +3,7 @@ import { useState } from "react";
 import { SketchSearchBar } from "./SketchSearchBar";
 
 const meta: Meta<typeof SketchSearchBar> = {
-  title: "Ecommerce/SketchSearchBar",
+  title: "Composed/SketchSearchBar",
   component: SketchSearchBar,
 };
 export default meta;

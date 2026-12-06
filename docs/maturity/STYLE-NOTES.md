@@ -33,11 +33,11 @@ needs the owner's OK first; *bug* is behaviour, not look; *decision* is the owne
 | SketchDatePicker | Looks different from the date picker seen earlier on the page. | owner 9:41 | local | open |
 | SketchBarChart, SketchLineChart | Axis labels overlap when squashed (months, weekdays). Thin or rotate labels to fit. | owner 10:25 | local | open |
 | SketchStackedBarChart | One outline per segment; expected one outline per column with shades inside and no dividing lines. | owner 11:06 | local | open |
-| SketchProductCard | Call to action should be full width (or the price beside it). | owner 11:30 | local | open |
-| SketchSpinViewer | Wrong style (spinning radar), and odd to be in the library. | owner 13:20 | decision | open |
+| SketchProductCard | Call to action should be full width (or the price beside it). | owner 11:30 | local | done: component removed |
+| SketchSpinViewer | Wrong style (spinning radar), and odd to be in the library. | owner 13:20 | decision | done: removed (0.7) |
 | ShadowRoot story | A test harness: odd font, "always halo / focus me" buttons. Shouldn't read as a component. | owner 13:39 | local (story) | open |
 | SketchPhoneFrame | Looks retro (early iPhone); a white corner overlaps the rounded frame on every corner. | owner 13:51 | local | open |
-| Domain-specific components | E-commerce pieces, metric tile, notifications, settings layout: molecules that don't follow design-system norms. If deprecated, the consuming app needs a migration plan. | owner 9:17, 11:43, 12:00, 12:51 | decision | open |
+| Domain-specific components | E-commerce pieces, metric tile, notifications, settings layout: molecules that don't follow design-system norms. Owner: remove them. | owner 9:17, 11:43, 12:00, 12:51 | decision | done: 10 removed (0.7); filter bar, sort select, search bar and rating kept as general controls; settings layout kept |
 | Sample content | Diamond/jewellery copy in phone, outline and text stories and the site's text page. | owner 14:20 | — | done `cbca7bc` |
 | SketchTable (selected/hover rows) | Row highlight is a flat CSS fill with straight edges (see the "nothing straight" note). | orchestrator, 2026-12-06 | local | open |
 | SketchResizable | Only the first handle shows its grip; the second reads as a bare line. | orchestrator, 2026-12-06 | local | open |

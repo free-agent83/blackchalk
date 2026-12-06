@@ -3,7 +3,7 @@ import { useState } from "react";
 import { SketchSortSelect } from "./SketchSortSelect";
 
 const meta: Meta<typeof SketchSortSelect> = {
-  title: "Ecommerce/SketchSortSelect",
+  title: "Composed/SketchSortSelect",
   component: SketchSortSelect,
 };
 export default meta;

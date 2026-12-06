@@ -3,7 +3,7 @@
  * component contract (`docs/contract.md`): forwards its ref, passes native props through, takes
  * `size` and shows `data-variant`/`data-size`. Give it `onRemove` and it becomes a removable chip:
  * a real button inside, named by `removeLabel`, that calls `onRemove`.
- * Not for identity, use SketchAvatar; not for stock status specifically, use SketchInventoryBadge.
+ * Not for identity, use SketchAvatar.
  * `variant` ("default" or "muted") sets the fill and text colour; renders whatever `children` is passed.
  */
 import { forwardRef, useMemo, type ComponentPropsWithoutRef, type MouseEvent, type ReactNode } from "react";

@@ -98,7 +98,7 @@ tokens rather than leaving it out; `AGENTS.md` rule 3 says how.
 | SketchShape | Decorative rough.js primitive, circle, triangle or rectangle, at a given size; purely illustrative, takes no children. | SketchIcon for a semantic glyph, SketchOutline for a shape drawn around content | display |
 | SketchOutline | A drawn line around any content, as a rectangle, rounded rectangle, pill or circle, with optional fill, dash, weight and tone; the primitive for hand-building what the catalogue lacks (a browser window, a hero block, a pricing panel). Lays out its children like any box. | SketchCard for a padded content panel, SketchShape for a fixed-size decorative shape with no children | display |
 | SketchIcon | Renders a named glyph from the library's fixed icon set as inline stroked SVG paths; `size` takes pixels or a control size (sm, md, lg); decorative unless given an `aria-label`, which makes it an image. An unknown name renders a dashed placeholder box. | SketchShape for decorative geometry, not a semantic glyph | display |
-| SketchBadge | Small inline label with a rough.js outline or fill, for tags, status or metadata; `size` sm, md, lg. Give it `onRemove` and it is a removable chip with a real remove button inside. | SketchAvatar for identity rather than status, SketchInventoryBadge for the stock-specific wrapper | display |
+| SketchBadge | Small inline label with a rough.js outline or fill, for tags, status or metadata; `size` sm, md, lg. Give it `onRemove` and it is a removable chip with a real remove button inside. | SketchAvatar for identity rather than status | display |
 | SketchKbd | A keyboard key cap for showing a shortcut (`⌘K`): a small drawn `<kbd>`, `size` sm, md, lg. | SketchButton for something clickable, SketchBadge for a status or tag | display |
 | SketchAvatar | Circular identity: the `src` image, or up to two initials (from `initials` or `name`) when there is none or it fails to load; `size` sm, md, lg or pixels; rough.js circle border. `SketchAvatarGroup` overlaps a row of avatars and folds those past `max` into a "+N" avatar. | SketchBadge for status or tags rather than identity | display |
 | SketchList | Vertical wrapper that inserts a divider between each child; intended to hold SketchListItems. | SketchTable for columnar, tabular data | container |
@@ -116,7 +116,6 @@ tokens rather than leaving it out; `AGENTS.md` rule 3 says how.
 | SketchAlert | Inline, persistent status or info banner with a severity icon (info, success, warning or error), a `title`, a `description`, an `action` slot and an optional `onClose` dismiss button; `role="alert"` for warning and error. Parts for hand-composing: `SketchAlertTitle` and `SketchAlertDescription`. | SketchToast for a transient, auto-dismissing overlay notification | display |
 | SketchToast | Notifications. `SketchToast` is one fixed-position, auto-dismissing card controlled by `visible`/`onClose` (with the `useSketchToast` hook). `SketchToaster`, mounted once, shows a queue fed from anywhere by `toast(message, options)`, `toast.success`, `toast.error`, `toast.info`, `toast.warning` and `toast.dismiss(id)`: stacked, auto-dismissing, paused on hover and focus, `role="status"`, with an optional action button. | SketchAlert for a persistent inline banner | yes |
 | SketchEmptyState | Centred "nothing here yet" placeholder: icon, title, optional description and an optional action slot. | SketchSkeleton for content still loading, not an empty result | display |
-| SketchMetricTile | Sketched stat card combining a label, a large value, an optional delta and an optional sparkline; purely presentational. | SketchCard for a generic content panel, not this specific stat composition | display |
 | SketchStepper | Step-progress indicator: numbered or dot nodes joined by sketched connectors, driven by a `currentStep` prop with no change handler. | SketchProgress for a percentage or value bar rather than discrete steps | display |
 
 ## Data and charts
@@ -147,23 +146,14 @@ tokens rather than leaving it out; `AGENTS.md` rule 3 says how.
 | SketchSplitLayout | Two named panes, `left` and `right`, side by side, weighted by a ratio; stacks on narrow screens. | SketchGrid for a generic multi-column grid, SketchSettingsLayout for the nav-and-content specialisation | container |
 | SketchResizable | Panels the user resizes by dragging or with arrow keys, built from `SketchResizablePanel` (`defaultSize`, `minSize`, `maxSize` as percentages) and `SketchResizableHandle` (a focusable separator). `orientation` horizontal or vertical, `onLayoutChange(sizes)`, controlled with `sizes`. | SketchSplitLayout for fixed columns that stack on a phone, SketchAppShell for a collapsing app sidebar | yes |
 
-## Commerce
+## Filtering and rating
 
 | Component | For | Not for | Interactive |
 |---|---|---|---|
-| SketchProductCard | Single product tile: image placeholder, title, price and an action button, defaulting to "Add to Cart". | SketchProductGrid for the multi-card layout wrapper | yes |
-| SketchProductGrid | Responsive grid that arranges product-card children into up to `columns` columns, dropping to fewer on narrow widths. | SketchGrid for the generic layout grid | container |
-| SketchPriceTag | Inline price display, with an optional struck-through original price to show a discount. | SketchProductCard for a full product tile, not just the price string | display |
-| SketchCartItem | One cart line: image, name, price and a working plus/minus quantity stepper, with an optional remove button. | SketchCartSummary for the order-level totals card, not a line item | yes |
-| SketchCartSummary | Order summary card: subtotal, tax, shipping and total rows, plus a Checkout button. | SketchCartItem for a single line item, not the totals card | yes |
-| SketchOrderStatus | Horizontal dot-stepper mapping fulfilment steps to a current position; a thin wrapper around SketchStepper. | SketchStepper for the generic stepper | display |
 | SketchFilterBar | Row of hand-drawn, toggle-style filter chips; the active chip renders bold with a thicker border. | SketchSortSelect for reordering a single sequence rather than filtering a set | yes |
-| SketchSortSelect | A "Sort by:" label paired with a SketchSelect dropdown, for reordering a product listing; takes `value`/`defaultValue`/`onValueChange`, the ref reaches the trigger. | SketchSelect for the generic dropdown | yes |
-| SketchSearchBar | Full-width wrapper around SketchSearchInput, for product search; the ref reaches the input, `onValueChange(value)` reports text. | SketchSearchInput for the underlying generic input | yes |
+| SketchSortSelect | A "Sort by:" label paired with a SketchSelect dropdown, for reordering a listing; takes `value`/`defaultValue`/`onValueChange`, the ref reaches the trigger. | SketchSelect for the generic dropdown | yes |
+| SketchSearchBar | Full-width wrapper around SketchSearchInput, for a page-wide search; the ref reaches the input, `onValueChange(value)` reports text. | SketchSearchInput for the underlying generic input | yes |
 | SketchRating | Five hand-drawn stars showing a numeric rating; a slider set by click or arrow keys, Home and End (`value`/`defaultValue`/`onValueChange`), or an image with `readOnly`. | none | yes |
-| SketchInventoryBadge | Wraps SketchBadge, mapping a stock status, in-stock, low-stock or out-of-stock, to a label and badge variant. | SketchBadge for the generic badge, not stock-specific; SketchOrderStatus for fulfilment stage rather than stock level | display |
-| SketchCompareTable | Card-based side-by-side attribute comparison table, with products as columns; no row actions. | SketchTable for the generic data table | display |
-| SketchSpinViewer | 360-degree-style product image viewer that scrubs through frames by pointer drag, arrow keys or Home/End. | SketchProductCard for a static single-image thumbnail | yes |
 
 ## Theming and infrastructure
 

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { SketchThemeProvider, defaultTheme, darkTheme, type SketchTheme } from ".";
 import { SketchButton, SketchCard } from "../primitives";
-import { SketchFilterBar } from "../ecommerce";
+import { SketchFilterBar } from "../composed";
 import { space } from "../tokens";
 
 // A non-grey theme: dark-brown ink on cream. The whole ramp derives from `ink`.

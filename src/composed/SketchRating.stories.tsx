@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { SketchRating } from "./SketchRating";
 
 const meta: Meta<typeof SketchRating> = {
-  title: "Ecommerce/SketchRating",
+  title: "Composed/SketchRating",
   component: SketchRating,
 };
 export default meta;

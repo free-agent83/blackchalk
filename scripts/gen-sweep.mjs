@@ -36,7 +36,7 @@ function walk(dir) {
 
 // Order the gallery by how common each component is in real interfaces (most
 // common first): buttons and form controls at the top, then display primitives,
-// navigation, feedback, data, composed inputs, charts, ecommerce, and layout /
+// navigation, feedback, data, composed inputs, charts, filtering, and layout /
 // patterns last. Anything not listed falls to the end in alphabetical order.
 const COMMONALITY = [
   "SketchButton", "SketchButtonGroup", "SketchInput", "SketchTextarea", "SketchSelect",
@@ -49,15 +49,13 @@ const COMMONALITY = [
   "SketchPagination", "SketchSidebar", "SketchDropdown", "SketchDrawer",
   "SketchTooltip", "SketchAlert", "SketchProgress", "SketchSpinner", "SketchSkeleton",
   "SketchEmptyState", "SketchImagePlaceholder",
-  "SketchList", "SketchListItem", "SketchTable", "SketchAccordion", "SketchMetricTile",
+  "SketchList", "SketchListItem", "SketchTable", "SketchAccordion",
   "SketchStepper", "SketchScrollRow",
   "SketchCombobox", "SketchCommand", "SketchDatePicker", "SketchSortSelect", "SketchSearchBar",
   "SketchFilterBar", "SketchForm", "SketchFormField", "SketchFormRow",
   "SketchBarChart", "SketchLineChart", "SketchPieChart", "SketchSparkline",
   "SketchStackedBarChart",
-  "SketchProductCard", "SketchProductGrid", "SketchPriceTag", "SketchRating",
-  "SketchCartItem", "SketchCartSummary", "SketchOrderStatus", "SketchInventoryBadge",
-  "SketchCompareTable",
+  "SketchRating",
   "SketchGrid", "SketchPanel", "SketchPageLayout", "SketchPageHeader", "SketchPageContainer",
   "SketchSection", "SketchSplitLayout", "SketchSettingsLayout", "SketchAppShell",
   "SketchCardGrid", "SketchFrame", "SketchThemeToggle",

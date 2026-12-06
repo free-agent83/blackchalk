@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { SketchFilterBar } from "./SketchFilterBar";
 
 const meta: Meta<typeof SketchFilterBar> = {
-  title: "Ecommerce/SketchFilterBar (de-wire target)",
+  title: "Composed/SketchFilterBar",
   component: SketchFilterBar,
 };
 export default meta;
