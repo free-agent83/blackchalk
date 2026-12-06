@@ -9,9 +9,9 @@ needs the owner's OK first; *bug* is behaviour, not look; *decision* is the owne
 
 | Component | Note | Source | Scope | Status |
 |---|---|---|---|---|
-| SketchModal, SketchAlertDialog (any `SketchCard surface`) | The card's flat CSS background runs to the box edge while the drawn outline sits 2px inside it, so a straight-edged grey strip shows past the wobbly line on the right and bottom. Fill should come from the drawing (or stop inside the line). | orchestrator, 2026-12-06 | local (SketchCard) | open |
+| SketchModal, SketchAlertDialog (any `SketchCard surface`) | The card's flat CSS background runs to the box edge while the drawn outline sits 2px inside it, so a straight-edged grey strip shows past the wobbly line on the right and bottom. Fill should come from the drawing (or stop inside the line). | orchestrator, 2026-12-06 | local (SketchCard) | done: fills drawn under the line (`drawnRect`), dashes drawn once, `check:drawn` guards it |
 | SketchStackedBarChart | Bars read short for their values. | orchestrator, 2026-12-06 | local | open |
-| All components (Light and Dark sweep) | "Nothing should be straight in this library": the dark half's fill has a hard straight edge down the right column, and dashed/dotted lines appear that break the convention. Fills and dividers must be drawn, never CSS edges. | owner 0:32, 0:48 | system | open |
+| All components (Light and Dark sweep) | "Nothing should be straight in this library": the dark half's fill has a hard straight edge down the right column, and dashed/dotted lines appear that break the convention. Fills and dividers must be drawn, never CSS edges. | owner 0:32, 0:48 | system | done: fills drawn under the line (`drawnRect`), dashes drawn once, `check:drawn` guards it |
 | Sweep page labels | The section labels (`Primitive/SketchButton`…) are tiny and unreadable. | owner 0:58 | local (story chrome) | open |
 | SketchTooltip | The "wider than the room to its right" example runs off the edge. | owner 0:08 | local | open |
 | SketchButton (secondary) | Border reads as nearly transparent; hard to see at all. | owner 0:19 | local | open |
@@ -39,5 +39,5 @@ needs the owner's OK first; *bug* is behaviour, not look; *decision* is the owne
 | SketchPhoneFrame | Looks retro (early iPhone); a white corner overlaps the rounded frame on every corner. | owner 13:51 | local | open |
 | Domain-specific components | E-commerce pieces, metric tile, notifications, settings layout: molecules that don't follow design-system norms. Owner: remove them. | owner 9:17, 11:43, 12:00, 12:51 | decision | done: 10 removed (0.7); filter bar, sort select, search bar and rating kept as general controls; settings layout kept |
 | Sample content | Diamond/jewellery copy in phone, outline and text stories and the site's text page. | owner 14:20 | — | done `cbca7bc` |
-| SketchTable (selected/hover rows) | Row highlight is a flat CSS fill with straight edges (see the "nothing straight" note). | orchestrator, 2026-12-06 | local | open |
+| SketchTable (selected/hover rows) | Row highlight is a flat CSS fill with straight edges (see the "nothing straight" note). | orchestrator, 2026-12-06 | local | done: fills drawn under the line (`drawnRect`), dashes drawn once, `check:drawn` guards it |
 | SketchResizable | Only the first handle shows its grip; the second reads as a bare line. | orchestrator, 2026-12-06 | local | open |

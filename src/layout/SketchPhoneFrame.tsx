@@ -65,7 +65,8 @@ export const SketchPhoneFrame = forwardRef<HTMLElement, SketchPhoneFrameProps>(f
       <SketchOutline
         shape="rounded"
         radius={SCREEN_RADIUS}
-        style={{ height: fixed ? height : undefined, background: colors.bg, color: colors.fg }}
+        fill={colors.bg}
+        style={{ height: fixed ? height : undefined, color: colors.fg }}
       >
         <div
           style={

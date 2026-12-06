@@ -128,6 +128,7 @@ npm run check:tokens     # sketch.css and the built-in themes declare the same c
 npm run check:catalog    # CATALOG.md names every exported component and nothing else
 npm run check:boundaries # Radix stays inside src/_behaviour/; adapters import only the core
 npm run check:agents     # these docs name only real components and real commands
+npm run check:drawn      # no CSS backgrounds or borders: fills are drawn, never straight
 npm run build            # library build (tsup)
 npm run storybook        # the component workshop, port 6006
 npm run a11y             # axe-core in light and dark, plus a keyboard sweep, over every story
@@ -145,6 +146,8 @@ A change is done when all of the above pass; CI runs them on every push.
   attributes. `SketchButton` is the worked example.
 - A new component needs a story, a row in `CATALOG.md`, a head comment, a behaviour test
   (`*.test.tsx`) and a clean a11y scan.
+- A fill behind a drawn edge is drawn too (`drawnRect` / `fillUnder` in `src/_rough/drawnSurface.ts`),
+  never a CSS `background` or `border`: those are straight and show past the line.
 - Every component that draws gets its surface through `useSketchBox` (`src/_rough/useSketchBox.ts`),
   which wraps `sketchSvg`, never `rough.svg` directly, so the theme's wobble reaches it and the line
   is seeded and holds still across re-renders.

@@ -49,11 +49,12 @@
     "a11y": "node scripts/a11y/discover.mjs",
     "a11y:fast": "node scripts/a11y/discover.mjs --skip-build",
     "a11y:gate": "node scripts/a11y/discover.mjs --gate",
-    "prepublishOnly": "npm run typecheck && npm test && npm run check:tokens && npm run check:catalog && npm run check:boundaries && npm run check:agents && npm run a11y:gate",
+    "prepublishOnly": "npm run typecheck && npm test && npm run check:tokens && npm run check:catalog && npm run check:boundaries && npm run check:agents && npm run check:drawn && npm run a11y:gate",
     "prepack": "npm run build",
     "test": "vitest run",
     "check:boundaries": "node scripts/check-boundaries.mjs",
-    "check:agents": "node scripts/check-agents.mjs"
+    "check:agents": "node scripts/check-agents.mjs",
+    "check:drawn": "node scripts/check-drawn.mjs"
   },
   "peerDependencies": {
     "react": ">=18",

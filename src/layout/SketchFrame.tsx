@@ -7,7 +7,7 @@
 import { forwardRef, useState, type ComponentPropsWithoutRef } from "react";
 import { SketchCard } from "../primitives";
 import { FrameContainerContext } from "./FrameContainerContext";
-import { colors, space } from "../tokens";
+import { space } from "../tokens";
 
 export interface SketchFrameProps extends ComponentPropsWithoutRef<"div"> {
   /** Widest the card gets, in px. Default 1280. */
@@ -42,7 +42,6 @@ export const SketchFrame = forwardRef<HTMLDivElement, SketchFrameProps>(function
           maxWidth,
           height: "95dvh",
           overflow: "hidden",
-          background: colors.bg,
         }}
       >
         <div ref={setContainer} style={{ height: `calc(95dvh - ${space[4]})`, overflow: "hidden", display: "flex", flexDirection: "column" }}>

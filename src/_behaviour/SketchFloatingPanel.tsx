@@ -6,6 +6,7 @@
  */
 import { forwardRef, useMemo, type ComponentPropsWithoutRef, type ElementType } from "react";
 import { useSketchBox, mergeRefs } from "../_rough/useSketchBox";
+import { drawnRect } from "../_rough/drawnSurface";
 import { colors, roughness, space, strokes, typography } from "../tokens";
 
 export interface SketchFloatingPanelProps extends ComponentPropsWithoutRef<"div"> {
@@ -20,12 +21,11 @@ export const SketchFloatingPanel = forwardRef<HTMLDivElement, SketchFloatingPane
   ref,
 ) {
   const { boxRef, svgProps } = useSketchBox<HTMLDivElement>(
+    // Opaque, so the page doesn't show through, but drawn: the fill follows the line.
     (rc, { w, h }) =>
-      rc.rectangle(2, 2, w - 4, h - 4, {
-        roughness: roughness.surface,
-        fill: "none",
-        stroke: colors.fg,
-        strokeWidth: strokes.interactive,
+      drawnRect(rc, w, h, {
+        fill: colors.bg,
+        line: { roughness: roughness.surface, stroke: colors.fg, strokeWidth: strokes.interactive },
       }),
     [],
   );
@@ -38,7 +38,6 @@ export const SketchFloatingPanel = forwardRef<HTMLDivElement, SketchFloatingPane
         position: "relative",
         boxSizing: "border-box",
         padding,
-        background: colors.bg,
         color: colors.fg,
         fontFamily: typography.fontFamily,
         fontSize: typography.size.sm,

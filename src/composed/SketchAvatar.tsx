@@ -12,6 +12,8 @@ import {
   forwardRef,
   isValidElement,
   useEffect,
+  createContext,
+  useContext,
   useMemo,
   useState,
   type ComponentPropsWithoutRef,
@@ -19,9 +21,14 @@ import {
   type ReactNode,
 } from "react";
 import { useSketchBox, mergeRefs } from "../_rough/useSketchBox";
+import { fillUnder } from "../_rough/drawnSurface";
 import { colors, fills, strokes, roughness } from "../tokens";
 
 export type SketchAvatarSize = "sm" | "md" | "lg" | number;
+
+/** Inside a group, avatars overlap: each draws a paper-coloured backing so the one beneath
+ *  doesn't show through its wash. */
+const AvatarBacking = createContext(false);
 
 const PX = { sm: 28, md: 40, lg: 56 } as const;
 const px = (size: SketchAvatarSize) => (typeof size === "number" ? size : PX[size]);
@@ -56,8 +63,10 @@ export const SketchAvatar = forwardRef<HTMLSpanElement, SketchAvatarProps>(funct
   const [failed, setFailed] = useState(false);
   useEffect(() => setFailed(false), [src]);
 
+  const backed = useContext(AvatarBacking);
   const { boxRef, svgProps } = useSketchBox<HTMLSpanElement>(
     (rc, { w, h }) => [
+      backed && rc.circle(w / 2, h / 2, Math.min(w, h) - 4, fillUnder(colors.bg, roughness.interactive)),
       rc.circle(w / 2, h / 2, Math.min(w, h) - 4, {
         stroke: colors.border,
         strokeWidth: strokes.surface,
@@ -66,7 +75,7 @@ export const SketchAvatar = forwardRef<HTMLSpanElement, SketchAvatarProps>(funct
         roughness: roughness.interactive,
       }),
     ],
-    [],
+    [backed],
   );
   const setRef = useMemo(() => mergeRefs(boxRef, ref), [boxRef, ref]);
 
@@ -143,11 +152,7 @@ export const SketchAvatarGroup = forwardRef<HTMLDivElement, SketchAvatarGroupPro
   const overlap = -Math.round(px(size) * 0.25);
 
   const wrap = (node: ReactNode, key: string | number, first: boolean) => (
-    // The paper-coloured backing keeps an avatar's wash from showing the one beneath it.
-    <span
-      key={key}
-      style={{ display: "inline-flex", marginLeft: first ? 0 : overlap, background: colors.bg, borderRadius: "50%" }}
-    >
+    <span key={key} style={{ display: "inline-flex", marginLeft: first ? 0 : overlap }}>
       {node}
     </span>
   );
@@ -159,6 +164,7 @@ export const SketchAvatarGroup = forwardRef<HTMLDivElement, SketchAvatarGroupPro
       {...rest}
       style={{ display: "inline-flex", alignItems: "center", ...style }}
     >
+      <AvatarBacking.Provider value>
       {shown.map((child, i) => wrap(cloneElement(child, { size: child.props.size ?? size }), child.key ?? i, i === 0))}
       {hidden > 0 &&
         wrap(
@@ -168,6 +174,7 @@ export const SketchAvatarGroup = forwardRef<HTMLDivElement, SketchAvatarGroupPro
           "more",
           shown.length === 0,
         )}
+      </AvatarBacking.Provider>
     </div>
   );
 });

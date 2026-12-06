@@ -61,7 +61,7 @@ export const SketchTabBar = forwardRef<HTMLElement, SketchTabBarProps>(function 
       aria-label={ariaLabel}
       className={className}
       {...rest}
-      style={{ fontFamily: "inherit", width: "100%", background: colors.bg, ...style }}
+      style={{ fontFamily: "inherit", width: "100%", ...style }}
     >
       <SketchDivider />
       <div style={{ display: "flex", justifyContent: "space-around", alignItems: "stretch" }}>

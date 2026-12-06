@@ -16,6 +16,7 @@ import {
   type ReactNode,
 } from "react";
 import { useSketchBox, mergeRefs } from "../_rough/useSketchBox";
+import { drawnRect } from "../_rough/drawnSurface";
 import { colors, strokes, typography, roughness, space } from "../tokens";
 import { SketchText } from "./SketchText";
 
@@ -54,15 +55,17 @@ export const SketchCard = forwardRef<HTMLElement, SketchCardProps>(function Sket
   void _elevation;
   const Tag: ElementType = as ?? "div";
 
+  const floating = inverted || surface;
+  // `inverted` / `surface` need an opaque backing: drawn in the card's own shape, in its own
+  // scope's paper colour, never a CSS rectangle that pokes out past the line.
+  const backing = fill ?? (floating ? colors.bg : undefined);
   const { boxRef, svgProps } = useSketchBox<HTMLElement>(
-    (rc, { w, h }) => {
-      const box = (opts: object) => rc.rectangle(2, 2, w - 4, h - 4, { roughness: roughness.surface, ...opts });
-      return [
-        fill ? box({ fill, fillStyle: "solid", stroke: "none", strokeWidth: 0 }) : null,
-        box({ fill: "none", stroke: colors.fg, strokeWidth: strokes.surface }),
-      ];
-    },
-    [fill],
+    (rc, { w, h }) =>
+      drawnRect(rc, w, h, {
+        fill: backing,
+        line: { roughness: roughness.surface, stroke: colors.fg, strokeWidth: strokes.surface },
+      }),
+    [backing],
   );
   const setRef = useMemo(() => mergeRefs(boxRef, ref), [boxRef, ref]);
 
@@ -80,7 +83,6 @@ export const SketchCard = forwardRef<HTMLElement, SketchCardProps>(function Sket
   const innerPadding = padding ?? stylePadding ?? space[4];
   const interactive = !!onClick;
   const cls = [interactive && "sketch-interactive", className].filter(Boolean).join(" ");
-  const floating = inverted || surface;
 
   return (
     <Tag
@@ -98,10 +100,8 @@ export const SketchCard = forwardRef<HTMLElement, SketchCardProps>(function Sket
         maxWidth: "100%",
         boxSizing: "border-box",
         cursor: interactive ? "pointer" : undefined,
-        // `inverted` / `surface`: a guaranteed solid backing (a rough fill can have gaps), painted
-        // with the card's own scope, and the hand font pinned because these float outside any
-        // `.sketch-paper` ancestor and would otherwise fall back to the browser serif.
-        background: floating ? colors.bg : undefined,
+        // `inverted` / `surface` pin the hand font: these float outside any `.sketch-paper`
+        // ancestor and would otherwise fall back to the browser serif.
         color: surface ? colors.fg : undefined,
         fontFamily: floating ? typography.fontFamily : undefined,
         fontSize: floating ? typography.size.md : undefined,

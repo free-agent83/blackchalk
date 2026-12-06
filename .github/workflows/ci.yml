@@ -20,6 +20,7 @@ jobs:
       - run: npm run check:catalog
       - run: npm run check:boundaries
       - run: npm run check:agents
+      - run: npm run check:drawn
       - run: npm test
       - run: npm run build
 

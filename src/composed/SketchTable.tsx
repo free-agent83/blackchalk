@@ -34,6 +34,7 @@ import {
   type Ref,
 } from "react";
 import { useSketchBox, mergeRefs } from "../_rough/useSketchBox";
+import { drawnRect } from "../_rough/drawnSurface";
 import { colors, fills, roughness, space, typography } from "../tokens";
 import { SketchCard } from "../primitives/SketchCard";
 import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
@@ -255,6 +256,11 @@ function SketchTableInner<T>(
   ref: Ref<HTMLDivElement>,
 ) {
   const captionId = useId();
+  // A sticky header covers the rows scrolling beneath it with a drawn backing, not a CSS rectangle.
+  const head = useSketchBox<HTMLDivElement>(
+    (rc, { w, h }) => stickyHeader && drawnRect(rc, w, h, { fill: colors.bg, inset: 0 }),
+    [stickyHeader],
+  );
   const [sort, setSort] = useControllable<SketchTableSort | null>(sortProp, defaultSort, onSortChange);
   const [selectedKeys, setSelectedKeys] = useControllable(selectedProp, defaultSelectedKeys, onSelectedKeysChange);
   if (selectable && !rowKey && !getRowId) {
@@ -340,14 +346,12 @@ function SketchTableInner<T>(
       )}
       <div style={{ maxHeight, overflowY: maxHeight ? "auto" : undefined }}>
         <div
+          ref={head.boxRef}
           role="rowgroup"
-          style={
-            stickyHeader
-              ? { position: "sticky", top: 0, zIndex: 2, background: colors.bg }
-              : undefined
-          }
+          style={stickyHeader ? { position: "sticky", top: 0, zIndex: 2 } : undefined}
         >
-          <div role="row" style={{ display: "flex", padding: `${space[2.5]} 0` }}>
+          {stickyHeader && <svg {...head.svgProps} />}
+          <div role="row" style={{ display: "flex", position: "relative", padding: `${space[2.5]} 0` }}>
             {selectable && (
               <div role="columnheader" style={cellStyle("0 0 auto")}>
                 <SketchCheckbox

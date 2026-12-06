@@ -22,6 +22,7 @@ import {
   type KeyboardEvent,
 } from "react";
 import { useSketchBox, mergeRefs } from "../_rough/useSketchBox";
+import { drawnRect } from "../_rough/drawnSurface";
 import { SketchIcon } from "../primitives/SketchIcon";
 import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
 import { useControllable } from "../_util/useControllable";
@@ -304,11 +305,9 @@ export const SketchDatePicker = forwardRef<HTMLDivElement, SketchDatePickerProps
   const frame = useSketchBox<HTMLDivElement>(
     (rc, { w, h }) =>
       !bare &&
-      rc.rectangle(2, 2, w - 4, h - 4, {
-        roughness: roughness.loose,
-        fill: "none",
-        stroke: colors.fg,
-        strokeWidth: strokes.interactive,
+      drawnRect(rc, w, h, {
+        fill: colors.bg,
+        line: { roughness: roughness.loose, stroke: colors.fg, strokeWidth: strokes.interactive },
       }),
     [bare],
   );
@@ -327,7 +326,6 @@ export const SketchDatePicker = forwardRef<HTMLDivElement, SketchDatePickerProps
         width: WIDTH[size],
         maxWidth: "100%",
         padding: bare ? 0 : space[3],
-        background: bare ? undefined : colors.bg,
         color: colors.fg,
         fontFamily: "inherit",
         ...style,

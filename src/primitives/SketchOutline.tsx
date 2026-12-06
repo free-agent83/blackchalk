@@ -17,6 +17,8 @@ import {
   type ReactNode,
 } from "react";
 import { useSketchBox, mergeRefs } from "../_rough/useSketchBox";
+import { fillUnder } from "../_rough/drawnSurface";
+import type { Options } from "roughjs/bin/core";
 import { colors, roughness, strokes } from "../tokens";
 
 export type SketchOutlineShape = "rect" | "rounded" | "pill" | "circle";
@@ -77,8 +79,9 @@ export const SketchOutline = forwardRef<HTMLElement, SketchOutlineProps>(functio
         strokeLineDash: dashed ? [8, 6] : undefined,
         fill: "none",
       };
-      const solid = { roughness: roughness.surface, fill, fillStyle: "solid" as const, stroke: "none", strokeWidth: 0 };
-      const draw = (opts: typeof line | typeof solid) => {
+      // The fill wobbles less than the line, so it stays tucked under it.
+      const solid = fill ? fillUnder(fill, roughness.surface) : {};
+      const draw = (opts: Options) => {
         if (shape === "circle") return rc.ellipse(bw / 2, bh / 2, w, h, opts);
         if (shape === "rect") return rc.rectangle(x, y, w, h, opts);
         const r = shape === "pill" ? Math.min(w, h) / 2 : radius;

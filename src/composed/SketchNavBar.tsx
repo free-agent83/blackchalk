@@ -25,7 +25,6 @@ export const SketchNavBar = forwardRef<HTMLDivElement, SketchNavBarProps>(functi
           alignItems: "center",
           justifyContent: "space-between",
           padding: `${space[3]} ${space[5]}`,
-          backgroundColor: colors.bg,
           fontFamily: "inherit",
         }}
       >
