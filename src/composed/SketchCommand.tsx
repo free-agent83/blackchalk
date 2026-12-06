@@ -51,6 +51,7 @@ import { mergeRefs, useSketchBox } from "../_rough/useSketchBox";
 import { SketchCard } from "../primitives/SketchCard";
 import { SketchDivider } from "../primitives/SketchDivider";
 import { SketchIcon } from "../primitives/SketchIcon";
+import { SketchKbd } from "../primitives/SketchKbd";
 import { SketchText } from "../primitives/SketchText";
 import { colors, control, roughness, space, strokes, type SketchControlSize } from "../tokens";
 
@@ -486,10 +487,15 @@ const ItemRow = forwardRef<HTMLDivElement, Omit<SketchCommandItemProps, "keyword
       >
         <svg {...svgProps} />
         <span style={optionLabelStyle}>{children}</span>
-        {shortcut != null && (
-          <SketchText variant="caption" as="span" style={{ position: "relative", whiteSpace: "nowrap" }}>
+        {/* A string becomes a key cap; anything else is drawn as given. */}
+        {typeof shortcut === "string" ? (
+          <SketchKbd size="sm" style={{ position: "relative" }}>
             {shortcut}
-          </SketchText>
+          </SketchKbd>
+        ) : (
+          shortcut != null && (
+            <span style={{ position: "relative", whiteSpace: "nowrap" }}>{shortcut}</span>
+          )
         )}
       </div>
     );
