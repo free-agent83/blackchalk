@@ -77,7 +77,8 @@ describe("SketchCard", () => {
     expect(screen.getByTestId("plain").tagName).toBe("SECTION");
     expect(screen.getByTestId("plain").dataset.variant).toBe("default");
     expect(screen.getByTestId("inv").dataset.variant).toBe("inverted");
-    expect(screen.getByTestId("inv").getAttribute("data-theme")).toBe("dark");
+    // Inversion is a stylesheet rule on data-variant, not a forced data-theme.
+    expect(screen.getByTestId("inv").hasAttribute("data-theme")).toBe(false);
     expect(screen.getByTestId("sur").dataset.variant).toBe("surface");
   });
 
@@ -146,6 +147,14 @@ describe("SketchProgress", () => {
   it("says complete at the max", () => {
     render(<SketchProgress value={100} />);
     expect(screen.getByRole("progressbar").dataset.state).toBe("complete");
+  });
+  it("writes its value after the bar: a percentage, or the raw value", () => {
+    const { rerender } = render(<SketchProgress value={42} percentage aria-label="Upload" />);
+    expect(screen.getByRole("progressbar").textContent).toBe("42%");
+    rerender(<SketchProgress value={42} aria-label="Upload" />);
+    expect(screen.getByRole("progressbar").textContent).toBe("42");
+    rerender(<SketchProgress value={null} aria-label="Upload" />);
+    expect(screen.getByRole("progressbar").textContent).toBe("");
   });
 });
 
@@ -230,5 +239,22 @@ describe("SketchShape / SketchEmptyState", () => {
   it("empty state accepts nodes for title and description", () => {
     render(<SketchEmptyState title={<b>None</b>} description={<i>Add one</i>} />);
     expect(screen.getByText("None").tagName).toBe("B");
+  });
+});
+
+describe("SketchIcon stroke", () => {
+  it("draws with the same pen at every size (the stroke does not scale)", () => {
+    const { container } = render(
+      <>
+        <SketchIcon name="bell" size={16} />
+        <SketchIcon name="bell" size={48} />
+      </>,
+    );
+    const paths = [...container.querySelectorAll("path")];
+    expect(paths.length).toBeGreaterThan(1);
+    for (const p of paths) {
+      expect(p.getAttribute("vector-effect")).toBe("non-scaling-stroke");
+      expect(p.getAttribute("stroke-width")).toBe("2");
+    }
   });
 });

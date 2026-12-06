@@ -41,7 +41,7 @@ export interface SketchOutlineProps extends HTMLAttributes<HTMLElement> {
   children?: ReactNode;
 }
 
-const TONES = { ink: colors.fg, muted: colors.muted, faint: colors.border } as const;
+const TONES = { ink: colors.fg, muted: colors.accent, faint: colors.muted } as const;
 
 /** A closed rounded-rectangle path, corners clamped so they never overlap. */
 function roundedRect(x: number, y: number, w: number, h: number, r: number) {

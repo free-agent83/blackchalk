@@ -21,7 +21,7 @@ export const Default: Story = {
 };
 
 export const Large: Story = {
-  render: () => <SketchPieChart data={data} maxWidth={320} />,
+  render: () => <SketchPieChart data={data} maxWidth={480} />,
 };
 
 export const Donut: Story = {

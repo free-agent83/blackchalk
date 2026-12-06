@@ -1,10 +1,14 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import type { CSSProperties } from "react";
 import { SketchPaper } from "./SketchPaper";
-import { space } from "../tokens";
+import { SketchOutline } from "./SketchOutline";
+import { SketchText } from "./SketchText";
+import { colors, space } from "../tokens";
 
 // Storybook's canvas is itself dotted paper, so the sheet would vanish into it. These stories
 // turn the canvas grid off (`sketchPaper: false`): the plain area is the page, the dotted
-// sheet is SketchPaper.
+// sheet is SketchPaper, drawn with an outline so its edge shows, and with the dots one step
+// stronger than the default so they can be seen at a glance.
 const meta: Meta<typeof SketchPaper> = {
   title: "Primitives/SketchPaper",
   component: SketchPaper,
@@ -14,23 +18,25 @@ export default meta;
 
 type Story = StoryObj<typeof SketchPaper>;
 
+const dots = { "--sketch-grid-dot": colors.border } as CSSProperties;
+
 export const Default: Story = {
   render: () => (
-    <div style={{ width: 480, height: 320 }}>
-      <SketchPaper>
-        <div style={{ padding: space[6], fontFamily: "inherit" }}>
-          <h3 style={{ marginTop: 0 }}>Dotted-grid paper</h3>
-          <p>Content sits on top of the hand-drawn paper texture.</p>
-        </div>
+    <SketchOutline style={{ width: 480, height: 320, padding: space[1] }}>
+      <SketchPaper style={{ ...dots, padding: space[6], boxSizing: "border-box" }}>
+        <SketchText variant="heading" as="h3">
+          Dotted-grid paper
+        </SketchText>
+        <SketchText>Content sits on top of the hand-drawn paper texture.</SketchText>
       </SketchPaper>
-    </div>
+    </SketchOutline>
   ),
 };
 
 export const Empty: Story = {
   render: () => (
-    <div style={{ width: 480, height: 240 }}>
-      <SketchPaper />
-    </div>
+    <SketchOutline style={{ width: 480, height: 240, padding: space[1] }}>
+      <SketchPaper style={dots} />
+    </SketchOutline>
   ),
 };

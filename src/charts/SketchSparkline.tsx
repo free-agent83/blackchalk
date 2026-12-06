@@ -34,7 +34,7 @@ export const SketchSparkline = forwardRef<HTMLDivElement, SketchSparklineProps>(
         pad + (i / (data.length - 1 || 1)) * (w - pad * 2),
         pad + (1 - (v - minVal) / range) * (height - pad * 2),
       ]);
-      return rc.linearPath(points, { roughness: roughness.line, stroke: colors.fg, strokeWidth: strokes.interactive });
+      return rc.linearPath(points, { roughness: roughness.line, stroke: colors.fg, strokeWidth: strokes.bold });
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [key, height],

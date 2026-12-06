@@ -1,75 +1,78 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { SketchThemeProvider, defaultTheme, darkTheme, type SketchTheme } from ".";
-import { SketchButton, SketchCard } from "../primitives";
+import { SketchButton, SketchCard, SketchText } from "../primitives";
 import { SketchFilterBar } from "../composed";
 import { space } from "../tokens";
 
-// A non-grey theme: dark-brown ink on cream. The whole ramp derives from `ink`.
-const sepia: SketchTheme = {
-  id: "sepia",
+// A custom theme stays monochrome: this one is pure black ink on white, with a firmer ramp.
+// The whole ramp derives from `ink`.
+const highContrast: SketchTheme = {
+  id: "high-contrast",
   mode: "light",
-  bg: "hsl(38, 38%, 90%)",
-  fg: "hsl(24, 45%, 18%)",
-  ink: "70, 45, 28",
-  accent: "hsl(24, 40%, 32%)",
+  bg: "hsl(0, 0%, 100%)",
+  fg: "hsl(0, 0%, 0%)",
+  ink: "0, 0, 0",
+  accent: "hsl(0, 0%, 20%)",
 };
 
-const Demo = () => (
-  <div style={{ display: "grid", gap: space[4], maxWidth: 320 }}>
+const Demo = ({ name }: { name: string }) => (
+  <div style={{ display: "grid", gap: space[3], width: "100%", maxWidth: 280 }}>
+    <SketchText variant="label">{name}</SketchText>
     <SketchCard block>
-      <strong>Card</strong>
-      <p style={{ margin: `${space[1]} 0 0` }}>Themed content.</p>
+      <SketchText variant="heading" as="p">Card</SketchText>
+      <SketchText variant="caption">Themed content.</SketchText>
     </SketchCard>
-    <div style={{ display: "flex", gap: space[3] }}>
+    <div style={{ display: "flex", gap: space[3], flexWrap: "wrap" }}>
       <SketchButton variant="primary">Primary</SketchButton>
       <SketchButton>Secondary</SketchButton>
     </div>
-    <SketchFilterBar filters={[{ label: "All", active: true }, { label: "New" }, { label: "Sale" }]} />
+    <SketchFilterBar filters={[{ label: "All", active: true }, { label: "Open" }, { label: "Done" }]} />
   </div>
 );
 
 const meta: Meta = {
   title: "Theme/SketchThemeProvider",
-  parameters: { layout: "fullscreen" },
 };
 export default meta;
 type Story = StoryObj;
 
+const panel = { padding: space[5], width: "fit-content" } as const;
+
 export const Default: Story = {
   render: () => (
-    <SketchThemeProvider theme={defaultTheme} style={{ padding: space[8], minHeight: "100vh" }}>
-      <Demo />
+    <SketchThemeProvider theme={defaultTheme} style={panel}>
+      <Demo name="Default" />
     </SketchThemeProvider>
   ),
 };
 
-export const Sepia: Story = {
+export const HighContrast: Story = {
   render: () => (
-    <SketchThemeProvider theme={sepia} style={{ padding: space[8], minHeight: "100vh" }}>
-      <Demo />
+    <SketchThemeProvider theme={highContrast} style={panel}>
+      <Demo name="High contrast" />
     </SketchThemeProvider>
   ),
 };
 
 export const Dark: Story = {
   render: () => (
-    <SketchThemeProvider theme={darkTheme} style={{ padding: space[8], minHeight: "100vh" }}>
-      <Demo />
+    <SketchThemeProvider theme={darkTheme} style={panel}>
+      <Demo name="Dark" />
     </SketchThemeProvider>
   ),
 };
 
 export const SideBySide: Story = {
   render: () => (
-    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr" }}>
-      <SketchThemeProvider theme={defaultTheme} style={{ padding: space[6], minHeight: 380 }}>
-        <Demo />
+    <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: space[3], maxWidth: 860 }}>
+      <SketchThemeProvider theme={defaultTheme} style={{ padding: space[4] }}>
+        <Demo name="Default" />
       </SketchThemeProvider>
-      <SketchThemeProvider theme={sepia} style={{ padding: space[6], minHeight: 380 }}>
-        <Demo />
+      <SketchThemeProvider theme={highContrast} style={{ padding: space[4] }}>
+        <Demo name="High contrast" />
       </SketchThemeProvider>
-      <SketchThemeProvider theme={darkTheme} style={{ padding: space[6], minHeight: 380 }}>
-        <Demo />
+      <SketchThemeProvider theme={darkTheme} style={{ padding: space[4] }}>
+        <Demo name="Dark" />
       </SketchThemeProvider>
     </div>
   ),

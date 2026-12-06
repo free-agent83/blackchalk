@@ -166,7 +166,7 @@ export const SketchOTPInput = forwardRef<HTMLInputElement, SketchOTPInputProps>(
         position: "relative",
         display: "inline-flex",
         gap: space[2],
-        ...(disabled ? { opacity: 0.5 } : {}),
+        ...(disabled ? { opacity: 0.6 } : {}),
         ...style,
       }}
     >

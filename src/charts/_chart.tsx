@@ -13,6 +13,9 @@ import { colors, fills, space, typography } from "../tokens";
 /** Fills for the series of a stacked bar and the slices of a pie, strongest first. */
 export const SERIES_FILLS = [fills.strong, fills.mid, fills.light, fills.faint, fills.ghost];
 
+/** Slice fills for a pie: every one reads against the paper (a ghost wash would vanish), neighbours differ. */
+export const PIE_FILLS = [fills.strong, fills.light, fills.mid, fills.faint, fills.light, fills.mid];
+
 /** Room around the plot for the axes and labels. Layout geometry, in px. */
 export const PAD = { top: 20, right: 20, bottom: 40, left: 50 };
 
@@ -95,9 +98,9 @@ export const ChartLegend = ({ items }: { items: LegendItem[] }) => (
     style={{
       display: "flex",
       flexWrap: "wrap",
-      gap: `${space[1]} ${space[4]}`,
+      gap: `${space[1.5]} ${space[4]}`,
       margin: `${space[2]} 0 0`,
-      padding: 0,
+      padding: `0 ${space[2]}`,
       listStyle: "none",
       justifyContent: "center",
       fontFamily: "inherit",

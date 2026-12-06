@@ -8,7 +8,8 @@
 import { forwardRef, useMemo, type ComponentPropsWithoutRef, type CSSProperties } from "react";
 import { motion } from "motion/react";
 import { useSketchBox, mergeRefs } from "../_rough/useSketchBox";
-import { fills, roughness, space } from "../tokens";
+import { drawnRect, fillUnder } from "../_rough/drawnSurface";
+import { colors, fills, roughness, space, strokes } from "../tokens";
 
 export type SketchSkeletonShape = "line" | "circle" | "rect";
 
@@ -23,7 +24,7 @@ export interface SketchSkeletonProps extends ComponentPropsWithoutRef<"div"> {
 }
 
 const PULSE = {
-  animate: { opacity: [0.5, 0.85, 0.5] },
+  animate: { opacity: [0.65, 1, 0.65] },
   transition: { duration: 1.4, repeat: Infinity, ease: "easeInOut" as const },
 };
 
@@ -31,8 +32,14 @@ const Block = forwardRef<HTMLDivElement, { shape: SketchSkeletonShape; style: CS
   function Block({ shape, style, ...rest }, ref) {
     const { boxRef, svgProps } = useSketchBox<HTMLDivElement>(
       (rc, { w, h }) => {
-        const opts = { roughness: roughness.loose, fill: fills.ghost, fillStyle: "solid" as const, stroke: "none" };
-        return [shape === "circle" ? rc.ellipse(w / 2, h / 2, w - 4, h - 4, opts) : rc.rectangle(2, 2, w - 4, h - 4, opts)];
+        const line = { roughness: roughness.surface, stroke: colors.border, strokeWidth: strokes.surface };
+        if (shape === "circle") {
+          return [
+            rc.ellipse(w / 2, h / 2, w - 4, h - 4, fillUnder(fills.faint, line.roughness)),
+            rc.ellipse(w / 2, h / 2, w - 4, h - 4, { fill: "none", ...line }),
+          ];
+        }
+        return drawnRect(rc, w, h, { fill: fills.faint, line });
       },
       [shape],
     );

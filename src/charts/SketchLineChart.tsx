@@ -9,6 +9,7 @@
  */
 import { forwardRef } from "react";
 import { useSketchBox } from "../_rough/useSketchBox";
+import { fillUnder } from "../_rough/drawnSurface";
 import { colors, fills, strokes, roughness } from "../tokens";
 import { ChartFrame, ChartPoint, PAD, SVG_FONT, minDrawable, summarise, svgOf, svgText, useDataKey, visibleLabels, measureLabels, type ChartBaseProps } from "./_chart";
 
@@ -62,12 +63,7 @@ export const SketchLineChart = forwardRef<HTMLDivElement, SketchLineChartProps>(
       if (area) {
         const baseY = PAD.top + chartH;
         out.push(
-          rc.polygon([[points[0][0], baseY], ...points, [points[points.length - 1][0], baseY]], {
-            roughness: roughness.interactive,
-            fill: fills.faint,
-            fillStyle: "solid",
-            stroke: "none",
-          }),
+          rc.polygon([[points[0][0], baseY], ...points, [points[points.length - 1][0], baseY]], fillUnder(fills.faint, roughness.loose)),
         );
       }
       out.push(rc.linearPath(points, { roughness: roughness.surface, stroke: colors.fg, strokeWidth: strokes.interactive }));
@@ -78,7 +74,7 @@ export const SketchLineChart = forwardRef<HTMLDivElement, SketchLineChartProps>(
       }
       const slot = data.length > 1 ? chartW / (data.length - 1) : chartW;
       const shown = visibleLabels(measureLabels(svgOf(rc), data.map((d) => d.label)), slot);
-      data.forEach((d, i) => shown[i] && out.push(svgText(points[i][0], PAD.top + chartH + 18, "middle", colors.fg, d.label)));
+      data.forEach((d, i) => shown[i] && out.push(svgText(points[i][0], PAD.top + chartH + 30, "middle", colors.fg, d.label)));
       return out;
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps

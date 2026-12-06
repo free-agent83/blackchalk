@@ -36,9 +36,9 @@ export const Controlled: Story = {
 export const Sizes: Story = {
   render: () => (
     <div style={col}>
-      <SketchNumberInput size="sm" aria-label="Small" placeholder="0" />
-      <SketchNumberInput size="md" aria-label="Medium" placeholder="0" />
-      <SketchNumberInput size="lg" aria-label="Large" placeholder="0" />
+      <SketchNumberInput size="sm" aria-label="Small" defaultValue={0} />
+      <SketchNumberInput size="md" aria-label="Medium" defaultValue={0} />
+      <SketchNumberInput size="lg" aria-label="Large" defaultValue={0} />
     </div>
   ),
 };

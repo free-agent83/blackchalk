@@ -6,6 +6,7 @@
  */
 import { forwardRef, useMemo, type ComponentPropsWithoutRef } from "react";
 import { useSketchBox, mergeRefs } from "../_rough/useSketchBox";
+import { drawnRect } from "../_rough/drawnSurface";
 import { colors, fills, strokes, roughness, typography } from "../tokens";
 
 export interface SketchImagePlaceholderProps extends ComponentPropsWithoutRef<"div"> {
@@ -20,19 +21,22 @@ export const SketchImagePlaceholder = forwardRef<HTMLDivElement, SketchImagePlac
   function SketchImagePlaceholder({ width, height = 150, label, style, ...rest }, ref) {
     const { boxRef, svgProps } = useSketchBox<HTMLDivElement>(
       (rc, { w, h }) => {
-        const out: SVGElement[] = [
-          // Outer wash
-          rc.rectangle(2, 2, w - 4, h - 4, { roughness: roughness.loose, fill: fills.faint, fillStyle: "solid", stroke: "none" }),
+        const out: (SVGElement | null | false)[] = [
+          // The sheet: a washed, outlined rectangle like every other surface.
+          ...drawnRect(rc, w, h, {
+            fill: fills.faint,
+            line: { roughness: roughness.surface, stroke: colors.fg, strokeWidth: strokes.surface },
+          }),
         ];
-        // Sketchy image mark in the centre.
+        // Sketchy image mark, centred; with a label it moves up to make room for the words.
         const cx = w / 2;
-        const cy = h / 2;
-        const s = Math.min(w, h) * 0.15;
+        const s = Math.max(14, Math.min(w, h * 1.3) * 0.15);
+        const cy = h / 2 - (label ? s * 0.55 : 0);
         out.push(
-          rc.circle(cx + s * 0.4, cy - s * 0.5, s * 0.5, {
-            stroke: colors.muted,
-            strokeWidth: strokes.surface,
-            roughness: roughness.interactive,
+          rc.circle(cx + s * 0.55, cy - s * 0.55, s * 0.6, {
+            stroke: colors.fg,
+            strokeWidth: strokes.interactive,
+            roughness: roughness.line,
             fill: "none",
           }),
           rc.linearPath(
@@ -43,13 +47,13 @@ export const SketchImagePlaceholder = forwardRef<HTMLDivElement, SketchImagePlac
               [cx + s * 0.5, cy - s * 0.1],
               [cx + s, cy + s * 0.6],
             ],
-            { stroke: colors.muted, strokeWidth: strokes.surface, roughness: roughness.surface },
+            { stroke: colors.fg, strokeWidth: strokes.interactive, roughness: roughness.line },
           ),
         );
         if (label) {
           const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
           text.setAttribute("x", String(cx));
-          text.setAttribute("y", String(cy + s * 1.4));
+          text.setAttribute("y", String(cy + s * 0.6 + s * 1.1));
           text.setAttribute("text-anchor", "middle");
           text.setAttribute("fill", colors.muted);
           text.setAttribute("font-family", "inherit");

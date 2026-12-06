@@ -83,7 +83,7 @@ export const SketchCheckbox = forwardRef<HTMLInputElement, SketchCheckboxProps>(
         roughness: roughness.interactive,
         fill: fills.ghost,
         fillStyle: "solid",
-        stroke: disabled ? colors.border : colors.fg,
+        stroke: colors.fg,
         strokeWidth: invalid ? INVALID_STROKE : strokes.interactive,
         ...(invalid ? { strokeLineDash: INVALID_DASH } : {}),
       }),
@@ -95,11 +95,11 @@ export const SketchCheckbox = forwardRef<HTMLInputElement, SketchCheckboxProps>(
         // Centred in the box and spanning about 60% of it, so it reads at every size.
         rc.linearPath(
           [
-            [w * 0.2, h * 0.53],
-            [w * 0.42, h * 0.75],
-            [w * 0.8, h * 0.25],
+            [w * 0.26, h * 0.54],
+            [w * 0.43, h * 0.71],
+            [w * 0.74, h * 0.31],
           ],
-          { roughness: roughness.line, stroke: colors.fg, strokeWidth: strokes.interactive },
+          { roughness: roughness.fine, stroke: colors.fg, strokeWidth: strokes.interactive },
         ),
       ],
     [],

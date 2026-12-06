@@ -90,15 +90,15 @@ export const SliderTrack = forwardRef<HTMLDivElement, SliderTrackProps>(function
       rc.rectangle(2, (h - dim.track) / 2, w - 4, dim.track, {
         roughness: roughness.interactive,
         fill: "none",
-        stroke: disabled ? colors.border : colors.fg,
+        stroke: colors.fg,
         strokeWidth: strokes.surface,
       }),
     [disabled, dim.track],
   );
   const fill = useSketchBox<HTMLDivElement>(
     (rc, { w, h }) =>
-      rc.rectangle(2, (h - dim.track) / 2, w - 4, dim.track, {
-        roughness: roughness.interactive,
+      rc.rectangle(4, (h - dim.track) / 2 + 2, w - 8, dim.track - 4, {
+        roughness: roughness.fine,
         fill: fills.light,
         fillStyle: "solid",
         stroke: "none",
@@ -190,10 +190,10 @@ export const SliderThumb = forwardRef<HTMLDivElement, SliderThumbProps>(function
   const { boxRef, svgProps } = useSketchBox<HTMLDivElement>(
     (rc, { w, h }) =>
       rc.circle(w / 2, h / 2, dim.thumb, {
-        roughness: roughness.interactive,
-        fill: fills.strong,
+        roughness: roughness.line,
+        fill: colors.bg,
         fillStyle: "solid",
-        stroke: disabled ? colors.border : colors.fg,
+        stroke: colors.fg,
         strokeWidth: strokes.interactive,
       }),
     [disabled, dim.thumb],

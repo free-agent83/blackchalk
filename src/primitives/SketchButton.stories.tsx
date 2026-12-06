@@ -18,7 +18,15 @@ type Story = StoryObj<typeof SketchButton>;
 
 export const Secondary: Story = {};
 export const Primary: Story = { args: { variant: "primary" } };
-export const Tertiary: Story = { args: { variant: "tertiary" } };
+/** Tertiary is the quiet one: text with no box. Shown beside a secondary, it reads as a button style. */
+export const Tertiary: Story = {
+  render: () => (
+    <div style={{ display: "flex", gap: space[4], alignItems: "center" }}>
+      <SketchButton variant="secondary">Save draft</SketchButton>
+      <SketchButton variant="tertiary">Cancel</SketchButton>
+    </div>
+  ),
+};
 export const Disabled: Story = { args: { disabled: true } };
 export const AllVariants: Story = {
   render: () => (

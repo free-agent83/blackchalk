@@ -28,8 +28,8 @@ export const SketchDivider = forwardRef<HTMLDivElement, SketchDividerProps>(func
   const { boxRef, svgProps } = useSketchBox<HTMLDivElement>(
     (rc, { w }) => [
       rc.line(2, DRAW_H / 2, w - 2, DRAW_H / 2, {
-        roughness: roughness.line,
-        stroke: colors.border,
+        roughness: roughness.interactive,
+        stroke: colors.muted,
         strokeWidth: strokes.surface,
       }),
     ],

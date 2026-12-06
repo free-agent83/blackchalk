@@ -38,9 +38,9 @@ export interface SketchToggleProps extends Omit<ComponentPropsWithoutRef<"input"
 }
 
 const DIMS = {
-  sm: { w: 40, h: 20, r: 7 },
-  md: { w: 52, h: 26, r: 9 },
-  lg: { w: 64, h: 32, r: 11 },
+  sm: { w: 44, h: 24, r: 8 },
+  md: { w: 56, h: 30, r: 11 },
+  lg: { w: 72, h: 38, r: 14 },
 } as const;
 const PAD = 3;
 
@@ -89,19 +89,19 @@ export const SketchToggle = forwardRef<HTMLInputElement, SketchToggleProps>(func
       ].join(" ");
       return rc.path(d, {
         roughness: roughness.surface,
-        fill: isChecked ? fills.strong : fills.ghost,
+        fill: isChecked ? (disabled ? fills.light : fills.strong) : fills.ghost,
         fillStyle: "solid",
         stroke: colors.fg,
         strokeWidth: invalid ? INVALID_STROKE : strokes.interactive,
         ...(invalid ? { strokeLineDash: INVALID_DASH } : {}),
       });
     },
-    [isChecked, invalid],
+    [isChecked, invalid, disabled],
   );
   const knob = useSketchBox<HTMLDivElement>(
     (rc, { w, h }) =>
       rc.circle(w / 2, h / 2, KNOB_R * 2, {
-        roughness: roughness.surface,
+        roughness: roughness.line,
         fill: colors.bg,
         fillStyle: "solid",
         stroke: colors.fg,

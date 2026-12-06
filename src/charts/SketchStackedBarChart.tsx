@@ -38,7 +38,7 @@ export function layout(data: SketchStackedBarDatum[], w: number, height: number)
   const totals = data.map((d) => d.segments.reduce((s, v) => s + v, 0));
   const maxValue = Math.max(...totals, 1);
   const slotW = chartW / Math.max(data.length, 1);
-  const barWidth = Math.max(4, slotW - 8);
+  const barWidth = Math.max(4, slotW - 16);
   const top = (v: number) => valueToY(v, maxValue, chartH);
   return { chartW, chartH, totals, maxValue, slotW, barWidth, top };
 }
@@ -90,7 +90,7 @@ export const SketchStackedBarChart = forwardRef<HTMLDivElement, SketchStackedBar
         if (totals[i] > 0) {
           out.push(
             rc.rectangle(x, top(totals[i]), barWidth, base - top(totals[i]), {
-              roughness: roughness.interactive,
+              roughness: roughness.surface,
               fill: "none",
               stroke: colors.fg,
               strokeWidth: strokes.interactive,
@@ -100,7 +100,7 @@ export const SketchStackedBarChart = forwardRef<HTMLDivElement, SketchStackedBar
       });
       const shown = visibleLabels(measureLabels(svgOf(rc), data.map((d) => d.label)), slotW);
       data.forEach((d, i) => {
-        if (shown[i]) out.push(svgText(PAD.left + i * slotW + slotW / 2, base + 18, "middle", colors.fg, d.label));
+        if (shown[i]) out.push(svgText(PAD.left + i * slotW + slotW / 2, base + 30, "middle", colors.fg, d.label));
       });
       return out;
     },

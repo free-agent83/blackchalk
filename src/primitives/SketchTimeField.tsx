@@ -239,7 +239,7 @@ export const SketchTimeField = forwardRef<HTMLInputElement, SketchTimeFieldProps
           readOnly={readOnly}
           required={required}
           form={form}
-          placeholder={segment === "period" ? "AM" : "––"}
+          placeholder={segment === "period" ? "AM" : segment === "hour" ? "hh" : "mm"}
           value={text}
           onChange={(e: ChangeEvent<HTMLInputElement>) => {
             // Reads the typed character rather than keys, so on-screen keyboards work too.

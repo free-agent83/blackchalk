@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { SketchShape } from "./SketchShape";
+import { SketchImagePlaceholder } from "../feedback/SketchImagePlaceholder";
 import { SketchText } from "./SketchText";
 import { space } from "../tokens";
 
@@ -50,7 +51,7 @@ export const AsPlaceholders: Story = {
           <SketchText variant="caption" size="xs">Posted a new photo</SketchText>
         </div>
       </div>
-      <SketchShape shape="rectangle" size={360} aria-label="Photo" />
+      <SketchImagePlaceholder height={200} label="Photo" />
       <div style={{ display: "flex", gap: space[3] }}>
         <SketchShape shape="rectangle" size={72} />
         <SketchShape shape="rectangle" size={72} />

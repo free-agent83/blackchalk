@@ -8,7 +8,15 @@ import { colors, roughness, strokes } from "../tokens";
 
 export function BoxDivider({ edge }: { edge: "left" | "right" }) {
   const { boxRef, svgProps } = useSketchBox<HTMLSpanElement>(
-    (rc, { h }) => rc.line(1, 5, 1, h - 5, { roughness: roughness.line, stroke: colors.fg, strokeWidth: strokes.surface }),
+    (rc, { h }) =>
+      rc.curve(
+        [
+          [1, 5],
+          [1.35, h * 0.5],
+          [0.9, h - 5],
+        ],
+        { roughness: roughness.line, stroke: colors.fg, strokeWidth: strokes.surface },
+      ),
     [],
   );
   return (

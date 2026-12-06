@@ -9,7 +9,7 @@
 import { forwardRef } from "react";
 import { useSketchBox } from "../_rough/useSketchBox";
 import { colors, strokes, roughness, typography } from "../tokens";
-import { ChartFrame, ChartLegend, ChartPoint, SERIES_FILLS, SVG_FONT, minDrawable, summarise, svgText, useDataKey, type ChartBaseProps } from "./_chart";
+import { ChartFrame, ChartLegend, ChartPoint, PIE_FILLS, SVG_FONT, minDrawable, summarise, svgText, useDataKey, type ChartBaseProps } from "./_chart";
 
 export interface SketchPieChartDatum {
   label: string;
@@ -28,9 +28,17 @@ export interface SketchPieChartProps extends ChartBaseProps {
 
 const SLICE_ROUGHNESS = [roughness.line, roughness.interactive, roughness.halo, roughness.surface, roughness.interactive, roughness.line, roughness.interactive, roughness.surface];
 
+/** Share of the hole in a donut, as a fraction of the pie radius. */
+const HOLE = 0.55;
+
+/** Estimated width of the widest label, so the pie leaves room for it on either side. */
+const labelRoom = (data: SketchPieChartDatum[], size: number) =>
+  Math.min(size * 0.3, Math.max(0, ...data.map((d) => d.label.length)) * 9 + 8);
+
 function layout(data: SketchPieChartDatum[], size: number) {
   const cx = size / 2;
-  const radius = size / 2 - 30;
+  const room = labelRoom(data, size);
+  const radius = Math.max(16, size / 2 - room - 16);
   const total = data.reduce((sum, d) => sum + d.value, 0);
   let angle = -Math.PI / 2;
   const slices = data.map((d) => {
@@ -54,26 +62,37 @@ export const SketchPieChart = forwardRef<HTMLDivElement, SketchPieChartProps>(fu
       const { cx, radius, total, slices } = layout(data, w);
       if (total === 0) return null;
       const out: SVGElement[] = [];
+      const inner = radius * HOLE;
+      const pt = (r: number, a: number) => `${cx + Math.cos(a) * r} ${cx + Math.sin(a) * r}`;
       data.forEach((d, i) => {
         const s = slices[i];
-        out.push(
-          rc.arc(cx, cx, radius * 2, radius * 2, s.start, s.end, true, {
-            roughness: SLICE_ROUGHNESS[i % SLICE_ROUGHNESS.length],
-            fill: SERIES_FILLS[i % SERIES_FILLS.length],
-            fillStyle: "solid",
-            stroke: colors.fg,
-            strokeWidth: strokes.interactive,
-          }),
-        );
-        const t = svgText(cx + Math.cos(s.mid) * (radius + 20), cx + Math.sin(s.mid) * (radius + 20), "middle", colors.fg, d.label, typography.size.sm);
+        const opts = {
+          roughness: SLICE_ROUGHNESS[i % SLICE_ROUGHNESS.length],
+          fill: PIE_FILLS[i % PIE_FILLS.length],
+          fillStyle: "solid" as const,
+          stroke: colors.fg,
+          strokeWidth: strokes.interactive,
+        };
+        if (donut && s.end - s.start < Math.PI * 2 - 0.01) {
+          // A ring segment: the hole is simply not drawn, so the paper shows through it.
+          const big = s.end - s.start > Math.PI ? 1 : 0;
+          out.push(
+            rc.path(
+              `M ${pt(radius, s.start)} A ${radius} ${radius} 0 ${big} 1 ${pt(radius, s.end)} L ${pt(inner, s.end)} A ${inner} ${inner} 0 ${big} 0 ${pt(inner, s.start)} Z`,
+              { ...opts, preserveVertices: true },
+            ),
+          );
+        } else {
+          out.push(rc.arc(cx, cx, radius * 2, radius * 2, s.start, s.end, true, opts));
+        }
+        // The label sits outside the pie, on the side it points to, so it never runs off the canvas.
+        const c = Math.cos(s.mid);
+        const sn = Math.sin(s.mid);
+        const anchor = c > 0.3 ? "start" : c < -0.3 ? "end" : "middle";
+        const t = svgText(cx + c * (radius + 12), cx + sn * (radius + 14) + (anchor === "middle" ? sn * 8 : 0), anchor, colors.fg, d.label, typography.size.sm);
         t.setAttribute("dominant-baseline", "middle");
         out.push(t);
       });
-      if (donut) {
-        out.push(
-          rc.circle(cx, cx, radius * 1.1, { roughness: roughness.surface, fill: colors.bg, fillStyle: "solid", stroke: colors.fg, strokeWidth: strokes.interactive }),
-        );
-      }
       return out;
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -105,7 +124,7 @@ export const SketchPieChart = forwardRef<HTMLDivElement, SketchPieChartProps>(fu
             );
           })}
       </div>
-      {legend && data.length > 0 && <ChartLegend items={data.map((d, i) => ({ label: d.label, fill: SERIES_FILLS[i % SERIES_FILLS.length] }))} />}
+      {legend && data.length > 0 && <ChartLegend items={data.map((d, i) => ({ label: d.label, fill: PIE_FILLS[i % PIE_FILLS.length] }))} />}
     </ChartFrame>
   );
 });

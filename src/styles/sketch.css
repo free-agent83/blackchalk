@@ -136,6 +136,43 @@
   color-scheme: dark;
 }
 
+/* An inverted card is the opposite of the page it sits on: a dark card on a light page, a
+ * light card on a dark page. It swaps in the other theme's ink, paper and fills for everything
+ * inside it, so text, icons and the drawn line all follow. The two rules mirror the light and
+ * dark token blocks above (check:tokens keeps those two in step with the built-in themes). */
+[data-variant="inverted"] {
+  --sketch-bg: hsl(0, 0%, 10%);
+  --sketch-fg: hsl(0, 0%, 93%);
+  --sketch-muted: rgba(255, 255, 255, 0.7);
+  --sketch-border: rgba(255, 255, 255, 0.3);
+  --sketch-light: rgba(255, 255, 255, 0.08);
+  --sketch-accent: hsl(0, 0%, 78%);
+  --sketch-grid-dot: rgba(255, 255, 255, 0.06);
+  --sketch-fill-strong: rgba(255, 255, 255, 0.8);
+  --sketch-fill-mid: rgba(255, 255, 255, 0.5);
+  --sketch-fill-light: rgba(255, 255, 255, 0.25);
+  --sketch-fill-faint: rgba(255, 255, 255, 0.1);
+  --sketch-fill-ghost: rgba(255, 255, 255, 0.05);
+  color: var(--sketch-fg);
+  color-scheme: dark;
+}
+
+[data-theme="dark"] [data-variant="inverted"] {
+  --sketch-bg: hsl(0, 0%, 97%);
+  --sketch-fg: hsl(0, 0%, 13%);
+  --sketch-muted: rgba(0, 0, 0, 0.7);
+  --sketch-border: rgba(0, 0, 0, 0.2);
+  --sketch-light: rgba(0, 0, 0, 0.07);
+  --sketch-accent: hsl(0, 0%, 35%);
+  --sketch-grid-dot: rgba(0, 0, 0, 0.05);
+  --sketch-fill-strong: rgba(0, 0, 0, 0.8);
+  --sketch-fill-mid: rgba(0, 0, 0, 0.5);
+  --sketch-fill-light: rgba(0, 0, 0, 0.25);
+  --sketch-fill-faint: rgba(0, 0, 0, 0.1);
+  --sketch-fill-ghost: rgba(0, 0, 0, 0.05);
+  color-scheme: light;
+}
+
 /* Dotted-grid paper texture + base typography. Apply `.sketch-paper` to the
  * wrapper that holds sketch content. background-attachment: local so the dots
  * scroll with content. Does NOT impose height/overflow — that's host layout. */

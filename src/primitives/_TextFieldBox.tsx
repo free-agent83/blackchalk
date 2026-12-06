@@ -27,7 +27,7 @@ export function TextFieldBox({ size, invalid, disabled, className, style, childr
         roughness: roughness.interactive,
         fill: fills.ghost,
         fillStyle: "solid",
-        stroke: disabled ? colors.border : colors.fg,
+        stroke: colors.fg,
         strokeWidth: invalid ? INVALID_STROKE : strokes.interactive,
         ...(invalid ? { strokeLineDash: INVALID_DASH } : {}),
       }),
@@ -43,7 +43,7 @@ export function TextFieldBox({ size, invalid, disabled, className, style, childr
       style={{
         position: "relative",
         width: "100%",
-        ...(disabled ? { opacity: 0.5, cursor: "not-allowed" } : {}),
+        ...(disabled ? { opacity: 0.6, cursor: "not-allowed" } : {}),
         ...style,
       }}
     >

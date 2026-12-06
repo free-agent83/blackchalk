@@ -25,9 +25,9 @@ export const SketchGrid = forwardRef<HTMLDivElement, SketchGridProps>(function S
   //    columns became eight at 1280px and two items sat in four narrow tracks);
   //  - `minCol`, below which the grid drops a column on a narrower container.
   // `min(100%, …)` caps a column at the container width, so one column never overflows.
-  // The default minCol puts `columns` across a typical ~880px content width; the gaps come
+  // The default minCol puts `columns` across a typical ~720px content width; the gaps come
   // out of that width first (24px budgeted, the larger of Grid's and CardGrid's defaults).
-  const minCol = minColWidth ?? Math.max(120, Math.floor((880 - 24 * (columns - 1)) / columns));
+  const minCol = minColWidth ?? Math.max(120, Math.floor((720 - 24 * (columns - 1)) / columns));
   const gapCss = typeof gap === "number" ? `${gap}px` : gap;
   const share = `calc((100% - ${columns - 1} * ${gapCss}) / ${columns})`;
   return (

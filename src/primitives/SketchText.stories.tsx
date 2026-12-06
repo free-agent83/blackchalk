@@ -1,7 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { SketchText, type SketchTextVariant } from "./SketchText";
 import { SketchButton } from "./SketchButton";
-import { SketchButtonGroup } from "../composed/SketchButtonGroup";
 import { space } from "../tokens";
 
 const meta: Meta<typeof SketchText> = {
@@ -66,10 +65,10 @@ export const Hero: Story = {
       <SketchText variant="lead">
         Draw the flow, share one link, and get feedback on the idea before anyone polishes a pixel.
       </SketchText>
-      <SketchButtonGroup>
+      <div style={{ display: "flex", gap: space[4], flexWrap: "wrap" }}>
         <SketchButton variant="primary">Start sketching</SketchButton>
         <SketchButton>See it work</SketchButton>
-      </SketchButtonGroup>
+      </div>
       <SketchText variant="caption">Free for three boards · then £29 a month</SketchText>
     </div>
   ),

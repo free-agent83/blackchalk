@@ -1,6 +1,6 @@
 /**
  * A bordered content panel, drawn: a rough rectangle around its children, optionally washed with
- * `fill`, flipped dark with `inverted`, or made an opaque `surface` for portalled content. Follows
+ * `fill`, flipped to the opposite of its page with `inverted`, or made an opaque `surface` for portalled content. Follows
  * the component contract (`docs/contract.md`): it forwards its ref, passes native props through
  * (`as` changes the element), and shows its look as `data-variant`. Optionally clickable via `onClick`.
  * Built from parts: `SketchCardHeader` (with `SketchCardTitle` and `SketchCardDescription`),
@@ -29,9 +29,10 @@ export interface SketchCardProps extends ComponentPropsWithoutRef<"div"> {
   /** Optional solid fill drawn behind content (e.g. a highlighted card). */
   fill?: string;
   /**
-   * Render as a highlighted / inverted surface: a dark rough fill with the theme
-   * flipped (`data-theme="dark"`) inside, so token-based content (text, icons,
-   * the rough border) automatically inverts to light.
+   * Render as the opposite of the surrounding theme: a dark card on a light page, a light card on
+   * a dark page. The card swaps in the other theme's ink and paper for everything inside it
+   * (`[data-variant="inverted"]` in the stylesheet), so token-based content (text, icons, the
+   * drawn border) inverts with it.
    */
   inverted?: boolean;
   /**
@@ -88,7 +89,6 @@ export const SketchCard = forwardRef<HTMLElement, SketchCardProps>(function Sket
     <Tag
       ref={setRef}
       className={cls || undefined}
-      data-theme={inverted ? "dark" : undefined}
       data-variant={inverted ? "inverted" : surface ? "surface" : "default"}
       onClick={onClick}
       {...rest}

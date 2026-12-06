@@ -23,12 +23,13 @@ export interface SketchIconProps extends Omit<ComponentPropsWithoutRef<"svg">, "
   name: IconName | (string & {});
   /** Pixels, or a control size ("sm" 16, "md" 20, "lg" 24). Default 20. */
   size?: number | SketchControlSize;
+  /** The line width in screen pixels (default 2). It does not scale with `size`, so a large icon is drawn with the same pen as a small one. */
   strokeWidth?: number;
 }
 
 /* @__PURE__ */
 export const SketchIcon = forwardRef<SVGSVGElement, SketchIconProps>(function SketchIcon(
-  { name, size = 20, strokeWidth = 1.5, ...rest },
+  { name, size = 20, strokeWidth = 2, ...rest },
   ref,
 ) {
   const paths = ICON_PATHS[name as IconName];
@@ -58,13 +59,14 @@ export const SketchIcon = forwardRef<SVGSVGElement, SketchIconProps>(function Sk
             strokeWidth={strokeWidth}
             strokeLinecap="round"
             strokeLinejoin="round"
+            vectorEffect="non-scaling-stroke"
             fill="none"
           />
         ))
       ) : (
         // Unknown icon name: a dashed placeholder box keeps generated screens from crashing and
         // makes the missing icon visually obvious at design time.
-        <rect x="2" y="2" width="20" height="20" stroke="currentColor" strokeWidth={strokeWidth} fill="none" strokeDasharray="3 2" />
+        <rect x="2" y="2" width="20" height="20" stroke="currentColor" strokeWidth={strokeWidth} vectorEffect="non-scaling-stroke" fill="none" strokeDasharray="3 2" />
       )}
     </svg>
   );

@@ -54,7 +54,7 @@ export interface SketchNumberInputProps
   incrementLabel?: string;
 }
 
-const ICON = { sm: 12, md: 14, lg: 16 } as const;
+const ICON = { sm: 16, md: 20, lg: 24 } as const;
 const NUMBER = /^-?(\d+(\.\d*)?|\.\d+)$/;
 
 /** The number in `text`, `null` when it is empty, `undefined` when it is not a number. */

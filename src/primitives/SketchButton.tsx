@@ -16,6 +16,7 @@ import {
   type ReactNode,
 } from "react";
 import { useSketchBox, mergeRefs } from "../_rough/useSketchBox";
+import { fillUnder } from "../_rough/drawnSurface";
 import { colors, control, fills, strokes, roughness, space, type SketchControlSize } from "../tokens";
 import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
 import { SketchSpinner } from "./SketchSpinner";
@@ -84,7 +85,7 @@ export const SketchButton = forwardRef<HTMLElement, SketchButtonProps>(function 
       const box = (opts: object) => rc.rectangle(2, 2, w - 4, h - 4, { roughness: roughness.interactive, ...opts });
       const wash = variant === "primary" ? fills.strong : open ? fills.light : (fill ?? fills.faint);
       return [
-        box({ fill: wash, fillStyle: "solid", stroke: "none", strokeWidth: 0 }),
+        rc.rectangle(2, 2, w - 4, h - 4, fillUnder(wash, roughness.interactive)),
         variant === "tertiary"
           ? null
           : box({

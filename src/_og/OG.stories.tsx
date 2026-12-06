@@ -9,7 +9,7 @@ import { SketchButton, SketchToggle, SketchProgress, SketchRating, SketchAvatar 
  * exhibit below is real blackchalk components, so the rough.js hand-drawn look is
  * authentic rather than faked.
  */
-const meta: Meta = { title: "_OG/Card", tags: ["!dev"], parameters: { layout: "fullscreen" } };
+const meta: Meta = { title: "_OG/Card", tags: ["!dev", "!autodocs"], parameters: { layout: "fullscreen" } };
 export default meta;
 type Story = StoryObj;
 

@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useState } from "react";
+import { useState, type ComponentProps } from "react";
 import { SketchCheckbox } from "./SketchCheckbox";
+import { SketchLabel } from "./SketchLabel";
 import { space } from "../tokens";
 import { SketchFormField } from "../composed";
 
@@ -12,44 +13,70 @@ export default meta;
 
 type Story = StoryObj<typeof SketchCheckbox>;
 
+/** A checkbox with its visible label: the label names the box and a click on the text toggles it. */
+function Labelled({ text, size = "md", ...rest }: ComponentProps<typeof SketchCheckbox> & { text: string }) {
+  return (
+    <SketchLabel
+      size={size}
+      disabled={rest.disabled}
+      style={{ display: "inline-flex", alignItems: "center", gap: space[2.5], cursor: rest.disabled ? "not-allowed" : "pointer" }}
+    >
+      <SketchCheckbox size={size} {...rest} />
+      {text}
+    </SketchLabel>
+  );
+}
+
 export const Unchecked: Story = {
-  args: { defaultChecked: false, label: "Subscribe to newsletter" },
+  render: () => <Labelled defaultChecked={false} text="Subscribe to newsletter" />,
 };
 
 export const Checked: Story = {
-  args: { defaultChecked: true, label: "Subscribe to newsletter" },
+  render: () => <Labelled defaultChecked text="Subscribe to newsletter" />,
 };
 
 export const Disabled: Story = {
-  args: { defaultChecked: true, disabled: true, label: "Subscribe to newsletter" },
+  render: () => (
+    <div style={{ display: "flex", flexDirection: "column", gap: space[3], alignItems: "flex-start" }}>
+      <Labelled defaultChecked disabled text="Subscribe to newsletter" />
+      <Labelled disabled text="Share usage data" />
+    </div>
+  ),
 };
 
 export const Controlled: Story = {
   render: () => {
     const [checked, setChecked] = useState(false);
-    return <SketchCheckbox checked={checked} onCheckedChange={setChecked} label="Accept terms" />;
+    return (
+      <div style={{ display: "flex", flexDirection: "column", gap: space[2], alignItems: "flex-start" }}>
+        <Labelled checked={checked} onCheckedChange={setChecked} text="Accept terms" />
+        <SketchLabel size="sm" style={{ opacity: 0.7 }}>
+          {checked ? "Accepted" : "Not accepted yet"}
+        </SketchLabel>
+      </div>
+    );
   },
 };
 
 export const Sizes: Story = {
   render: () => (
-    <div style={{ display: "flex", gap: space[4], alignItems: "center" }}>
-      <SketchCheckbox size="sm" defaultChecked label="Small" />
-      <SketchCheckbox size="md" defaultChecked label="Medium" />
-      <SketchCheckbox size="lg" defaultChecked label="Large" />
+    <div style={{ display: "flex", gap: space[6], alignItems: "center" }}>
+      <Labelled size="sm" defaultChecked text="Small" />
+      <Labelled size="md" defaultChecked text="Medium" />
+      <Labelled size="lg" defaultChecked text="Large" />
     </div>
   ),
 };
 
 export const Invalid: Story = {
-  args: { invalid: true, label: "Accept terms" },
+  render: () => <Labelled invalid text="Accept terms" />,
 };
 
 export const WithForm: Story = {
   render: () => (
     <div style={{ width: 360 }}>
-      <SketchFormField label="Terms" error="You must accept to continue">
-        <SketchCheckbox name="terms" label="I accept the terms" />
+      <SketchFormField label="I accept the terms" error="You must accept to continue">
+        <SketchCheckbox name="terms" />
       </SketchFormField>
     </div>
   ),

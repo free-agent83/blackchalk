@@ -10,7 +10,7 @@ export default meta;
 type Story = StoryObj<typeof SketchProgress>;
 
 export const Default: Story = {
-  args: { value: 60, width: 320 },
+  args: { value: 60, percentage: true, width: 320 },
 };
 
 export const Percentage: Story = {
@@ -26,14 +26,18 @@ export const Full: Story = {
 };
 
 export const Indeterminate: Story = {
-  render: () => <SketchProgress value={null} aria-label="Working" />,
+  render: () => (
+    <div style={{ width: 320 }}>
+      <SketchProgress value={null} aria-label="Working" />
+    </div>
+  ),
 };
 
 export const Sizes: Story = {
   render: () => (
     <div style={{ display: "flex", flexDirection: "column", gap: 12, width: 320 }}>
-      <SketchProgress value={30} size="sm" aria-label="Small" />
-      <SketchProgress value={55} size="md" aria-label="Medium" />
+      <SketchProgress value={30} size="sm" percentage aria-label="Small" />
+      <SketchProgress value={55} size="md" percentage aria-label="Medium" />
       <SketchProgress value={80} size="lg" percentage aria-label="Large" />
     </div>
   ),

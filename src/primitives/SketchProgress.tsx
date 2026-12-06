@@ -1,16 +1,19 @@
 /**
- * Progress bar: a rough.js fill proportional to a value between a minimum and maximum, with an
- * optional label. `value={null}` is indeterminate: a bar sweeps back and forth and no value is
- * announced. Follows the component contract (`docs/contract.md`): it is a `role="progressbar"` (named
- * "Progress" unless you give it an `aria-label` or `aria-labelledby`),
- * forwards its ref, passes native props through (name it with `aria-label`), takes `size`, and shows
- * `data-state` ("loading", "indeterminate" or "complete"). Drawn through `useSketchBox`, seeded.
+ * Progress bar: a drawn track with a drawn fill proportional to a value between a minimum and
+ * maximum, and its value written after the bar. `value={null}` is indeterminate: a block sweeps
+ * back and forth and no value is announced. Follows the component contract (`docs/contract.md`):
+ * it is a `role="progressbar"` (named "Progress" unless you give it an `aria-label` or
+ * `aria-labelledby`), forwards its ref to that root, passes native props through (name it with
+ * `aria-label`), takes `size`, and shows `data-state` ("loading", "indeterminate" or "complete").
+ * Drawn through `useSketchBox`, seeded. The fill always sits inside the outline.
  * Not for a short wait with no known length where a bar is too much, use SketchSpinner.
- * `value`, `min` and `max` set the fill ratio; `percentage` switches the inline label from the raw value to a percentage.
+ * `value`, `min` and `max` set the fill ratio; `percentage` writes the value as a percentage
+ * ("42%") instead of the raw value.
  */
-import { forwardRef, useMemo, type ComponentPropsWithoutRef } from "react";
-import { useSketchBox, mergeRefs } from "../_rough/useSketchBox";
-import { colors, fills, strokes, roughness, typography, type SketchControlSize } from "../tokens";
+import { forwardRef, type ComponentPropsWithoutRef } from "react";
+import { useSketchBox } from "../_rough/useSketchBox";
+import { drawnRect } from "../_rough/drawnSurface";
+import { colors, fills, strokes, roughness, space, typography, type SketchControlSize } from "../tokens";
 
 export type SketchProgressSize = SketchControlSize;
 
@@ -19,7 +22,7 @@ export interface SketchProgressProps extends ComponentPropsWithoutRef<"div"> {
   value?: number | null;
   min?: number;
   max?: number;
-  /** Label the fill as a percentage instead of the raw value. */
+  /** Write the value as a percentage ("42%") instead of the raw value. */
   percentage?: boolean;
   /** Default "md". Sets the bar's height unless `height` is given. */
   size?: SketchProgressSize;
@@ -30,6 +33,8 @@ export interface SketchProgressProps extends ComponentPropsWithoutRef<"div"> {
 
 const HEIGHT: Record<SketchProgressSize, number> = { sm: 20, md: 32, lg: 44 };
 const PAD = 2;
+/** Gap between the outline and the fill inside it, so the fill never reaches the line. */
+const INSET = 4;
 /** The indeterminate segment's share of the track. */
 const SEGMENT = 0.3;
 
@@ -43,15 +48,21 @@ export const SketchProgress = forwardRef<HTMLDivElement, SketchProgressProps>(fu
   const ratio = indeterminate ? 0 : Math.max(0, Math.min(1, (value - min) / (max - min || 1)));
   const pct = Math.round(ratio * 100);
 
-  const { boxRef, svgProps, size: box } = useSketchBox<HTMLDivElement>(
+  const { boxRef, svgProps } = useSketchBox<HTMLDivElement>(
     (rc, { w, h: bh }) => {
-      const innerW = w - PAD * 2;
-      const innerH = bh - PAD * 2;
-      const fillOpts = { roughness: roughness.interactive, stroke: "transparent", fill: fills.light, fillStyle: "solid" as const };
-      const out: (SVGElement | false)[] = [];
+      const innerW = Math.max(0, w - (PAD + INSET) * 2);
+      const innerH = Math.max(0, bh - (PAD + INSET) * 2);
+      const fillOpts = { roughness: roughness.fine, stroke: "none", fill: fills.mid, fillStyle: "solid" as const };
+      // The track: a drawn, washed rectangle. The fill sits inside it with room all round.
+      const out: (SVGElement | null | false)[] = [
+        ...drawnRect(rc, w, bh, {
+          fill: fills.ghost,
+          line: { roughness: roughness.interactive, stroke: colors.fg, strokeWidth: strokes.surface },
+        }),
+      ];
       if (indeterminate) {
         const segW = Math.max(1, innerW * SEGMENT);
-        const seg = rc.rectangle(PAD, PAD, segW, innerH, fillOpts);
+        const seg = rc.rectangle(PAD + INSET, PAD + INSET, segW, innerH, fillOpts);
         const reduce = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
         if (!reduce && typeof seg.animate === "function") {
           seg.animate(
@@ -61,34 +72,19 @@ export const SketchProgress = forwardRef<HTMLDivElement, SketchProgressProps>(fu
         }
         out.push(seg);
       } else {
-        const fillW = Math.max(0, innerW * ratio);
-        if (fillW > 1) out.push(rc.rectangle(PAD, PAD, fillW, innerH, fillOpts));
+        const fillW = innerW * ratio;
+        if (fillW > 2) out.push(rc.rectangle(PAD + INSET, PAD + INSET, fillW, innerH, fillOpts));
       }
-      out.push(
-        rc.rectangle(PAD, PAD, innerW, innerH, {
-          roughness: roughness.interactive,
-          stroke: colors.fg,
-          strokeWidth: strokes.surface,
-          fill: undefined,
-        }),
-      );
       return out;
     },
     [ratio, indeterminate],
   );
-  const setRef = useMemo(() => mergeRefs(boxRef, ref), [boxRef, ref]);
 
   const displayLabel = percentage ? `${pct}%` : `${value}`;
-  // Label placement: inside the fill when it is wide enough, otherwise just past its end.
-  const w = box.w || (typeof width === "number" ? width : 240);
-  const fillPx = (w - 4) * ratio;
-  const approxLabelPx = displayLabel.length * 11 + 12;
-  const labelInside = fillPx >= approxLabelPx + 8;
-  const labelLeft = labelInside ? Math.max(8, fillPx - approxLabelPx) : Math.min(w - approxLabelPx - 4, fillPx + 8);
 
   return (
     <div
-      ref={setRef}
+      ref={ref}
       role="progressbar"
       aria-valuemin={min}
       aria-valuemax={max}
@@ -98,23 +94,21 @@ export const SketchProgress = forwardRef<HTMLDivElement, SketchProgressProps>(fu
       data-size={size}
       data-state={indeterminate ? "indeterminate" : ratio >= 1 ? "complete" : "loading"}
       {...rest}
-      style={{ position: "relative", display: "block", width, height: h, ...style }}
+      style={{ display: "flex", alignItems: "center", gap: space[2.5], width, height: h, ...style }}
     >
-      <svg {...svgProps} />
+      <div ref={boxRef} style={{ position: "relative", flex: 1, minWidth: 0, height: "100%" }}>
+        <svg {...svgProps} />
+      </div>
       {!indeterminate && (
         <span
           aria-hidden="true"
           style={{
-            position: "absolute",
-            top: 0,
-            left: labelLeft,
-            height: h,
-            display: "flex",
-            alignItems: "center",
+            flexShrink: 0,
+            minWidth: "3ch",
+            textAlign: "right",
             fontFamily: typography.fontFamily,
             fontSize: typography.size.sm,
             color: colors.fg,
-            pointerEvents: "none",
             whiteSpace: "nowrap",
           }}
         >

@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import type { CSSProperties } from "react";
 import { SketchFrame } from "./SketchFrame";
 import { space } from "../tokens";
 
@@ -10,9 +11,10 @@ export default meta;
 
 type Story = StoryObj<typeof SketchFrame>;
 
+// The canvas pads the story by 40px each side, so the frame takes the rest of the viewport.
 export const Default: Story = {
   render: () => (
-    <SketchFrame>
+    <SketchFrame style={{ "--sketch-frame-height": "calc(100dvh - 80px)" } as CSSProperties}>
       <div style={{ padding: space[8] }}>
         <h1 style={{ marginTop: 0 }}>Framed App</h1>
         <p>

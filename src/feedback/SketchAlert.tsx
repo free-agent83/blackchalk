@@ -81,16 +81,16 @@ export const SketchAlert = forwardRef<HTMLElement, SketchAlertProps>(function Sk
       <div style={{ display: "flex", gap: space[3], alignItems: "flex-start", fontFamily: "inherit" }}>
         <SketchIcon
           name={icon ?? VARIANT_ICON[variant]}
-          size={20}
-          style={{ flexShrink: 0, marginTop: space[0.5] }}
+          size={32}
+          style={{ flexShrink: 0 }}
           aria-label={variant}
         />
-        <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: space[1] }}>
+        <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: space[1.5] }}>
           {title && <SketchAlertTitle>{title}</SketchAlertTitle>}
           {description && <SketchAlertDescription>{description}</SketchAlertDescription>}
           {children &&
             (typeof children === "string" ? <SketchAlertDescription>{children}</SketchAlertDescription> : children)}
-          {action && <div style={{ marginTop: space[2] }}>{action}</div>}
+          {action && <div style={{ marginTop: space[3] }}>{action}</div>}
         </div>
         {onClose && (
           // eslint-disable-next-line no-restricted-syntax
@@ -108,14 +108,14 @@ export const SketchAlert = forwardRef<HTMLElement, SketchAlertProps>(function Sk
               padding: 0,
               margin: 0,
               cursor: "pointer",
-              color: colors.muted,
+              color: colors.fg,
               lineHeight: 1,
               flexShrink: 0,
               outline: "none",
             }}
           >
             <SketchFocusHalo overhang={3} />
-            <SketchIcon name="close" size={16} />
+            <SketchIcon name="close" size={22} />
           </button>
         )}
       </div>

@@ -9,6 +9,7 @@
  */
 import { forwardRef } from "react";
 import { useSketchBox } from "../_rough/useSketchBox";
+import { fillUnder } from "../_rough/drawnSurface";
 import { colors, fills, strokes, roughness } from "../tokens";
 import { ChartFrame, ChartPoint, PAD, SVG_FONT, minDrawable, summarise, svgOf, svgText, useDataKey, visibleLabels, measureLabels, type ChartBaseProps } from "./_chart";
 
@@ -28,7 +29,7 @@ function layout(data: SketchBarChartDatum[], w: number, height: number) {
   const chartH = height - PAD.top - PAD.bottom;
   const maxValue = Math.max(...data.map((d) => d.value), 0);
   const slotW = chartW / Math.max(data.length, 1);
-  const barWidth = Math.max(4, slotW - 8);
+  const barWidth = Math.max(4, slotW - 16);
   const bars = data.map((d, i) => {
     const barH = maxValue === 0 ? 0 : (Math.max(d.value, 0) / maxValue) * chartH;
     return { x: PAD.left + i * slotW + (slotW - barWidth) / 2, y: PAD.top + chartH - barH, w: barWidth, h: barH, slotX: PAD.left + i * slotW };
@@ -55,14 +56,14 @@ export const SketchBarChart = forwardRef<HTMLDivElement, SketchBarChartProps>(fu
         svgText(PAD.left - 8, PAD.top + 4, "end", colors.muted, formatValue(maxValue)),
         svgText(PAD.left - 8, PAD.top + chartH + 4, "end", colors.muted, formatValue(0)),
         ...data.flatMap((d, i) => [
+          rc.rectangle(bars[i].x, bars[i].y, bars[i].w, bars[i].h, fillUnder(fills.light, roughness.surface)),
           rc.rectangle(bars[i].x, bars[i].y, bars[i].w, bars[i].h, {
-            roughness: roughness.interactive,
-            fill: fills.faint,
-            fillStyle: "solid",
+            roughness: roughness.surface,
+            fill: "none",
             stroke: colors.fg,
             strokeWidth: strokes.interactive,
           }),
-          shown[i] && svgText(bars[i].slotX + slotW / 2, PAD.top + chartH + 18, "middle", colors.fg, d.label),
+          shown[i] && svgText(bars[i].slotX + slotW / 2, PAD.top + chartH + 30, "middle", colors.fg, d.label),
         ]),
       ];
     },
