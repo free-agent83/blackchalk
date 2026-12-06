@@ -1,26 +1,30 @@
-import { useRef, useEffect } from "react";
+/**
+ * Hand-drawn loading ring and orbiting knob (rough.js), stroke only. A `role="status"` named
+ * "Loading" (override with `aria-label`); forwards its ref and passes native props through
+ * (`docs/contract.md`). `size` is a pixel number or a control size ("sm", "md", "lg" = 16, 24, 40px).
+ * Not for a known amount of progress, use SketchProgress.
+ */
+import { forwardRef, useRef, useEffect, type ComponentPropsWithoutRef } from "react";
 import { sketchSvg } from "../_rough/sketchSvg";
-import { colors, strokes, roughness } from "../tokens";
+import { useSketchSeed } from "../_rough/useSketchBox";
+import { colors, strokes, roughness, type SketchControlSize } from "../tokens";
 
-interface SketchSpinnerProps {
+const CONTROL_PX: Record<SketchControlSize, number> = { sm: 16, md: 24, lg: 40 };
+
+export interface SketchSpinnerProps extends ComponentPropsWithoutRef<"span"> {
   spinning?: boolean;
   duration?: number;
-  /** Outer box size in CSS pixels. */
-  size?: number;
-  className?: string;
-  style?: React.CSSProperties;
+  /** Outer box size in CSS pixels, or a control size. Default 56. */
+  size?: number | SketchControlSize;
 }
 
-/**
- * Hand-drawn loading ring + orbiting knob (rough.js). Stroke-only — no fills.
- */
-export const SketchSpinner = ({
-  spinning = true,
-  duration = 1500,
-  size = 56,
-  className,
-  style,
-}: SketchSpinnerProps) => {
+/* @__PURE__ */
+export const SketchSpinner = forwardRef<HTMLSpanElement, SketchSpinnerProps>(function SketchSpinner(
+  { spinning = true, duration = 1500, size: sizeProp = 56, style, ...rest },
+  ref,
+) {
+  const size = typeof sizeProp === "number" ? sizeProp : CONTROL_PX[sizeProp];
+  const seed = useSketchSeed();
   const svgRef = useRef<SVGSVGElement>(null);
   const knobGroupRef = useRef<SVGGElement | null>(null);
 
@@ -49,7 +53,7 @@ export const SketchSpinner = ({
     };
 
     while (svg.firstChild) svg.removeChild(svg.firstChild);
-    const rc = sketchSvg(svg);
+    const rc = sketchSvg(svg, seed);
 
     svg.appendChild(
       rc.ellipse(cx, cy, ringW, ringH, {
@@ -98,13 +102,16 @@ export const SketchSpinner = ({
     frame = requestAnimationFrame(tick);
 
     return cancel;
-  }, [spinning, duration, cx, cy, orbit, ringW, ringH, knobD]);
+  }, [spinning, duration, cx, cy, orbit, ringW, ringH, knobD, seed, size]);
 
   return (
     <span
-      className={className}
+      ref={ref}
       role="status"
       aria-label="Loading"
+      data-size={typeof sizeProp === "string" ? sizeProp : undefined}
+      data-state={spinning ? "spinning" : "stopped"}
+      {...rest}
       style={{
         display: "inline-flex",
         alignItems: "center",
@@ -124,4 +131,4 @@ export const SketchSpinner = ({
       />
     </span>
   );
-};
+});

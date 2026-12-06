@@ -36,3 +36,26 @@ export const Gallery: Story = {
     </div>
   ),
 };
+
+/** `size` takes pixels or a control size: sm 16, md 20, lg 24. */
+export const Sizes: Story = {
+  render: () => (
+    <div style={{ display: "flex", alignItems: "center", gap: space[3] }}>
+      <SketchIcon name="bell" size="sm" />
+      <SketchIcon name="bell" size="md" />
+      <SketchIcon name="bell" size="lg" />
+      <SketchIcon name="bell" size={40} />
+    </div>
+  ),
+};
+
+/** The icons a SaaS app reaches for. */
+export const SaasSet: Story = {
+  render: () => (
+    <div style={{ display: "flex", flexWrap: "wrap", gap: space[4] }}>
+      {["bell", "calendar", "clock", "home", "inbox", "lock", "log-out", "mail", "more-horizontal", "more-vertical", "upload", "file", "folder", "grid", "list", "refresh", "help"].map((n) => (
+        <SketchIcon key={n} name={n} size="lg" aria-label={n} />
+      ))}
+    </div>
+  ),
+};

@@ -1,5 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { SketchTable } from "./SketchTable";
+import type { SketchTableColumn } from "./SketchTable";
+import { SketchBadge } from "./SketchBadge";
+import { SketchAvatar } from "./SketchAvatar";
+import { SketchEmptyState } from "../feedback/SketchEmptyState";
+import { SketchButton } from "../primitives/SketchButton";
+import { space } from "../tokens";
 
 const meta: Meta<typeof SketchTable> = {
   title: "Composed/SketchTable",
@@ -48,6 +54,78 @@ export const FixedWidthColumn: Story = {
         { id: 1, name: "Ada Lovelace", email: "ada@example.com" },
         { id: 2, name: "Alan Turing", email: "alan@example.com" },
       ]}
+    />
+  ),
+};
+
+interface Member {
+  id: number;
+  name: string;
+  email: string;
+  status: "Active" | "Away" | "Invited";
+}
+
+const members: Member[] = [
+  { id: 1, name: "Ada Lovelace", email: "ada@example.com", status: "Active" },
+  { id: 2, name: "Alan Turing", email: "alan@example.com", status: "Away" },
+  { id: 3, name: "Grace Hopper", email: "grace@example.com", status: "Invited" },
+  { id: 4, name: "Katherine Johnson", email: "kj@example.com", status: "Active" },
+];
+
+const memberColumns: SketchTableColumn<Member>[] = [
+  {
+    key: "name",
+    label: "Member",
+    render: (m) => (
+      <span style={{ display: "inline-flex", alignItems: "center", gap: space[2] }}>
+        <SketchAvatar name={m.name} size="sm" />
+        {m.name}
+      </span>
+    ),
+  },
+  { key: "email", label: "Email" },
+  {
+    key: "status",
+    label: "Status",
+    width: "140px",
+    render: (m) => <SketchBadge variant={m.status === "Active" ? "default" : "muted"}>{m.status}</SketchBadge>,
+  },
+  { key: "actions", label: "", width: "100px", align: "end", render: () => <SketchButton size="sm" variant="tertiary">Edit</SketchButton> },
+];
+
+/** Typed rows, `render` cells, `getRowId` and a caption. */
+export const RenderedCells: Story = {
+  render: () => (
+    <SketchTable<Member>
+      caption="Team members"
+      columns={memberColumns}
+      data={members}
+      getRowId={(m) => m.id}
+      onRowClick={(m) => alert(`Open ${m.name}`)}
+    />
+  ),
+};
+
+/** No rows: the `empty` slot fills the table. */
+export const Empty: Story = {
+  render: () => (
+    <SketchTable<Member>
+      columns={memberColumns}
+      data={[]}
+      empty={<SketchEmptyState title="No members yet" description="Invite someone to get started." action={<SketchButton variant="primary">Invite</SketchButton>} />}
+    />
+  ),
+};
+
+/** A tall table scrolls inside `maxHeight`; the header stays in view. */
+export const StickyHeader: Story = {
+  render: () => (
+    <SketchTable<Member>
+      stickyHeader
+      maxHeight={220}
+      columns={memberColumns}
+      data={Array.from({ length: 5 }, () => members).flat().map((m, i) => ({ ...m, id: i }))}
+      getRowId={(m) => m.id}
     />
   ),
 };

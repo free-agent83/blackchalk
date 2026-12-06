@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { SketchAlert } from "./SketchAlert";
+import { SketchButton } from "../primitives/SketchButton";
 
 const meta: Meta<typeof SketchAlert> = {
   title: "Feedback/SketchAlert",
@@ -22,5 +23,17 @@ export const ErrorDismissible: Story = {
     <SketchAlert title="Something went wrong" variant="error" onClose={() => {}}>
       We couldn’t save your changes. Try again.
     </SketchAlert>
+  ),
+};
+
+export const TitleDescriptionAction: Story = {
+  render: () => (
+    <SketchAlert
+      variant="warning"
+      title="Your card expires soon"
+      description="Update your payment method to keep the Team plan."
+      action={<SketchButton size="sm">Update card</SketchButton>}
+      onClose={() => {}}
+    />
   ),
 };

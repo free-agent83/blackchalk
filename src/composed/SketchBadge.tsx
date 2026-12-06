@@ -1,79 +1,105 @@
 /**
- * Small inline label with a rough.js outline or fill, for tags, status or metadata.
+ * Small inline label with a rough.js outline or fill, for tags, status or metadata. Follows the
+ * component contract (`docs/contract.md`): forwards its ref, passes native props through, takes
+ * `size` and shows `data-variant`/`data-size`. Give it `onRemove` and it becomes a removable chip:
+ * a real button inside, named by `removeLabel`, that calls `onRemove`.
  * Not for identity, use SketchAvatar; not for stock status specifically, use SketchInventoryBadge.
  * `variant` ("default" or "muted") sets the fill and text colour; renders whatever `children` is passed.
  */
-import { useRef, useEffect, useState, type ReactNode } from "react";
-import { sketchSvg } from "../_rough/sketchSvg";
+import { forwardRef, useMemo, type ComponentPropsWithoutRef, type MouseEvent, type ReactNode } from "react";
+import { useSketchBox, mergeRefs } from "../_rough/useSketchBox";
 import { colors, fills, strokes, roughness, space, typography } from "../tokens";
+import { SketchIcon } from "../primitives/SketchIcon";
+import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
 
-interface SketchBadgeProps {
-  children: ReactNode;
-  variant?: "default" | "muted";
+export type SketchBadgeVariant = "default" | "muted";
+export type SketchBadgeSize = "sm" | "md" | "lg";
+
+export interface SketchBadgeProps extends ComponentPropsWithoutRef<"span"> {
+  children?: ReactNode;
+  variant?: SketchBadgeVariant;
+  /** Default "md". */
+  size?: SketchBadgeSize;
+  /** Makes the badge a removable chip: shows a remove button that calls this. */
+  onRemove?: (event: MouseEvent<HTMLButtonElement>) => void;
+  /** The remove button's accessible name. Default "Remove" plus the label when it is text. */
+  removeLabel?: string;
 }
 
-export const SketchBadge = ({ children, variant = "default" }: SketchBadgeProps) => {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const svgRef = useRef<SVGSVGElement>(null);
-  const [size, setSize] = useState({ w: 0, h: 0 });
+const TEXT = { sm: typography.size.xs, md: typography.size.sm, lg: typography.size.md } as const;
+const ICON = { sm: 12, md: 14, lg: 16 } as const;
 
+/* @__PURE__ */
+export const SketchBadge = forwardRef<HTMLSpanElement, SketchBadgeProps>(function SketchBadge(
+  { children, variant = "default", size = "md", onRemove, removeLabel, style, ...rest },
+  ref,
+) {
   const fill = variant === "muted" ? fills.faint : fills.ghost;
   const textColor = variant === "muted" ? colors.muted : colors.fg;
 
-  useEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
-    const ro = new ResizeObserver(([entry]) => {
-      // Use borderBoxSize (includes padding) so the SVG covers the full visible badge area,
-      // not just the content box which excludes the container's padding.
-      const bbs = entry.borderBoxSize?.[0];
-      setSize({
-        w: Math.round(bbs ? bbs.inlineSize : entry.contentRect.width),
-        h: Math.round(bbs ? bbs.blockSize  : entry.contentRect.height),
-      });
-    });
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-
-  useEffect(() => {
-    const svg = svgRef.current;
-    if (!svg || size.w === 0 || size.h === 0) return;
-    svg.innerHTML = "";
-    const rc = sketchSvg(svg);
-    svg.appendChild(
-      rc.rectangle(1, 1, size.w - 2, size.h - 2, {
+  const { boxRef, svgProps } = useSketchBox<HTMLSpanElement>(
+    (rc, { w, h }) => [
+      rc.rectangle(1, 1, w - 2, h - 2, {
         roughness: roughness.surface,
         fill,
         fillStyle: "solid",
         stroke: colors.border,
         strokeWidth: strokes.surface,
-      })
-    );
-  }, [size.w, size.h, fill]);
+      }),
+    ],
+    [fill],
+  );
+  const setRef = useMemo(() => mergeRefs(boxRef, ref), [boxRef, ref]);
+  const name = removeLabel ?? (typeof children === "string" ? `Remove ${children}` : "Remove");
 
   return (
-    <div
-      ref={containerRef}
-      style={{ position: "relative", display: "inline-flex", alignItems: "center", padding: `${space[0.5]} ${space[2]}` }}
+    <span
+      ref={setRef}
+      data-variant={variant}
+      data-size={size}
+      data-removable={onRemove ? "" : undefined}
+      {...rest}
+      style={{
+        position: "relative",
+        display: "inline-flex",
+        alignItems: "center",
+        gap: space[1],
+        padding: `${space[0.5]} ${space[2]}`,
+        fontSize: TEXT[size],
+        fontFamily: "inherit",
+        color: textColor,
+        whiteSpace: "nowrap",
+        ...style,
+      }}
     >
-      <svg
-        ref={svgRef}
-        width={size.w}
-        height={size.h}
-        style={{ position: "absolute", top: 0, left: 0, pointerEvents: "none" }}
-      />
-      <span
-        style={{
-          position: "relative",
-          fontSize: typography.size.sm,
-          fontFamily: "inherit",
-          color: textColor,
-          whiteSpace: "nowrap",
-        }}
-      >
-        {children}
-      </span>
-    </div>
+      <svg {...svgProps} />
+      <span style={{ position: "relative" }}>{children}</span>
+      {onRemove && (
+        // A real button, so it is focusable and keyboard-operable on its own.
+        // eslint-disable-next-line no-restricted-syntax
+        <button
+          type="button"
+          className="sketch-interactive sketch-kb-focus"
+          aria-label={name}
+          onClick={onRemove}
+          style={{
+            position: "relative",
+            display: "inline-flex",
+            alignItems: "center",
+            border: "none",
+            background: "none",
+            padding: 0,
+            margin: 0,
+            cursor: "pointer",
+            color: "inherit",
+            lineHeight: 1,
+            outline: "none",
+          }}
+        >
+          <SketchFocusHalo overhang={2} />
+          <SketchIcon name="close" size={ICON[size]} />
+        </button>
+      )}
+    </span>
   );
-};
+});

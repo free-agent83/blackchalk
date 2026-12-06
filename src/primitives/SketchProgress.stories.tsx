@@ -24,3 +24,17 @@ export const Empty: Story = {
 export const Full: Story = {
   args: { value: 100, percentage: true, width: 320 },
 };
+
+export const Indeterminate: Story = {
+  render: () => <SketchProgress value={null} aria-label="Working" />,
+};
+
+export const Sizes: Story = {
+  render: () => (
+    <div style={{ display: "flex", flexDirection: "column", gap: 12, width: 320 }}>
+      <SketchProgress value={30} size="sm" aria-label="Small" />
+      <SketchProgress value={55} size="md" aria-label="Medium" />
+      <SketchProgress value={80} size="lg" percentage aria-label="Large" />
+    </div>
+  ),
+};

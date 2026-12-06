@@ -5,9 +5,10 @@
  * Not for a page's own title block with its divider, use SketchPageHeader; nor a titled group of
  * content, use SketchSection.
  * `variant` defaults to "body". `size` steps a style along the type scale (a display headline at
- * "5xl" on a wide screen); `as` changes the element without changing the look.
+ * "5xl" on a wide screen); `as` changes the element without changing the look. Forwards its ref and
+ * passes native props through (`docs/contract.md`).
  */
-import type { CSSProperties, ElementType, HTMLAttributes, ReactNode } from "react";
+import { forwardRef, type CSSProperties, type ElementType, type HTMLAttributes, type ReactNode } from "react";
 import { colors, typography } from "../tokens";
 
 export type SketchTextVariant =
@@ -45,7 +46,7 @@ const SPECS: Record<SketchTextVariant, Spec> = {
   note: { as: "p", size: "md", hand: true, bold: false, leading: typography.leading.snug, muted: true },
 };
 
-interface SketchTextProps extends Omit<HTMLAttributes<HTMLElement>, "color"> {
+export interface SketchTextProps extends Omit<HTMLAttributes<HTMLElement>, "color"> {
   /** The named style. Default "body". */
   variant?: SketchTextVariant;
   /** Step the style along the type scale, e.g. a display headline at "5xl" on desktop. */
@@ -58,16 +59,11 @@ interface SketchTextProps extends Omit<HTMLAttributes<HTMLElement>, "color"> {
   children?: ReactNode;
 }
 
-export const SketchText = ({
-  variant = "body",
-  size,
-  as,
-  align,
-  muted,
-  style,
-  children,
-  ...rest
-}: SketchTextProps) => {
+/* @__PURE__ */
+export const SketchText = forwardRef<HTMLElement, SketchTextProps>(function SketchText(
+  { variant = "body", size, as, align, muted, style, children, ...rest },
+  ref,
+) {
   const spec = SPECS[variant];
   const Tag = as ?? spec.as;
   const textStyle: CSSProperties = {
@@ -83,8 +79,8 @@ export const SketchText = ({
     textWrap: spec.balance ? "balance" : undefined,
   };
   return (
-    <Tag {...rest} style={{ ...textStyle, ...style }}>
+    <Tag ref={ref} data-variant={variant} {...rest} style={{ ...textStyle, ...style }}>
       {children}
     </Tag>
   );
-};
+});

@@ -1,13 +1,17 @@
 /**
  * Decorative rough.js primitive, circle, triangle or rectangle, at a given size; purely illustrative, takes no children.
+ * Forwards its ref to the svg and passes native svg props through (`docs/contract.md`); it is hidden from
+ * assistive tech unless you give it an `aria-label`, which makes it an image.
  * Not for a semantic glyph, use SketchIcon instead.
  * `shape` is required, one of "circle", "triangle" or "rectangle"; `size` (default 36) sets its bounding dimension.
  */
-import { useEffect, useRef } from "react";
+import { forwardRef, useEffect, useRef, type ComponentPropsWithoutRef } from "react";
 import { sketchSvg } from "../_rough/sketchSvg";
+import { mergeRefs, useSketchSeed } from "../_rough/useSketchBox";
 import { colors, fills, strokes, roughness as roughnessTokens } from "../tokens";
 
-interface SketchShapeProps {
+export interface SketchShapeProps
+  extends Omit<ComponentPropsWithoutRef<"svg">, "fill" | "stroke" | "strokeWidth" | "width" | "height"> {
   shape: "circle" | "triangle" | "rectangle";
   size?: number;
   fill?: string;
@@ -16,40 +20,51 @@ interface SketchShapeProps {
   strokeWidth?: number;
 }
 
-export const SketchShape = ({
-  shape,
-  size = 36,
-  fill = fills.light,
-  roughness = roughnessTokens.interactive,
-  stroke = colors.fg,
-  strokeWidth = strokes.surface,
-}: SketchShapeProps) => {
+/* @__PURE__ */
+export const SketchShape = forwardRef<SVGSVGElement, SketchShapeProps>(function SketchShape(
+  {
+    shape,
+    size = 36,
+    fill = fills.light,
+    roughness = roughnessTokens.interactive,
+    stroke = colors.fg,
+    strokeWidth = strokes.surface,
+    ...rest
+  },
+  ref,
+) {
   const svgRef = useRef<SVGSVGElement>(null);
+  const seed = useSketchSeed();
 
   useEffect(() => {
     const svg = svgRef.current;
     if (!svg) return;
-
-    while (svg.firstChild) svg.removeChild(svg.firstChild);
-
-    const rc = sketchSvg(svg);
+    svg.replaceChildren();
+    const rc = sketchSvg(svg, seed);
     const opts = { fill, fillStyle: "solid" as const, roughness, stroke, strokeWidth };
-    let node: SVGGElement;
-
     if (shape === "circle") {
-      node = rc.circle(size / 2, size / 2, size - 2, opts);
+      svg.appendChild(rc.circle(size / 2, size / 2, size - 2, opts));
     } else if (shape === "rectangle") {
-      node = rc.rectangle(1, 1, size - 2, size - 2, opts);
+      svg.appendChild(rc.rectangle(1, 1, size - 2, size - 2, opts));
     } else {
       const h = (size * Math.sqrt(3)) / 2;
-      const points: [number, number][] = [[0, 0], [size, 0], [size / 2, h]];
-      node = rc.polygon(points, opts);
+      svg.appendChild(rc.polygon([[0, 0], [size, 0], [size / 2, h]], opts));
     }
-
-    svg.appendChild(node);
-  }, [shape, size, fill, roughness, stroke, strokeWidth]);
+  }, [shape, size, fill, roughness, stroke, strokeWidth, seed]);
 
   const height = shape === "triangle" ? (size * Math.sqrt(3)) / 2 : size;
+  const named = !!rest["aria-label"] || !!rest["aria-labelledby"];
 
-  return <svg ref={svgRef} width={size} height={height} />;
-};
+  return (
+    <svg
+      ref={mergeRefs(svgRef, ref)}
+      width={size}
+      height={height}
+      data-shape={shape}
+      aria-hidden={named ? undefined : true}
+      role={named ? "img" : undefined}
+      focusable="false"
+      {...rest}
+    />
+  );
+});

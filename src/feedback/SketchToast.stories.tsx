@@ -3,6 +3,7 @@ import { useState } from "react";
 import { SketchToast } from "./SketchToast";
 import { SketchButton } from "../primitives";
 import { space } from "../tokens";
+import { SketchToaster, toast } from "./SketchToast";
 
 const meta: Meta<typeof SketchToast> = {
   title: "Feedback/SketchToast",
@@ -34,4 +35,38 @@ export const Triggered: Story = {
     };
     return <Demo />;
   },
+};
+
+/** Mount `<SketchToaster />` once, then call `toast()` from anywhere. Hover or focus a toast to hold it. */
+export const Toaster: Story = {
+  render: () => (
+    <div style={{ padding: space[6], display: "flex", flexWrap: "wrap", gap: space[2] }}>
+      <SketchToaster />
+      <SketchButton onClick={() => toast("Changes saved")}>Default</SketchButton>
+      <SketchButton onClick={() => toast.success("Invoice sent", { description: "Ada will get it within the hour." })}>Success</SketchButton>
+      <SketchButton onClick={() => toast.error("Payment failed", { description: "The card was declined." })}>Error</SketchButton>
+      <SketchButton onClick={() => toast.info("New version available")}>Info</SketchButton>
+      <SketchButton
+        onClick={() => {
+          const id = toast("Message deleted", {
+            duration: 8000,
+            action: { label: "Undo", onClick: () => toast.success("Restored") },
+          });
+          void id;
+        }}
+      >
+        With action
+      </SketchButton>
+      <SketchButton variant="tertiary" onClick={() => toast.dismiss()}>Dismiss all</SketchButton>
+    </div>
+  ),
+};
+
+export const ToasterTopCenter: Story = {
+  render: () => (
+    <div style={{ padding: space[6] }}>
+      <SketchToaster position="top-center" />
+      <SketchButton onClick={() => toast.info("Centred at the top")}>Show</SketchButton>
+    </div>
+  ),
 };

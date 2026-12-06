@@ -5,23 +5,23 @@
  * children like any other box, so pass layout and padding through `style`.
  * Not for a padded content panel, use SketchCard; nor a fixed-size decorative shape with no
  * children, use SketchShape.
+ * Forwards its ref and passes native props through (`docs/contract.md`); drawn through `useSketchBox`.
  * `shape` defaults to "rect"; `radius` sets the corner of "rounded"; `fill` takes a `fills` token.
  */
 import {
-  useEffect,
-  useRef,
-  useState,
+  forwardRef,
+  useMemo,
   type CSSProperties,
   type ElementType,
   type HTMLAttributes,
   type ReactNode,
 } from "react";
-import { sketchSvg } from "../_rough/sketchSvg";
+import { useSketchBox, mergeRefs } from "../_rough/useSketchBox";
 import { colors, roughness, strokes } from "../tokens";
 
 export type SketchOutlineShape = "rect" | "rounded" | "pill" | "circle";
 
-interface SketchOutlineProps extends HTMLAttributes<HTMLElement> {
+export interface SketchOutlineProps extends HTMLAttributes<HTMLElement> {
   /** The outline's shape. Default "rect". */
   shape?: SketchOutlineShape;
   /** Corner radius in px for `shape="rounded"`. Default 24; clamped to half the shorter side. */
@@ -58,60 +58,37 @@ function roundedRect(x: number, y: number, w: number, h: number, r: number) {
   ].join(" ");
 }
 
-export const SketchOutline = ({
-  shape = "rect",
-  radius = 24,
-  fill,
-  dashed,
-  weight = "surface",
-  tone = "ink",
-  as: Tag = "div",
-  style,
-  children,
-  ...rest
-}: SketchOutlineProps) => {
-  const ref = useRef<HTMLElement>(null);
-  const svgRef = useRef<SVGSVGElement>(null);
-  const [size, setSize] = useState({ w: 0, h: 0 });
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    // The border box, so padding passed through `style` sits inside the line.
-    const ro = new ResizeObserver(() => {
-      setSize({ w: Math.round(el.offsetWidth), h: Math.round(el.offsetHeight) });
-    });
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-
-  useEffect(() => {
-    const svg = svgRef.current;
-    if (!svg || size.w === 0 || size.h === 0) return;
-    while (svg.firstChild) svg.removeChild(svg.firstChild);
-    const rc = sketchSvg(svg);
-    const inset = strokes[weight] + 1;
-    const x = inset;
-    const y = inset;
-    const w = size.w - inset * 2;
-    const h = size.h - inset * 2;
-    const line = {
-      roughness: roughness.surface,
-      stroke: TONES[tone],
-      strokeWidth: strokes[weight],
-      strokeLineDash: dashed ? [8, 6] : undefined,
-      fill: "none",
-    };
-    const solid = { roughness: roughness.surface, fill, fillStyle: "solid" as const, stroke: "none", strokeWidth: 0 };
-    const draw = (opts: typeof line | typeof solid) => {
-      if (shape === "circle") return rc.ellipse(size.w / 2, size.h / 2, w, h, opts);
-      if (shape === "rect") return rc.rectangle(x, y, w, h, opts);
-      const r = shape === "pill" ? Math.min(w, h) / 2 : radius;
-      return rc.path(roundedRect(x, y, w, h, r), opts);
-    };
-    if (fill) svg.appendChild(draw(solid));
-    svg.appendChild(draw(line));
-  }, [size.w, size.h, shape, radius, fill, dashed, weight, tone]);
+/* @__PURE__ */
+export const SketchOutline = forwardRef<HTMLElement, SketchOutlineProps>(function SketchOutline(
+  { shape = "rect", radius = 24, fill, dashed, weight = "surface", tone = "ink", as: Tag = "div", style, children, ...rest },
+  ref,
+) {
+  const { boxRef, svgProps } = useSketchBox<HTMLElement>(
+    (rc, { w: bw, h: bh }) => {
+      const inset = strokes[weight] + 1;
+      const x = inset;
+      const y = inset;
+      const w = bw - inset * 2;
+      const h = bh - inset * 2;
+      const line = {
+        roughness: roughness.surface,
+        stroke: TONES[tone],
+        strokeWidth: strokes[weight],
+        strokeLineDash: dashed ? [8, 6] : undefined,
+        fill: "none",
+      };
+      const solid = { roughness: roughness.surface, fill, fillStyle: "solid" as const, stroke: "none", strokeWidth: 0 };
+      const draw = (opts: typeof line | typeof solid) => {
+        if (shape === "circle") return rc.ellipse(bw / 2, bh / 2, w, h, opts);
+        if (shape === "rect") return rc.rectangle(x, y, w, h, opts);
+        const r = shape === "pill" ? Math.min(w, h) / 2 : radius;
+        return rc.path(roundedRect(x, y, w, h, r), opts);
+      };
+      return [fill ? draw(solid) : null, draw(line)];
+    },
+    [shape, radius, fill, dashed, weight, tone],
+  );
+  const setRef = useMemo(() => mergeRefs(boxRef, ref), [boxRef, ref]);
 
   const hostStyle: CSSProperties = {
     position: "relative",
@@ -124,16 +101,9 @@ export const SketchOutline = ({
   };
 
   return (
-    <Tag ref={ref} {...rest} style={hostStyle}>
-      <svg
-        ref={svgRef}
-        aria-hidden="true"
-        focusable="false"
-        width={size.w || 0}
-        height={size.h || 0}
-        style={{ position: "absolute", top: 0, left: 0, zIndex: -1, pointerEvents: "none", overflow: "visible" }}
-      />
+    <Tag ref={setRef} data-shape={shape} {...rest} style={hostStyle}>
+      <svg {...svgProps} style={{ ...svgProps.style, zIndex: -1 }} />
       {children}
     </Tag>
   );
-};
+});

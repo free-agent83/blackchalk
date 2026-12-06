@@ -1,6 +1,14 @@
 export { SketchButton } from "./SketchButton";
 export type { ButtonVariant, SketchButtonVariant, SketchButtonSize, SketchButtonProps } from "./SketchButton";
-export { SketchCard } from "./SketchCard";
+export {
+  SketchCard,
+  SketchCardHeader,
+  SketchCardTitle,
+  SketchCardDescription,
+  SketchCardContent,
+  SketchCardFooter,
+} from "./SketchCard";
+export type { SketchCardProps, SketchCardPartProps, SketchCardTitleProps } from "./SketchCard";
 export { SketchInput } from "./SketchInput";
 export type { SketchInputProps, SketchInputSize } from "./SketchInput";
 export { SketchTextarea } from "./SketchTextarea";
@@ -11,23 +19,29 @@ export { SketchToggle } from "./SketchToggle";
 export type { SketchToggleProps, SketchToggleSize } from "./SketchToggle";
 export { SketchSelect } from "./SketchSelect";
 export { SketchDivider } from "./SketchDivider";
+export type { SketchDividerProps } from "./SketchDivider";
 export { SketchVerticalDivider } from "./SketchVerticalDivider";
+export type { SketchVerticalDividerProps } from "./SketchVerticalDivider";
 export { SketchProgress } from "./SketchProgress";
+export type { SketchProgressProps, SketchProgressSize } from "./SketchProgress";
 export { SketchSlider } from "./SketchSlider";
 export { SketchRangeSlider } from "./SketchRangeSlider";
 export { SketchSpinner } from "./SketchSpinner";
+export type { SketchSpinnerProps } from "./SketchSpinner";
 export { SketchSearchInput } from "./SketchSearchInput";
 export type { SketchSearchInputProps, SketchSearchInputSize } from "./SketchSearchInput";
 export { SketchDialog } from "./SketchDialog";
 export type { SketchDialogProps } from "./SketchDialog";
 export { SketchShape } from "./SketchShape";
+export type { SketchShapeProps } from "./SketchShape";
 export { SketchOutline } from "./SketchOutline";
-export type { SketchOutlineShape } from "./SketchOutline";
+export type { SketchOutlineShape, SketchOutlineProps } from "./SketchOutline";
 export { SketchText } from "./SketchText";
-export type { SketchTextVariant, SketchTextSize } from "./SketchText";
+export type { SketchTextVariant, SketchTextSize, SketchTextProps } from "./SketchText";
 export { SketchTab } from "./SketchTab";
 export type { SketchTabProps } from "./SketchTab";
 export { SketchIcon } from "./SketchIcon";
-export type { IconName } from "./SketchIcon";
+export type { IconName, SketchIconProps } from "./SketchIcon";
 export { ICON_NAMES, ICON_PATHS } from "./icon-paths";
 export { SketchPaper } from "./SketchPaper";
+export type { SketchPaperProps } from "./SketchPaper";

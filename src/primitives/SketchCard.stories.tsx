@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { SketchCard } from "./SketchCard";
 import { colors, space, typography } from "../tokens";
+import { SketchCardHeader, SketchCardTitle, SketchCardDescription, SketchCardContent, SketchCardFooter } from "./SketchCard";
+import { SketchButton } from "./SketchButton";
 
 const meta: Meta<typeof SketchCard> = {
   title: "Primitives/SketchCard (de-wire target)",
@@ -46,5 +48,31 @@ export const Inverted: Story = {
         <div style={{ fontSize: typography.size.sm, color: colors.muted, marginTop: space[1] }}>Avg Temp</div>
       </SketchCard>
     </div>
+  ),
+};
+
+/** The parts: header (title and description), content and footer. */
+export const Parts: Story = {
+  render: () => (
+    <SketchCard style={{ width: 340 }}>
+      <SketchCardHeader>
+        <SketchCardTitle>Team plan</SketchCardTitle>
+        <SketchCardDescription>Billed monthly, cancel any time.</SketchCardDescription>
+      </SketchCardHeader>
+      <SketchCardContent>Ten seats, shared projects and priority support.</SketchCardContent>
+      <SketchCardFooter>
+        <SketchButton variant="tertiary">Compare</SketchButton>
+        <SketchButton variant="primary">Upgrade</SketchButton>
+      </SketchCardFooter>
+    </SketchCard>
+  ),
+};
+
+/** `as` changes the element: here the card is a `<section>`. */
+export const AsSection: Story = {
+  render: () => (
+    <SketchCard as="section" aria-label="Notes" style={{ width: 280 }}>
+      Rendered as a section.
+    </SketchCard>
   ),
 };

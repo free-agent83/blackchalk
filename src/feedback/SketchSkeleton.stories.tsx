@@ -17,3 +17,15 @@ export const Paragraph: Story = {
 export const Block: Story = {
   render: () => <SketchSkeleton width={200} height={120} />,
 };
+
+export const Shapes: Story = {
+  render: () => (
+    <div style={{ display: "flex", gap: 16, alignItems: "flex-start", width: 420 }}>
+      <SketchSkeleton shape="circle" width={48} />
+      <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 12 }}>
+        <SketchSkeleton lines={3} />
+        <SketchSkeleton shape="rect" height={80} />
+      </div>
+    </div>
+  ),
+};

@@ -1,26 +1,36 @@
 /**
  * Vertical wrapper that inserts a divider between each child; intended to hold SketchListItems.
+ * A `role="list"` that forwards its ref and passes native props through (`docs/contract.md`).
  * Not for columnar, tabular data, use SketchTable instead.
- * Takes only `children`; a divider is placed between each item but not after the last.
+ * A divider is placed between each item but not after the last.
  */
-import { Children, type ReactNode } from "react";
-import { SketchDivider } from "../primitives";
+import { Children, forwardRef, type ComponentPropsWithoutRef, type ReactNode } from "react";
+import { SketchDivider } from "../primitives/SketchDivider";
 
-interface SketchListProps {
-  children: ReactNode;
+export interface SketchListProps extends ComponentPropsWithoutRef<"div"> {
+  children?: ReactNode;
 }
 
-export const SketchList = ({ children }: SketchListProps) => {
+/* @__PURE__ */
+export const SketchList = forwardRef<HTMLDivElement, SketchListProps>(function SketchList(
+  { children, style, ...rest },
+  ref,
+) {
   const items = Children.toArray(children);
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", fontFamily: "inherit" }}>
+    <div
+      ref={ref}
+      role="list"
+      {...rest}
+      style={{ display: "flex", flexDirection: "column", fontFamily: "inherit", ...style }}
+    >
       {items.map((child, i) => (
-        <div key={i}>
+        <div key={i} role="listitem">
           {child}
-          {i < items.length - 1 && <SketchDivider style={{ margin: 0 }} />}
+          {i < items.length - 1 && <SketchDivider decorative style={{ margin: 0 }} />}
         </div>
       ))}
     </div>
   );
-};
+});

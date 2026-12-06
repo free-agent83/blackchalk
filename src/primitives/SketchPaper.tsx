@@ -1,23 +1,25 @@
-import type { ReactNode, CSSProperties } from "react";
-
-interface SketchPaperProps {
-  children?: ReactNode;
-  className?: string;
-  style?: CSSProperties;
-}
-
 /**
  * Dotted-grid paper texture. Apply to the element that scrolls page content
  * so that background-attachment:local keeps dots in sync with the scroll.
- * Fills its container — give the parent explicit height/flex.
+ * Fills its container, so give the parent explicit height/flex. Forwards its ref and passes native
+ * props through (`docs/contract.md`).
+ * Not for a bordered content panel, use SketchCard.
  */
-export const SketchPaper = ({ children, className, style }: SketchPaperProps) => {
+import { forwardRef, type ComponentPropsWithoutRef } from "react";
+
+export type SketchPaperProps = ComponentPropsWithoutRef<"div">;
+
+/* @__PURE__ */
+export const SketchPaper = forwardRef<HTMLDivElement, SketchPaperProps>(function SketchPaper(
+  { className, style, ...rest },
+  ref,
+) {
   return (
     <div
+      ref={ref}
+      {...rest}
       className={["sketch-paper", className].filter(Boolean).join(" ")}
       style={{ width: "100%", height: "100%", ...style }}
-    >
-      {children}
-    </div>
+    />
   );
-};
+});

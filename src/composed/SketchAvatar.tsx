@@ -1,61 +1,173 @@
 /**
- * Circular initials placeholder for identity, with a rough.js circle border.
+ * A person or thing's identity as a circle with a rough.js border: the `src` image when it loads,
+ * otherwise up to two initials (from `initials`, or taken from `name`). Follows the component
+ * contract (`docs/contract.md`): forwards its ref, passes native props through, takes `size`
+ * ("sm", "md", "lg" or a pixel number, default 40) and is a named image (`role="img"`).
+ * `SketchAvatarGroup` overlaps a row of avatars and folds the rest into a "+N" avatar.
  * Not for status or tags, use SketchBadge instead.
- * Renders up to two letters from the required `initials` prop, upper-cased; `size` controls the circle diameter.
  */
-import { useEffect, useRef } from "react";
-import { sketchSvg } from "../_rough/sketchSvg";
+import {
+  Children,
+  cloneElement,
+  forwardRef,
+  isValidElement,
+  useEffect,
+  useMemo,
+  useState,
+  type ComponentPropsWithoutRef,
+  type ReactElement,
+  type ReactNode,
+} from "react";
+import { useSketchBox, mergeRefs } from "../_rough/useSketchBox";
 import { colors, fills, strokes, roughness } from "../tokens";
 
-interface SketchAvatarProps {
-  initials: string;
-  size?: number;
+export type SketchAvatarSize = "sm" | "md" | "lg" | number;
+
+const PX = { sm: 28, md: 40, lg: 56 } as const;
+const px = (size: SketchAvatarSize) => (typeof size === "number" ? size : PX[size]);
+
+export interface SketchAvatarProps extends Omit<ComponentPropsWithoutRef<"span">, "children"> {
+  /** An image. When it fails to load, the initials show instead. */
+  src?: string;
+  /** The image's alternative text, and the avatar's accessible name. Defaults to `name`, then the initials. */
+  alt?: string;
+  /** Up to two letters, upper-cased. */
+  initials?: string;
+  /** A full name; its first and last initials are used when `initials` is not given. */
+  name?: string;
+  /** "sm" 28, "md" 40, "lg" 56, or a pixel number. Default 40. */
+  size?: SketchAvatarSize;
+  /** Shown in place of the initials, as is (the "+N" of a group). */
+  children?: ReactNode;
 }
 
-export const SketchAvatar = ({ initials, size = 40 }: SketchAvatarProps) => {
-  const svgRef = useRef<SVGSVGElement>(null);
+function initialsOf(name: string) {
+  const words = name.trim().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return "";
+  return words.length === 1 ? words[0][0] : words[0][0] + words[words.length - 1][0];
+}
 
-  useEffect(() => {
-    const svg = svgRef.current;
-    if (!svg) return;
+/* @__PURE__ */
+export const SketchAvatar = forwardRef<HTMLSpanElement, SketchAvatarProps>(function SketchAvatar(
+  { src, alt, initials, name, size = "md", children, style, ...rest },
+  ref,
+) {
+  const d = px(size);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => setFailed(false), [src]);
 
-    // Clear previous drawings
-    const existing = svg.querySelectorAll("g");
-    existing.forEach((g) => g.remove());
+  const { boxRef, svgProps } = useSketchBox<HTMLSpanElement>(
+    (rc, { w, h }) => [
+      rc.circle(w / 2, h / 2, Math.min(w, h) - 4, {
+        stroke: colors.border,
+        strokeWidth: strokes.surface,
+        fill: fills.faint,
+        fillStyle: "solid",
+        roughness: roughness.interactive,
+      }),
+    ],
+    [],
+  );
+  const setRef = useMemo(() => mergeRefs(boxRef, ref), [boxRef, ref]);
 
-    const rc = sketchSvg(svg);
-    const circle = rc.circle(size / 2, size / 2, size - 4, {
-      stroke: colors.border,
-      strokeWidth: strokes.surface,
-      fill: fills.faint,
-      fillStyle: "solid",
-      roughness: roughness.interactive,
-    });
-    svg.insertBefore(circle, svg.firstChild);
-  }, [size]);
+  const letters = (initials ?? (name ? initialsOf(name) : "")).slice(0, 2).toUpperCase();
+  const label = alt ?? name ?? (children === undefined ? letters : undefined);
+  const showImage = !!src && !failed;
 
   return (
-    <svg
-      ref={svgRef}
-      width={size}
-      height={size}
-      style={{ display: "inline-block", verticalAlign: "middle" }}
+    <span
+      ref={setRef}
+      role="img"
+      aria-label={label}
+      data-size={typeof size === "string" ? size : undefined}
+      data-state={showImage ? "image" : "fallback"}
+      {...rest}
+      style={{
+        position: "relative",
+        display: "inline-flex",
+        alignItems: "center",
+        justifyContent: "center",
+        flexShrink: 0,
+        width: d,
+        height: d,
+        verticalAlign: "middle",
+        fontFamily: "inherit",
+        fontSize: d * 0.38,
+        fontWeight: 700,
+        color: colors.fg,
+        userSelect: "none",
+        ...style,
+      }}
     >
-      <text
-        x="50%"
-        y="50%"
-        dominantBaseline="central"
-        textAnchor="middle"
-        style={{
-          fontSize: size * 0.38,
-          fontFamily: "inherit",
-          fontWeight: 700,
-          fill: colors.fg,
-          userSelect: "none",
-        }}
-      >
-        {initials.slice(0, 2).toUpperCase()}
-      </text>
-    </svg>
+      <svg {...svgProps} />
+      {showImage ? (
+        <img
+          src={src}
+          alt=""
+          onError={() => setFailed(true)}
+          style={{
+            position: "relative",
+            width: d - 8,
+            height: d - 8,
+            objectFit: "cover",
+            borderRadius: "50%",
+            display: "block",
+          }}
+        />
+      ) : (
+        <span aria-hidden="true" style={{ position: "relative" }}>
+          {children ?? letters}
+        </span>
+      )}
+    </span>
   );
-};
+});
+
+export interface SketchAvatarGroupProps extends ComponentPropsWithoutRef<"div"> {
+  /** Show at most this many avatars; the rest fold into a "+N" avatar. Default: all. */
+  max?: number;
+  /** Size given to every avatar in the group. Default "md". */
+  size?: SketchAvatarSize;
+  children?: ReactNode;
+}
+
+/** A row of overlapping avatars, with a "+N" avatar for those past `max`. */
+/* @__PURE__ */
+export const SketchAvatarGroup = forwardRef<HTMLDivElement, SketchAvatarGroupProps>(function SketchAvatarGroup(
+  { max, size = "md", children, style, ...rest },
+  ref,
+) {
+  const all = Children.toArray(children).filter(isValidElement) as ReactElement<SketchAvatarProps>[];
+  const shown = max !== undefined && all.length > max ? all.slice(0, Math.max(0, max)) : all;
+  const hidden = all.length - shown.length;
+  const overlap = -Math.round(px(size) * 0.25);
+
+  const wrap = (node: ReactNode, key: string | number, first: boolean) => (
+    // The paper-coloured backing keeps an avatar's wash from showing the one beneath it.
+    <span
+      key={key}
+      style={{ display: "inline-flex", marginLeft: first ? 0 : overlap, background: colors.bg, borderRadius: "50%" }}
+    >
+      {node}
+    </span>
+  );
+
+  return (
+    <div
+      ref={ref}
+      role="group"
+      {...rest}
+      style={{ display: "inline-flex", alignItems: "center", ...style }}
+    >
+      {shown.map((child, i) => wrap(cloneElement(child, { size: child.props.size ?? size }), child.key ?? i, i === 0))}
+      {hidden > 0 &&
+        wrap(
+          <SketchAvatar size={size} aria-label={`${hidden} more`}>
+            +{hidden}
+          </SketchAvatar>,
+          "more",
+          shown.length === 0,
+        )}
+    </div>
+  );
+});
