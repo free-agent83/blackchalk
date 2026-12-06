@@ -57,9 +57,11 @@ focus indicator is a **rough.js hand-drawn halo**, in `src/_focus/`:
   2. **CSS mode** (native/link-like controls): omit `visible`; wrap the focusable
      in `.sketch-kb-focus`. `sketch.css` reveals the halo via `:focus-visible`
      (and `:has(:focus-visible)` for wrapped native `<input>`/`<textarea>`).
-- **Overlays** use **`useDialogA11y(panelRef, open, onClose)`**: scroll-lock, move
-  focus into panel, **trap Tab/Shift+Tab**, **Escape closes**, **restore focus** on
-  close. Panel must be `tabIndex={-1}`.
+- **Overlays** (dialog, modal, drawer) run on a Radix Dialog through
+  `src/_behaviour/SketchDialogLayer.tsx`: scroll-lock, focus moves into the panel,
+  **Tab/Shift+Tab trapped**, **Escape closes**, **focus restored** on close. Name the panel
+  with a `SketchModalTitle` (or `aria-label`), describe it with `SketchModalDescription`.
+  Menus and tooltips run on Radix too (`SketchDropdownMenu`, `SketchTooltip`).
 
 axe verifies focus is programmatically SET; only the **vision-judge** verifies it's
 SEEN. Never use a CSS ring/shadow/outline as the visible cue.
@@ -74,7 +76,7 @@ SEEN. Never use a CSS ring/shadow/outline as the visible cue.
 | Tabs / TabBar | `role="tablist"`+`aria-label`; tab `role="tab"`, `aria-selected`, `aria-controls`, **roving `tabIndex` (0 active / -1 rest)**; panel `role="tabpanel"`, `aria-labelledby`, `tabIndex=0` | Arrow Left/Right wraps |
 | Select / Dropdown / Combobox | `role="combobox"`/`listbox`+`option`, `aria-expanded`, `aria-activedescendant` | Enter/Space open, Arrows navigate, Esc close |
 | Slider / RangeInput | `role="slider"`, `aria-valuemin/max/now`, `tabIndex=0` | Arrows ± step, Home/End |
-| Modal / Drawer / Dialog | `role="dialog"` + `aria-modal`, labelled by title; `useDialogA11y` | Tab trapped, Esc closes |
+| Modal / Drawer / Dialog | `role="dialog"` + `aria-modal`, labelled by title (Radix Dialog) | Tab trapped, Esc closes |
 | Tooltip | `role="tooltip"`, trigger `aria-describedby` | Esc dismiss; focus + hover both reveal |
 | Accordion | header `<button>` + `aria-expanded`+`aria-controls`; collapsed panel `inert` | Enter/Space toggle |
 | Pagination / Stepper | `aria-current` on active page/step | links/buttons native |

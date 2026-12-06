@@ -5,7 +5,8 @@ export { SketchNavBar } from "./SketchNavBar";
 export type { SketchNavBarProps } from "./SketchNavBar";
 export { SketchTabs, SketchTabsList, SketchTabsContent } from "./SketchTabs";
 export type { SketchTabsProps, SketchTabItem, SketchTabsOrientation, SketchTabsListProps, SketchTabsContentProps } from "./SketchTabs";
-export { SketchModal } from "./SketchModal";
+export { SketchModal, SketchModalTitle, SketchModalDescription, SketchModalClose } from "./SketchModal";
+export type { SketchModalProps, SketchModalTitleProps, SketchModalDescriptionProps } from "./SketchModal";
 export { SketchFormField } from "./SketchFormField";
 export type { SketchFormFieldProps } from "./SketchFormField";
 export { SketchForm } from "./SketchForm";
@@ -14,8 +15,38 @@ export { SketchList } from "./SketchList";
 export { SketchListItem } from "./SketchListItem";
 export { SketchBadge } from "./SketchBadge";
 export { SketchAvatar } from "./SketchAvatar";
-export { SketchTooltip } from "./SketchTooltip";
+export { SketchTooltip, SketchTooltipProvider } from "./SketchTooltip";
+export type { SketchTooltipProps, SketchTooltipProviderProps } from "./SketchTooltip";
 export { SketchDropdown } from "./SketchDropdown";
+export type { SketchDropdownProps } from "./SketchDropdown";
+export {
+  SketchDropdownMenu,
+  SketchDropdownMenuTrigger,
+  SketchDropdownMenuContent,
+  SketchDropdownMenuItem,
+  SketchDropdownMenuCheckboxItem,
+  SketchDropdownMenuRadioGroup,
+  SketchDropdownMenuRadioItem,
+  SketchDropdownMenuLabel,
+  SketchDropdownMenuSeparator,
+  SketchDropdownMenuSub,
+  SketchDropdownMenuSubTrigger,
+  SketchDropdownMenuSubContent,
+} from "./SketchDropdownMenu";
+export type {
+  SketchDropdownMenuProps,
+  SketchDropdownMenuTriggerProps,
+  SketchDropdownMenuContentProps,
+  SketchDropdownMenuItemProps,
+  SketchDropdownMenuCheckboxItemProps,
+  SketchDropdownMenuRadioGroupProps,
+  SketchDropdownMenuRadioItemProps,
+  SketchDropdownMenuLabelProps,
+  SketchDropdownMenuSeparatorProps,
+  SketchDropdownMenuSubProps,
+  SketchDropdownMenuSubTriggerProps,
+  SketchDropdownMenuSubContentProps,
+} from "./SketchDropdownMenu";
 export { SketchPagination } from "./SketchPagination";
 export type { SketchPaginationProps, SketchPaginationSize } from "./SketchPagination";
 export { SketchBreadcrumb } from "./SketchBreadcrumb";
@@ -33,7 +64,8 @@ export { SketchAccordion } from "./SketchAccordion";
 export type { SketchAccordionItem, SketchAccordionProps, SketchAccordionSingleProps, SketchAccordionMultipleProps, SketchAccordionSize } from "./SketchAccordion";
 export { SketchRadioGroup } from "./SketchRadioGroup";
 export type { SketchRadioOption, SketchRadioGroupProps, SketchRadioGroupSize } from "./SketchRadioGroup";
-export { SketchDrawer } from "./SketchDrawer";
+export { SketchDrawer, SketchDrawerTitle, SketchDrawerDescription, SketchDrawerClose } from "./SketchDrawer";
+export type { SketchDrawerProps, SketchDrawerSide } from "./SketchDrawer";
 export { SketchTabBar } from "./SketchTabBar";
 export type { SketchTabBarItem, SketchTabBarProps } from "./SketchTabBar";
 export type { SketchLinkable } from "../_util/link";

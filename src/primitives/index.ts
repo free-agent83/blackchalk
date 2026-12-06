@@ -19,6 +19,7 @@ export { SketchSpinner } from "./SketchSpinner";
 export { SketchSearchInput } from "./SketchSearchInput";
 export type { SketchSearchInputProps, SketchSearchInputSize } from "./SketchSearchInput";
 export { SketchDialog } from "./SketchDialog";
+export type { SketchDialogProps } from "./SketchDialog";
 export { SketchShape } from "./SketchShape";
 export { SketchOutline } from "./SketchOutline";
 export type { SketchOutlineShape } from "./SketchOutline";
