@@ -16,3 +16,4 @@ export * as Collapsible from "@radix-ui/react-collapsible";
 export * as ToggleGroup from "@radix-ui/react-toggle-group";
 export * as Menubar from "@radix-ui/react-menubar";
 export * as NavigationMenu from "@radix-ui/react-navigation-menu";
+export * as ScrollArea from "@radix-ui/react-scroll-area";
