@@ -1,272 +1,176 @@
-import { useRef, useEffect, useState, type ReactNode, type MouseEventHandler } from "react";
-import { sketchSvg } from "../_rough/sketchSvg";
-import { colors, fills, strokes, roughness, space, typography } from "../tokens";
+/**
+ * A clickable action, drawn: `primary` is a solid inked box, `secondary` an outlined one with a
+ * faint wash, `tertiary` the label alone. The worked example of the component contract
+ * (`docs/contract.md`): it forwards its ref, passes every native prop through, defaults to
+ * `type="button"`, takes `size` (sm, md, lg) from the control tokens and shows its state as
+ * data attributes.
+ * Not for a link styled as plain text (use an `<a>`); `as="a"` with an `href` gives a link
+ * that looks like a button. Not for a row of buttons (wrap them in SketchButtonGroup).
+ */
+import {
+  forwardRef,
+  useMemo,
+  type ComponentPropsWithoutRef,
+  type ElementType,
+  type MouseEvent,
+  type ReactNode,
+} from "react";
+import { useSketchBox, mergeRefs } from "../_rough/useSketchBox";
+import { colors, control, fills, strokes, roughness, space, type SketchControlSize } from "../tokens";
 import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
+import { SketchSpinner } from "./SketchSpinner";
 
 export type ButtonVariant = "primary" | "secondary" | "tertiary";
+export type SketchButtonVariant = ButtonVariant;
+export type SketchButtonSize = SketchControlSize;
 
-interface SketchButtonProps {
-  children?: ReactNode;
+export interface SketchButtonProps extends ComponentPropsWithoutRef<"button"> {
+  /** `primary` solid ink, `secondary` (default) outlined, `tertiary` text only. */
   variant?: ButtonVariant;
-  disabled?: boolean;
-  onClick?: MouseEventHandler<HTMLElement>;
-  className?: string;
-  style?: React.CSSProperties;
-  /** Override the default fills.faint background (e.g. pagination active page) */
+  /** Default "md". Compact density (`data-density="compact"`) steps every size down. */
+  size?: SketchButtonSize;
+  /** Render as another element, e.g. `"a"` with an `href` for a link that looks like a button. */
+  as?: ElementType;
+  /** For `as="a"`. */
+  href?: string;
+  target?: string;
+  rel?: string;
+  /** Busy: shows a small spinner, sets `aria-busy` and blocks clicks. */
+  loading?: boolean;
+  /** Shown before the label, e.g. `<SketchIcon name="plus" size={16} />`. */
+  startIcon?: ReactNode;
+  /** Shown after the label. */
+  endIcon?: ReactNode;
+  /** Override the secondary variant's wash, e.g. `fills.mid` for a selected page. */
   fill?: string;
-  /** Accessible name — required for icon-only buttons. */
-  "aria-label"?: string;
-  /** e.g. "page" for the active pagination button. */
-  "aria-current"?: React.AriaAttributes["aria-current"];
+  children?: ReactNode;
 }
 
-type VariantProps = Pick<
-  SketchButtonProps,
-  "children" | "disabled" | "onClick" | "className" | "style" | "fill" | "aria-label" | "aria-current"
->;
+const SPINNER = { sm: 14, md: 18, lg: 20 } as const;
 
-// ---------------------------------------------------------------------------
-// Primary — rough.js solid fill on a real <button> for full a11y
-// ---------------------------------------------------------------------------
-function PrimaryButton({
-  children,
-  disabled,
-  onClick,
-  className,
-  style,
-  "aria-label": ariaLabel,
-  "aria-current": ariaCurrent,
-}: VariantProps) {
-  const containerRef = useRef<HTMLButtonElement>(null);
-  const svgRef = useRef<SVGSVGElement>(null);
-  const [size, setSize] = useState({ w: 0, h: 0 });
+/* @__PURE__ */
+export const SketchButton = forwardRef<HTMLElement, SketchButtonProps>(function SketchButton(
+  {
+    variant = "secondary",
+    size = "md",
+    as,
+    type,
+    disabled,
+    loading = false,
+    startIcon,
+    endIcon,
+    fill,
+    className,
+    style,
+    onClick,
+    children,
+    ...rest
+  },
+  ref,
+) {
+  const Tag: ElementType = as ?? "button";
+  const isButton = Tag === "button";
+  const inert = disabled || loading;
+  const drawn = variant !== "tertiary";
 
-  useEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
-    const ro = new ResizeObserver(([entry]) => {
-      const { width, height } = entry.contentRect;
-      setSize({ w: Math.round(width), h: Math.round(height) });
-    });
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-
-  useEffect(() => {
-    const svg = svgRef.current;
-    if (!svg || size.w === 0 || size.h === 0) return;
-    svg.innerHTML = "";
-    const rc = sketchSvg(svg);
-    const fillRect = rc.rectangle(2, 2, size.w - 4, size.h - 4, {
-      roughness: roughness.interactive,
-      fill: fills.strong,
-      fillStyle: "solid",
-      stroke: "none",
-      strokeWidth: 0,
-    });
-    svg.appendChild(fillRect);
-    const outline = rc.rectangle(2, 2, size.w - 4, size.h - 4, {
-      roughness: roughness.interactive,
-      fill: "none",
-      stroke: colors.fg,
-      strokeWidth: strokes.interactive,
-    });
-    svg.appendChild(outline);
-  }, [size.w, size.h]);
-
-  return (
-    // eslint-disable-next-line no-restricted-syntax
-    <button
-      ref={containerRef}
-      disabled={disabled}
-      onClick={onClick as MouseEventHandler<HTMLButtonElement>}
-      aria-label={ariaLabel}
-      aria-current={ariaCurrent}
-      className={`sketch-interactive sketch-btn-primary sketch-kb-focus${className ? ` ${className}` : ""}`}
-      style={{
-        position: "relative",
-        cursor: disabled ? "default" : "pointer",
-        border: "none",
-        background: "none",
-        padding: 0,
-        fontFamily: "inherit",
-        fontSize: typography.size.xs,
-        ...style,
-      }}
-    >
-      <svg
-        ref={svgRef}
-        width={size.w || 0}
-        height={size.h || 0}
-        style={{ position: "absolute", top: 0, left: 0, pointerEvents: "none" }}
-      />
-      {!disabled && <SketchFocusHalo overhang={3} />}
-      <div
-        style={{
-          position: "relative",
-          padding: `${space[2.5]} ${space[4]}`,
-          textTransform: "uppercase",
-          color: colors.bg,
-          fontWeight: 700,
-          textAlign: "center",
-          userSelect: "none",
-          whiteSpace: "nowrap",
-          opacity: disabled ? 0.45 : 1,
-        }}
-      >
-        {children}
-      </div>
-    </button>
+  const { boxRef, svgProps } = useSketchBox<HTMLElement>(
+    (rc, { w, h }) => {
+      if (!drawn) return null;
+      const box = (opts: object) => rc.rectangle(2, 2, w - 4, h - 4, { roughness: roughness.interactive, ...opts });
+      const wash = variant === "primary" ? fills.strong : (fill ?? fills.faint);
+      return [
+        box({ fill: wash, fillStyle: "solid", stroke: "none", strokeWidth: 0 }),
+        box({
+          fill: "none",
+          stroke: variant === "secondary" && disabled ? colors.border : colors.fg,
+          strokeWidth: strokes.interactive,
+        }),
+      ];
+    },
+    [variant, fill, disabled, drawn],
   );
-}
+  const setRef = useMemo(() => mergeRefs(boxRef, ref), [boxRef, ref]);
 
-// ---------------------------------------------------------------------------
-// Secondary — rough.js hand-drawn outline + faint fill on a real <button>
-// ---------------------------------------------------------------------------
-function SecondaryButton({
-  children,
-  disabled,
-  onClick,
-  className,
-  style,
-  fill,
-  "aria-label": ariaLabel,
-  "aria-current": ariaCurrent,
-}: VariantProps) {
-  const containerRef = useRef<HTMLButtonElement>(null);
-  const svgRef = useRef<SVGSVGElement>(null);
-  const [size, setSize] = useState({ w: 0, h: 0 });
+  const handleClick = (e: MouseEvent<HTMLButtonElement>) => {
+    if (inert) {
+      e.preventDefault();
+      return;
+    }
+    onClick?.(e);
+  };
 
-  useEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
-    const ro = new ResizeObserver(([entry]) => {
-      const { width, height } = entry.contentRect;
-      setSize({ w: Math.round(width), h: Math.round(height) });
-    });
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-
-  useEffect(() => {
-    const svg = svgRef.current;
-    if (!svg || size.w === 0 || size.h === 0) return;
-    svg.innerHTML = "";
-    const rc = sketchSvg(svg);
-    svg.appendChild(rc.rectangle(2, 2, size.w - 4, size.h - 4, {
-      roughness: roughness.interactive,
-      fill: fill ?? fills.faint,
-      fillStyle: "solid",
-      stroke: "none",
-      strokeWidth: 0,
-    }));
-    svg.appendChild(rc.rectangle(2, 2, size.w - 4, size.h - 4, {
-      roughness: roughness.interactive,
-      fill: "none",
-      stroke: disabled ? colors.border : colors.fg,
-      strokeWidth: strokes.interactive,
-    }));
-  }, [size.w, size.h, fill, disabled]);
+  const sizing = control[size];
+  const classes = [
+    "sketch-interactive",
+    variant === "primary" && "sketch-btn-primary",
+    "sketch-kb-focus",
+    className,
+  ]
+    .filter(Boolean)
+    .join(" ");
 
   return (
-    // eslint-disable-next-line no-restricted-syntax
-    <button
-      ref={containerRef}
-      disabled={disabled}
-      onClick={onClick as MouseEventHandler<HTMLButtonElement>}
-      aria-label={ariaLabel}
-      aria-current={ariaCurrent}
-      className={`sketch-interactive sketch-kb-focus${className ? ` ${className}` : ""}`}
+    <Tag
+      ref={setRef}
+      {...(isButton ? { type: type ?? "button", disabled } : { "aria-disabled": disabled || undefined })}
+      {...rest}
+      onClick={handleClick}
+      aria-busy={loading || undefined}
+      data-variant={variant}
+      data-size={size}
+      data-disabled={disabled ? "" : undefined}
+      data-loading={loading ? "" : undefined}
+      className={classes}
       style={{
         position: "relative",
-        cursor: disabled ? "default" : "pointer",
+        display: "inline-flex",
+        alignItems: "center",
+        justifyContent: "center",
+        gap: space[2],
+        padding: `${sizing.paddingY} ${sizing.paddingX}`,
         border: "none",
         background: "none",
-        padding: 0,
+        cursor: inert ? "default" : "pointer",
         fontFamily: "inherit",
-        fontSize: typography.size.xs,
-        ...style,
-      }}
-    >
-      <svg
-        ref={svgRef}
-        width={size.w || 0}
-        height={size.h || 0}
-        style={{ position: "absolute", top: 0, left: 0, pointerEvents: "none" }}
-      />
-      {!disabled && <SketchFocusHalo overhang={3} />}
-      <div
-        style={{
-          position: "relative",
-          padding: `${space[2.5]} ${space[4]}`,
-          textTransform: "uppercase",
-          color: colors.fg,
-          fontWeight: 700,
-          textAlign: "center",
-          userSelect: "none",
-          whiteSpace: "nowrap",
-          opacity: disabled ? 0.45 : 1,
-        }}
-      >
-        {children}
-      </div>
-    </button>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// Tertiary — text only, no fill, no border
-// ---------------------------------------------------------------------------
-function TertiaryButton({
-  children,
-  disabled,
-  onClick,
-  className,
-  style,
-  "aria-label": ariaLabel,
-  "aria-current": ariaCurrent,
-}: VariantProps) {
-  return (
-    // eslint-disable-next-line no-restricted-syntax
-    <button
-      disabled={disabled}
-      onClick={onClick as MouseEventHandler<HTMLButtonElement>}
-      aria-label={ariaLabel}
-      aria-current={ariaCurrent}
-      className={`sketch-interactive sketch-kb-focus${className ? ` ${className}` : ""}`}
-      style={{
-        position: "relative",
-        cursor: disabled ? "default" : "pointer",
-        border: "none",
-        background: "none",
-        padding: `${space[2.5]} ${space[4]}`,
-        fontFamily: "inherit",
-        fontSize: typography.size.xs,
-        textTransform: "uppercase",
-        color: colors.fg,
+        fontSize: sizing.text,
         fontWeight: 700,
-        textAlign: "center",
-        userSelect: "none",
+        textTransform: "uppercase",
+        textDecoration: "none",
         whiteSpace: "nowrap",
-        ...(disabled ? { opacity: 0.45 } : {}),
+        userSelect: "none",
+        color: variant === "primary" ? colors.bg : colors.fg,
         ...style,
       }}
     >
-      {!disabled && <SketchFocusHalo overhang={2} />}
-      {children}
-    </button>
+      {drawn && <svg {...svgProps} />}
+      {!disabled && <SketchFocusHalo overhang={drawn ? 3 : 2} />}
+      {/* Content dims when disabled; the drawn box keeps its own disabled look. */}
+      <span
+        style={{
+          position: "relative",
+          display: "inline-flex",
+          alignItems: "center",
+          gap: space[2],
+          opacity: disabled ? 0.45 : 1,
+        }}
+      >
+        {loading ? (
+          // On the inked primary box the spinner draws in paper colour, not ink.
+          <span
+            aria-hidden="true"
+            style={{
+              display: "inline-flex",
+              ...(variant === "primary" ? ({ "--sketch-fg": colors.bg } as React.CSSProperties) : {}),
+            }}
+          >
+            <SketchSpinner size={SPINNER[size]} />
+          </span>
+        ) : (
+          startIcon
+        )}
+        {children}
+        {endIcon}
+      </span>
+    </Tag>
   );
-}
-
-// ---------------------------------------------------------------------------
-// Public API
-// ---------------------------------------------------------------------------
-export const SketchButton = ({
-  variant = "secondary",
-  ...props
-}: SketchButtonProps) => {
-  if (variant === "primary") return <PrimaryButton {...props} />;
-  if (variant === "tertiary") return <TertiaryButton {...props} />;
-  return <SecondaryButton {...props} />;
-};
-
+});

@@ -4,7 +4,8 @@
  * can read them. Components live in the main `blackchalk` entry, which is a
  * client module.
  */
-export { colors, fills, strokes, roughness, space, typography } from "./tokens";
+export { colors, fills, strokes, roughness, space, typography, control } from "./tokens";
+export type { SketchControlSize } from "./tokens";
 export type { SketchTheme, SketchFont, SketchTexture, SketchMode } from "./theme/contract";
 export { deriveTokens } from "./theme/contract";
 export { themeToCss } from "./theme/themeToCss";

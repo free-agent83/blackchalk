@@ -44,7 +44,7 @@ const block = (selector) => {
 
 // Tokens the stylesheet owns alone: the fonts (a host concern, deliberately absent
 // from themes) and the spacing and type scales (not part of a colour theme).
-const cssOnly = (name) => /^--sketch-font(-body)?$/.test(name) || /^--sketch-(space|text)-/.test(name);
+const cssOnly = (name) => /^--sketch-font(-body)?$/.test(name) || /^--sketch-(space|text|control)-/.test(name);
 const norm = (v) => v.replace(/\s+/g, "").toLowerCase();
 
 const problems = [];

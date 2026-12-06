@@ -77,6 +77,39 @@
   --sketch-text-4xl: 3.75rem; /* 60px */
   --sketch-text-5xl: 4.5rem; /* 72px */
   --sketch-text-6xl: 5.75rem; /* 92px: a hero headline on a wide screen */
+
+  /* Control sizes (sm / md / lg): label size and inner padding of a control's box.
+   * Read by the `control` token export. md is the size controls have always had. */
+  --sketch-control-sm-text: var(--sketch-text-2xs);
+  --sketch-control-sm-py: var(--sketch-space-1-5);
+  --sketch-control-sm-px: var(--sketch-space-3);
+  --sketch-control-md-text: var(--sketch-text-xs);
+  --sketch-control-md-py: var(--sketch-space-2-5);
+  --sketch-control-md-px: var(--sketch-space-4);
+  --sketch-control-lg-text: var(--sketch-text-sm);
+  --sketch-control-lg-py: var(--sketch-space-3);
+  --sketch-control-lg-px: var(--sketch-space-5);
+}
+
+/* Compact density, for dense desktop screens (tables, toolbars, admin). Set
+ * data-density="compact" on any ancestor. Spacing tightens to about three quarters and
+ * every control steps down; components need do nothing but read the tokens. */
+[data-density="compact"] {
+  --sketch-space-1: 3px;
+  --sketch-space-1-5: 4px;
+  --sketch-space-2: 6px;
+  --sketch-space-2-5: 8px;
+  --sketch-space-3: 9px;
+  --sketch-space-3-5: 10px;
+  --sketch-space-4: 12px;
+  --sketch-space-5: 15px;
+  --sketch-space-6: 18px;
+  --sketch-space-8: 24px;
+  --sketch-space-10: 30px;
+  --sketch-space-20: 60px;
+  --sketch-control-md-text: var(--sketch-text-2xs);
+  --sketch-control-lg-text: var(--sketch-text-xs);
+  font-size: var(--sketch-text-sm);
 }
 
 /* Dark mode — monochrome, white-based opacity so fills lift off the dark bg.

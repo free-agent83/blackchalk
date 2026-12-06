@@ -31,7 +31,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const STATIC_DIR = join(ROOT, "storybook-static");
 const AXE_PATH = join(ROOT, "node_modules", "axe-core", "axe.min.js");
 const REPORT_PATH = join(ROOT, "a11y-report.json");
-const CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+const CHROME = process.env.CHROME_PATH || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const THEMES = ["light", "dark"];
 
 const argv = process.argv.slice(2);

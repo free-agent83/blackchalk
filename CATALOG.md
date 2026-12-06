@@ -52,6 +52,7 @@ tokens rather than leaving it out; `AGENTS.md` rule 3 says how.
 | SketchModal | Centred overlay dialog portaled to `document.body`, controlled by `open`/`onClose`; closes on Escape or a backdrop click and traps focus. | SketchDialog for the lower-level shell, SketchDrawer for an edge-anchored panel instead of a centred one | container |
 | SketchDrawer | Slide-in side or bottom sheet over a dimmed backdrop, portaled and controlled by `open`/`onClose`. | SketchModal for a centred dialog instead of an edge-anchored panel | container |
 | SketchDropdown | Click-triggered menu anchored to any trigger element; opens and closes on click, outside click, Escape or ArrowDown. | SketchSelect for a native-style value select, SketchCombobox for a searchable select | yes |
+| SketchPopover | Floating content anchored to a trigger, built from parts (`SketchPopoverTrigger`, `SketchPopoverContent`, `SketchPopoverClose`, `SketchPopoverAnchor`): a mini form, a filter panel, details on demand. Flips and shifts to stay on screen; Escape or an outside click closes it and focus returns to the trigger. | SketchDropdown for a list of actions, SketchTooltip for a hover hint, SketchModal for a blocking task | yes |
 | SketchTooltip | Hover/focus-triggered floating text callout above its trigger child, linked via `aria-describedby`. | SketchAlert or SketchToast for a persistent or timed notification rather than a hover hint | display |
 
 ## Navigation

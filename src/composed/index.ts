@@ -31,3 +31,5 @@ export type { SketchTabBarItem } from "./SketchTabBar";
 export { SketchCombobox } from "./SketchCombobox";
 export type { SketchComboboxOption } from "./SketchCombobox";
 export { SketchDatePicker } from "./SketchDatePicker";
+export { SketchPopover, SketchPopoverTrigger, SketchPopoverAnchor, SketchPopoverContent, SketchPopoverClose } from "./SketchPopover";
+export type { SketchPopoverProps, SketchPopoverTriggerProps, SketchPopoverContentProps } from "./SketchPopover";

@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { SketchButton } from "./SketchButton";
 import { space } from "../tokens";
+import { SketchIcon } from "./SketchIcon";
 
 const meta: Meta<typeof SketchButton> = {
   title: "Primitives/SketchButton",
@@ -25,6 +26,66 @@ export const AllVariants: Story = {
       <SketchButton variant="primary">Primary</SketchButton>
       <SketchButton variant="secondary">Secondary</SketchButton>
       <SketchButton variant="tertiary">Tertiary</SketchButton>
+    </div>
+  ),
+};
+
+const row = { display: "flex", gap: space[4], alignItems: "center", flexWrap: "wrap" as const };
+
+export const Sizes: Story = {
+  render: () => (
+    <div style={{ display: "flex", flexDirection: "column", gap: space[4] }}>
+      {(["primary", "secondary", "tertiary"] as const).map((variant) => (
+        <div key={variant} style={row}>
+          <SketchButton variant={variant} size="sm">Small</SketchButton>
+          <SketchButton variant={variant} size="md">Medium</SketchButton>
+          <SketchButton variant={variant} size="lg">Large</SketchButton>
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+export const WithIcons: Story = {
+  render: () => (
+    <div style={row}>
+      <SketchButton variant="primary" startIcon={<SketchIcon name="plus" size={16} />}>New project</SketchButton>
+      <SketchButton endIcon={<SketchIcon name="chevron-right" size={16} />}>Next</SketchButton>
+    </div>
+  ),
+};
+
+export const Loading: Story = {
+  render: () => (
+    <div style={row}>
+      <SketchButton variant="primary" loading>Saving</SketchButton>
+      <SketchButton loading>Saving</SketchButton>
+    </div>
+  ),
+};
+
+export const AsLink: Story = {
+  render: () => (
+    <SketchButton as="a" href="#pricing" variant="primary">See pricing</SketchButton>
+  ),
+};
+
+/** Inside a form only the submit button submits; Cancel is `type="button"` by default. */
+export const InAForm: Story = {
+  render: () => (
+    <form onSubmit={(e) => { e.preventDefault(); alert("submitted"); }} style={row}>
+      <SketchButton>Cancel</SketchButton>
+      <SketchButton variant="primary" type="submit">Save</SketchButton>
+    </form>
+  ),
+};
+
+export const Compact: Story = {
+  render: () => (
+    <div data-density="compact" style={row}>
+      <SketchButton variant="primary">Save</SketchButton>
+      <SketchButton>Cancel</SketchButton>
+      <SketchButton size="sm">Small</SketchButton>
     </div>
   ),
 };

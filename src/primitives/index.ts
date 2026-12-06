@@ -1,5 +1,5 @@
 export { SketchButton } from "./SketchButton";
-export type { ButtonVariant } from "./SketchButton";
+export type { ButtonVariant, SketchButtonVariant, SketchButtonSize, SketchButtonProps } from "./SketchButton";
 export { SketchCard } from "./SketchCard";
 export { SketchInput } from "./SketchInput";
 export { SketchTextarea } from "./SketchTextarea";

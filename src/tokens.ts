@@ -129,3 +129,14 @@ export const typography = {
     label: "0.12em",
   },
 } as const;
+
+/** Control size tokens: the label size and inner padding of a control's box, for the
+ *  `size` prop ("sm" | "md" | "lg") every boxed control takes. Bound to
+ *  `--sketch-control-*`, which `data-density="compact"` steps down. */
+export const control = {
+  sm: { text: "var(--sketch-control-sm-text)", paddingY: "var(--sketch-control-sm-py)", paddingX: "var(--sketch-control-sm-px)" },
+  md: { text: "var(--sketch-control-md-text)", paddingY: "var(--sketch-control-md-py)", paddingX: "var(--sketch-control-md-px)" },
+  lg: { text: "var(--sketch-control-lg-text)", paddingY: "var(--sketch-control-lg-py)", paddingX: "var(--sketch-control-lg-px)" },
+} as const;
+
+export type SketchControlSize = keyof typeof control;

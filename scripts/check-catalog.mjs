@@ -7,7 +7,8 @@
  *
  * Reads the real export list of src/index.ts through the TypeScript compiler
  * (every value export named `Sketch*`, so types are ignored) and compares it with
- * the component names in the first column of CATALOG.md's tables. Fails, naming
+ * the component names in the first column of CATALOG.md's tables (plus a compound
+ * component's parts, named in backticks in its own row). Fails, naming
  * each name on the wrong side. Runs in `prepublishOnly`.
  */
 import ts from "typescript";
@@ -41,7 +42,11 @@ const catalog = await readFile(join(ROOT, "CATALOG.md"), "utf8");
 const listed = new Set();
 for (const line of catalog.split("\n")) {
   const m = line.match(/^\|\s*`?(Sketch\w+)`?\s*\|/);
-  if (m) listed.add(m[1]);
+  if (!m) continue;
+  listed.add(m[1]);
+  // A component built from parts lists them in its own row, in backticks:
+  // `SketchPopoverTrigger` in SketchPopover's row covers that part.
+  for (const p of line.matchAll(/`(Sketch\w+)`/g)) if (p[1].startsWith(m[1])) listed.add(p[1]);
 }
 
 const missing = [...exported].filter((n) => !listed.has(n)).sort();
