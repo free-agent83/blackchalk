@@ -4,8 +4,25 @@
     {
       "name": "storybook",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "storybook", "--", "--no-open", "--quiet"],
+      "runtimeArgs": [
+        "run",
+        "storybook",
+        "--",
+        "--no-open",
+        "--quiet"
+      ],
       "port": 6006
+    },
+    {
+      "name": "blackchalk-site",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "../blackchalk-site",
+        "run",
+        "dev"
+      ],
+      "port": 3000
     }
   ]
 }

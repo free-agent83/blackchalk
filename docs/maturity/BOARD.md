@@ -27,9 +27,30 @@ merged.
 | P2-G cleanup (orchestrator) | One controllable-state hook: fold `_util/useControllable`, `_behaviour/useOpenState` and `_forms/helpers` together; sidebar icons follow control size (16px reads small beside 24px labels) | merged |
 
 | P2-H agent docs (orchestrator, release gate) | Bring `AGENTS.md`, `skills/blackchalk/SKILL.md` and `README.md` up to the contract: value props (`onValueChange`…), sizes and compact density, compound parts, `toast()`, Radix inside, the commands (`npm test`, `check:boundaries`), and drop "no unit test runner". Add `check:agents` so the commands listed in `AGENTS.md` match `package.json` scripts and every component `AGENTS.md`/`SKILL.md` names is exported. | merged `7f37d92` |
-| P2-R release 0.6.0 | Changelog with the migration notes from `docs/contract.md`; owner approves the npm publish | draft ready (`release-0.6.0.md`), awaiting owner |
+| P2-R release 0.6.0 | Changelog with the migration notes from `docs/contract.md`; owner approves the npm publish | released 2026-12-06: npm 0.6.0, tag `v0.6.0`; site moved to 0.6.0 |
 
-## Phase 3+: see PLAN.md section 4. Tickets are cut when phase 2 lands.
+## Phase 3: the missing controls (workers, two at a time)
+
+Already landed in phase 2: Popover, Dropdown menu rebuild, Toast queue, Multi-select, Date field +
+range, generic Table. Each ticket follows `docs/contract.md`; every new component gets a story, a
+`CATALOG.md` row, a head comment, a `*.test.tsx`, and a clean `npm run a11y -- --only <names>`.
+Behaviour comes from Radix inside `src/_behaviour/` where Radix has the primitive.
+
+| Ticket | Components | Status |
+|---|---|---|
+| P3-A form controls | SketchLabel, SketchInputGroup (prefix/suffix/addon), SketchNumberInput (stepper), SketchOTPInput, SketchTimeField, SketchFileUpload (dropzone) | todo |
+| P3-B menus and overlays | SketchAlertDialog, SketchContextMenu, SketchMenubar, SketchHoverCard, SketchNavigationMenu | todo |
+| P3-C structure | SketchCollapsible, SketchToggleGroup (segmented), SketchKbd, SketchScrollArea, SketchResizable (panels) | todo |
+| P3-D command and data | SketchCommand (⌘K palette, in a dialog or inline), SketchTable v2: sortable columns, row selection, row actions, loading rows | todo |
+| P3-S site docs (orchestrator) | A page per exported component on blackchalk.design; props tables generated from the types so they can't drift | todo |
+
+## Phase 4: `blackchalk/ui` (PLAN.md section 4)
+
+| Ticket | What | Status |
+|---|---|---|
+| P4-A adapter | `blackchalk/ui`: shadcn component names and parts mapped onto the core; imports only the public core | todo |
+| P4-B second adapter spike (orchestrator) | A small MUI-shaped adapter over the same core, to prove the core stays agnostic | todo |
+| P4-C reference app | A Vite + shadcn app with three screens that flips to blackchalk by alias; both builds render | todo |
 
 ## Running rules
 
