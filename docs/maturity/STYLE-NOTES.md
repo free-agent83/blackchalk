@@ -39,3 +39,5 @@ needs the owner's OK first; *bug* is behaviour, not look; *decision* is the owne
 | SketchPhoneFrame | Looks retro (early iPhone); a white corner overlaps the rounded frame on every corner. | owner 13:51 | local | open |
 | Domain-specific components | E-commerce pieces, metric tile, notifications, settings layout: molecules that don't follow design-system norms. If deprecated, the consuming app needs a migration plan. | owner 9:17, 11:43, 12:00, 12:51 | decision | open |
 | Sample content | Diamond/jewellery copy in phone, outline and text stories and the site's text page. | owner 14:20 | — | done `cbca7bc` |
+| SketchTable (selected/hover rows) | Row highlight is a flat CSS fill with straight edges (see the "nothing straight" note). | orchestrator, 2026-12-06 | local | open |
+| SketchResizable | Only the first handle shows its grip; the second reads as a bare line. | orchestrator, 2026-12-06 | local | open |

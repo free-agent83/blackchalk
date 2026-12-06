@@ -40,8 +40,8 @@ Behaviour comes from Radix inside `src/_behaviour/` where Radix has the primitiv
 |---|---|---|
 | P3-A form controls | SketchLabel, SketchInputGroup (prefix/suffix/addon), SketchNumberInput (stepper), SketchOTPInput, SketchTimeField, SketchFileUpload (dropzone) | merged `2881106` |
 | P3-B menus and overlays | SketchAlertDialog, SketchContextMenu, SketchMenubar, SketchHoverCard, SketchNavigationMenu | merged `8ee3ebd` |
-| P3-C structure | SketchCollapsible, SketchToggleGroup (segmented), SketchKbd, SketchScrollArea, SketchResizable (panels) | running |
-| P3-D command and data | SketchCommand (⌘K palette, in a dialog or inline), SketchTable v2: sortable columns, row selection, row actions, loading rows | running |
+| P3-C structure | SketchCollapsible, SketchToggleGroup (segmented), SketchKbd, SketchScrollArea, SketchResizable (panels) | merged |
+| P3-D command and data | SketchCommand (⌘K palette, in a dialog or inline), SketchTable v2: sortable columns, row selection, row actions, loading rows | merged |
 | P3-S site docs (orchestrator) | A page per exported component on blackchalk.design; props tables generated from the types so they can't drift | todo |
 
 ## Phase 4: `blackchalk/ui` (PLAN.md section 4)
