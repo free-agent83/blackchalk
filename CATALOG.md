@@ -59,14 +59,14 @@ tokens rather than leaving it out; `AGENTS.md` rule 3 says how.
 
 | Component | For | Not for | Interactive |
 |---|---|---|---|
-| SketchTab | Single tab button (`role="tab"`) with its own Enter/Space handling; roving focus and arrow-key navigation are supplied by a parent SketchTabs. | SketchTabs for the full tab list | yes |
-| SketchTabs | Tabbed panel switcher: an ARIA tablist with arrow/Home/End keyboard navigation and the active panel rendered below it. | SketchTab for the individual tab item, SketchTabBar for mobile bottom navigation | yes |
-| SketchTabBar | Mobile bottom-tab navigation: evenly spaced icon-and-label buttons with a sketched divider on top. | SketchTabs for a desktop tab strip with content panels | yes |
-| SketchAccordion | List of collapsible panels with an animated chevron; one panel is open by default unless `allowMultiple` is set. | SketchTabs, where panels switch in a strip rather than stacking and expanding | yes |
-| SketchSidebar | Vertical navigation list of icon-and-label items; the active item gets a rough.js filled highlight. | SketchNavBar for a horizontal bar, SketchList for a generic list with no active-icon semantics | container |
+| SketchTab | Single tab (`role="tab"`, a native button). Inside a SketchTabs it reads its state from the set by `value`; alone it takes `active`. Its sliding underline is unique per tab set. | SketchTabs for the full tab list | yes |
+| SketchTabs | Tabbed panel switcher: an ARIA tablist (arrows/Home/End; Up/Down when `orientation="vertical"`) with the active panel beside it. Give it `tabs`, or compose `SketchTabsList` and `SketchTabsContent` parts with `SketchTab`s; `value`, `defaultValue`, `onValueChange`. | SketchTab for the individual tab item, SketchTabBar for mobile bottom navigation | yes |
+| SketchTabBar | Mobile bottom-tab navigation: evenly spaced icon-and-label buttons (or links, with `href` or `as`) with a sketched divider on top; `value`, `defaultValue`, `onValueChange`. | SketchTabs for a desktop tab strip with content panels | yes |
+| SketchAccordion | List of collapsible panels with an animated chevron. `type="single"` (default, string `value`) or `"multiple"` (string[]); `size`. | SketchTabs, where panels switch in a strip rather than stacking and expanding | yes |
+| SketchSidebar | Vertical navigation list of icon-and-label items; the active item gets a rough.js filled highlight and `aria-current="page"`. Items can be links (`href`, `as`), nested groups (`children`), and the whole sidebar can be `collapsed` to icons; `size`, `value`/`onValueChange`. | SketchNavBar for a horizontal bar, SketchList for a generic list with no active-icon semantics | container |
 | SketchNavBar | Horizontal top bar: a title on the left and an optional action slot on the right, with a divider underneath. | SketchSidebar for vertical navigation, SketchBreadcrumb for a hierarchical trail | container |
-| SketchBreadcrumb | Horizontal trail of crumbs separated by "/"; clickable crumbs are keyboard-operable; the final crumb renders as bold text with no underline, even when it carries an `onClick`. | SketchNavBar for a top bar rather than a trail, SketchPagination for page numbers rather than hierarchy | container |
-| SketchPagination | Page navigator: previous/next buttons plus numbered page buttons with automatic ellipsis collapsing. | SketchBreadcrumb for a location trail rather than page numbers | yes |
+| SketchBreadcrumb | Horizontal trail of crumbs separated by "/" (`separator`); crumbs with `href`/`as` are links, with `onClick` buttons; the final crumb renders as bold text with `aria-current="page"`, even when it carries a link or handler. | SketchNavBar for a top bar rather than a trail, SketchPagination for page numbers rather than hierarchy | container |
+| SketchPagination | Page navigator: previous/next buttons plus numbered page buttons with automatic ellipsis collapsing; `value`, `defaultValue`, `onValueChange`, `size`. | SketchBreadcrumb for a location trail rather than page numbers | yes |
 | SketchScrollRow | Wraps children in a horizontally scrollable strip with fade and chevron edge cues; supports arrow-key and Home/End scrolling. | none | container |
 
 ## Display

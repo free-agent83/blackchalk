@@ -15,7 +15,7 @@ export const Default: Story = {
     const Wrapper = () => {
       const [page, setPage] = useState(1);
       return (
-        <SketchPagination currentPage={page} totalPages={5} onPageChange={setPage} />
+        <SketchPagination value={page} totalPages={5} onValueChange={setPage} />
       );
     };
     return <Wrapper />;
@@ -27,9 +27,19 @@ export const ManyPagesWithEllipsis: Story = {
     const Wrapper = () => {
       const [page, setPage] = useState(6);
       return (
-        <SketchPagination currentPage={page} totalPages={20} onPageChange={setPage} />
+        <SketchPagination value={page} totalPages={20} onValueChange={setPage} />
       );
     };
     return <Wrapper />;
   },
+};
+
+export const Sizes: Story = {
+  render: () => (
+    <div style={{ display: "grid", gap: 16 }}>
+      {(["sm", "md", "lg"] as const).map((size) => (
+        <SketchPagination key={size} aria-label={`Pagination ${size}`} size={size} totalPages={7} defaultValue={3} />
+      ))}
+    </div>
+  ),
 };

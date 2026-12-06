@@ -20,6 +20,7 @@ export type { SketchOutlineShape } from "./SketchOutline";
 export { SketchText } from "./SketchText";
 export type { SketchTextVariant, SketchTextSize } from "./SketchText";
 export { SketchTab } from "./SketchTab";
+export type { SketchTabProps } from "./SketchTab";
 export { SketchIcon } from "./SketchIcon";
 export type { IconName } from "./SketchIcon";
 export { ICON_NAMES, ICON_PATHS } from "./icon-paths";

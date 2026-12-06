@@ -17,7 +17,7 @@ const items = [
 export const Default: Story = {
   render: () => (
     <div style={{ maxWidth: 420 }}>
-      <SketchAccordion items={items} defaultOpen={[0]} />
+      <SketchAccordion items={items} defaultValue="0" />
     </div>
   ),
 };
@@ -25,7 +25,17 @@ export const Default: Story = {
 export const Multiple: Story = {
   render: () => (
     <div style={{ maxWidth: 420 }}>
-      <SketchAccordion items={items} allowMultiple defaultOpen={[0, 1]} />
+      <SketchAccordion items={items} type="multiple" defaultValue={["0", "1"]} />
+    </div>
+  ),
+};
+
+export const Sizes: Story = {
+  render: () => (
+    <div style={{ maxWidth: 420, display: "grid", gap: 24 }}>
+      {(["sm", "md", "lg"] as const).map((size) => (
+        <SketchAccordion key={size} size={size} items={items.map((it) => ({ ...it, title: `${it.title} (${size})` }))} defaultValue="0" />
+      ))}
     </div>
   ),
 };

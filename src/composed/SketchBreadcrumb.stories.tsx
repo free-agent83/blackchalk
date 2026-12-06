@@ -28,3 +28,15 @@ export const PlainLabels: Story = {
     />
   ),
 };
+
+export const WithLinks: Story = {
+  render: () => (
+    <SketchBreadcrumb
+      items={[
+        { label: "Home", href: "#home" },
+        { label: "Projects", href: "#projects" },
+        { label: "Blackchalk" },
+      ]}
+    />
+  ),
+};

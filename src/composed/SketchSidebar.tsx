@@ -1,19 +1,52 @@
 /**
- * Vertical navigation list of icon-and-label items; the active item gets a rough.js filled highlight.
- * Not for a horizontal bar, use SketchNavBar; not for a generic list with no active-icon semantics, use SketchList.
- * `items` is required, each with a `label` and optional `icon`, `active` state and `onClick`.
+ * Vertical navigation list of icon-and-label items; the active item gets a rough.js filled
+ * highlight and `aria-current="page"`. An item with an `href` (or an `as`, e.g. a router `Link`)
+ * is a link; an item with `children` is a collapsible group of nested items. `collapsed` shrinks
+ * the sidebar to icons only (labels stay as accessible names). Name items with `value` and use
+ * `value`/`defaultValue`/`onValueChange` to select one, or set `active` on an item yourself.
+ * Not for a horizontal bar, use SketchNavBar; not for a plain list with no active-item
+ * semantics, use SketchList.
  */
-import { useRef, useEffect, useState, type ReactNode } from "react";
-import { sketchSvg } from "../_rough/sketchSvg";
-import { colors, fills, roughness, space, typography } from "../tokens";
+import { forwardRef, useMemo, useState, type ComponentPropsWithoutRef, type MouseEvent, type ReactNode } from "react";
+import { useSketchBox, mergeRefs } from "../_rough/useSketchBox";
+import { colors, control, fills, roughness, space, type SketchControlSize } from "../tokens";
 import { SketchIcon } from "../primitives";
 import type { IconName } from "../primitives/icon-paths";
+import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
+import { useControllable } from "../_util/useControllable";
+import { linkProps, linkTag, type SketchLinkable } from "../_util/link";
 
-interface SketchSidebarItem {
+export interface SketchSidebarItem extends SketchLinkable {
   icon?: ReactNode | IconName;
   label: string;
+  /** Names the item for the sidebar's `value`. */
+  value?: string;
+  /** Marks the item current by hand. Wins over the sidebar's `value`. */
   active?: boolean;
-  onClick?: () => void;
+  disabled?: boolean;
+  onClick?: (event: MouseEvent<HTMLElement>) => void;
+  /** Nested items. The item becomes a group that opens and closes. */
+  children?: SketchSidebarItem[];
+  /** For a group: open on first render. A group holding the active item starts open anyway. */
+  defaultOpen?: boolean;
+}
+
+export type SketchSidebarSize = SketchControlSize;
+
+export interface SketchSidebarProps extends Omit<ComponentPropsWithoutRef<"nav">, "defaultValue" | "onChange"> {
+  items: SketchSidebarItem[];
+  /** Width in px when open. Default 220. */
+  width?: number;
+  /** Width in px when `collapsed`. Default 64. */
+  collapsedWidth?: number;
+  /** Icons only; each label stays as the item's accessible name and tooltip. */
+  collapsed?: boolean;
+  /** Default "md". */
+  size?: SketchSidebarSize;
+  /** The selected item's `value`. Controlled when defined. */
+  value?: string;
+  defaultValue?: string;
+  onValueChange?: (value: string) => void;
 }
 
 function resolveIcon(icon: ReactNode | IconName): ReactNode {
@@ -21,92 +54,169 @@ function resolveIcon(icon: ReactNode | IconName): ReactNode {
   return icon;
 }
 
-const SidebarItemEl = ({ item }: { item: SketchSidebarItem }) => {
-  const rowRef = useRef<HTMLDivElement>(null);
-  const svgRef = useRef<SVGSVGElement>(null);
-  const [size, setSize] = useState({ w: 0, h: 0 });
-
-  useEffect(() => {
-    const el = rowRef.current;
-    if (!el) return;
-    const measure = () => setSize({ w: Math.round(el.offsetWidth), h: Math.round(el.offsetHeight) });
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    measure();
-    return () => ro.disconnect();
-  }, []);
-
-  useEffect(() => {
-    const svg = svgRef.current;
-    if (!svg || !item.active || size.w === 0 || size.h === 0) return;
-    svg.innerHTML = "";
-    const rc = sketchSvg(svg);
-    svg.appendChild(
-      rc.rectangle(2, 2, size.w - 4, size.h - 4, {
-        roughness: roughness.loose,
-        fill: fills.ghost,
-        fillStyle: "solid",
-        stroke: "none",
-      })
-    );
-  }, [size, item.active]);
-
-  return (
-    <div
-      ref={rowRef}
-      className={item.onClick ? "sketch-interactive" : undefined}
-      onClick={item.onClick}
-      style={{
-        position: "relative",
-        display: "flex",
-        alignItems: "center",
-        gap: space[2.5],
-        padding: `${space[2.5]} ${space[4]}`,
-        cursor: item.onClick ? "pointer" : "default",
-        color: item.active ? colors.fg : colors.muted,
-        fontWeight: item.active ? 700 : 400,
-        fontFamily: "inherit",
-        fontSize: typography.size.md,
-      }}
-    >
-      {item.active && (
-        <svg
-          ref={svgRef}
-          width={size.w}
-          height={size.h}
-          style={{ position: "absolute", top: 0, left: 0, pointerEvents: "none", zIndex: 0 }}
-        />
-      )}
-      {item.icon && (
-        <span style={{ position: "relative", display: "flex", flexShrink: 0, zIndex: 1 }}>
-          {resolveIcon(item.icon)}
-        </span>
-      )}
-      <span style={{ position: "relative", zIndex: 1 }}>{item.label}</span>
-    </div>
-  );
+const HIDDEN: React.CSSProperties = {
+  position: "absolute",
+  width: 1,
+  height: 1,
+  overflow: "hidden",
+  clip: "rect(0 0 0 0)",
+  whiteSpace: "nowrap",
 };
 
-interface SketchSidebarProps {
-  items: SketchSidebarItem[];
-  width?: number;
+const hasActive = (item: SketchSidebarItem, isActive: (i: SketchSidebarItem) => boolean): boolean =>
+  isActive(item) || !!item.children?.some((c) => hasActive(c, isActive));
+
+interface RowProps {
+  item: SketchSidebarItem;
+  depth: number;
+  size: SketchSidebarSize;
+  collapsed: boolean;
+  isActive: (i: SketchSidebarItem) => boolean;
+  select: (i: SketchSidebarItem) => void;
 }
 
-export const SketchSidebar = ({ items, width = 220 }: SketchSidebarProps) => {
+function SidebarRow({ item, depth, size, collapsed, isActive, select }: RowProps) {
+  const group = !!item.children?.length;
+  const active = isActive(item);
+  const [open, setOpen] = useState(item.defaultOpen ?? hasActive(item, isActive));
+  const interactive = group || !!item.href || !!item.as || !!item.onClick || item.value !== undefined;
+  const Tag = linkTag(item, interactive ? "button" : "div");
+  const sizing = control[size];
+
+  const { boxRef, svgProps } = useSketchBox<HTMLElement>(
+    (rc, { w, h }) =>
+      active
+        ? rc.rectangle(2, 2, w - 4, h - 4, { roughness: roughness.loose, fill: fills.ghost, fillStyle: "solid", stroke: "none" })
+        : null,
+    [active],
+  );
+  const setRef = useMemo(() => mergeRefs(boxRef), [boxRef]);
+
+  const onClick = (e: MouseEvent<HTMLElement>) => {
+    if (item.disabled) {
+      e.preventDefault();
+      return;
+    }
+    item.onClick?.(e);
+    if (e.defaultPrevented) return;
+    if (group) setOpen((o) => !o);
+    else select(item);
+  };
+
   return (
-    <div
+    <li style={{ listStyle: "none" }} data-state={group ? (open ? "open" : "closed") : active ? "active" : "inactive"}>
+      <Tag
+        ref={setRef}
+        {...(interactive ? linkProps(item, Tag) : {})}
+        {...(Tag !== "button" && item.disabled ? { "aria-disabled": true } : {})}
+        disabled={Tag === "button" ? item.disabled : undefined}
+        onClick={interactive ? onClick : undefined}
+        aria-current={active && !group ? "page" : undefined}
+        aria-expanded={group ? open : undefined}
+        title={collapsed ? item.label : undefined}
+        data-state={active ? "active" : "inactive"}
+        data-disabled={item.disabled ? "" : undefined}
+        className={interactive ? "sketch-interactive sketch-kb-focus" : undefined}
+        style={{
+          position: "relative",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: collapsed ? "center" : undefined,
+          gap: space[2.5],
+          width: "100%",
+          boxSizing: "border-box",
+          padding: `${sizing.paddingY} ${sizing.paddingX}`,
+          paddingLeft: collapsed || depth === 0 ? undefined : `calc(${sizing.paddingX} + ${depth} * ${space[4]})`,
+          background: "none",
+          border: "none",
+          textAlign: "left",
+          textDecoration: "none",
+          cursor: !interactive || item.disabled ? "default" : "pointer",
+          opacity: item.disabled ? 0.45 : 1,
+          color: active ? colors.fg : colors.muted,
+          fontWeight: active ? 700 : 400,
+          fontFamily: "inherit",
+          fontSize: sizing.text,
+        }}
+      >
+        {active && <svg {...svgProps} style={{ ...svgProps.style, zIndex: 0 }} />}
+        {interactive && <SketchFocusHalo overhang={2} />}
+        {item.icon && (
+          <span aria-hidden={collapsed ? true : undefined} style={{ position: "relative", display: "flex", flexShrink: 0, zIndex: 1 }}>
+            {resolveIcon(item.icon)}
+          </span>
+        )}
+        {!item.icon && collapsed && (
+          <span aria-hidden="true" style={{ position: "relative", zIndex: 1 }}>
+            {item.label.slice(0, 1)}
+          </span>
+        )}
+        <span style={{ position: "relative", zIndex: 1, ...(collapsed ? HIDDEN : { flex: 1 }) }}>{item.label}</span>
+        {group && !collapsed && (
+          <span aria-hidden="true" style={{ position: "relative", zIndex: 1, display: "flex", transform: open ? "rotate(180deg)" : undefined }}>
+            <SketchIcon name="chevron-down" size={16} />
+          </span>
+        )}
+      </Tag>
+      {group && open && (
+        <ul style={{ margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: space[0.5], paddingTop: space[0.5] }}>
+          {item.children!.map((child, i) => (
+            <SidebarRow key={child.value ?? `${child.label}-${i}`} item={child} depth={depth + 1} size={size} collapsed={collapsed} isActive={isActive} select={select} />
+          ))}
+        </ul>
+      )}
+    </li>
+  );
+}
+
+/* @__PURE__ */
+export const SketchSidebar = forwardRef<HTMLElement, SketchSidebarProps>(function SketchSidebar(
+  {
+    items,
+    width = 220,
+    collapsedWidth = 64,
+    collapsed = false,
+    size = "md",
+    value,
+    defaultValue,
+    onValueChange,
+    className,
+    style,
+    "aria-label": ariaLabel = "Sidebar",
+    ...rest
+  },
+  ref,
+) {
+  const [current, setCurrent] = useControllable<string | undefined>(value, defaultValue, (v) => {
+    if (v !== undefined) onValueChange?.(v);
+  });
+  const isActive = (i: SketchSidebarItem) => i.active ?? (i.value !== undefined && i.value === current);
+  const select = (i: SketchSidebarItem) => {
+    if (i.value !== undefined) setCurrent(i.value);
+  };
+
+  return (
+    <nav
+      ref={ref}
+      aria-label={ariaLabel}
+      data-size={size}
+      data-state={collapsed ? "collapsed" : "expanded"}
+      className={className}
+      {...rest}
       style={{
-        width,
+        width: collapsed ? collapsedWidth : width,
         minHeight: "100%",
         display: "flex",
         flexDirection: "column",
+        fontFamily: "inherit",
+        ...style,
       }}
     >
-      <nav style={{ display: "flex", flexDirection: "column", gap: space[0.5], padding: `${space[2]} 0` }}>
+      <ul style={{ display: "flex", flexDirection: "column", gap: space[0.5], padding: `${space[2]} 0`, margin: 0 }}>
         {items.map((item, i) => (
-          <SidebarItemEl key={i} item={item} />
+          <SidebarRow key={item.value ?? `${item.label}-${i}`} item={item} depth={0} size={size} collapsed={collapsed} isActive={isActive} select={select} />
         ))}
-      </nav>
-    </div>
+      </ul>
+    </nav>
   );
-};
+});

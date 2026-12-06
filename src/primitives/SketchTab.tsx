@@ -1,100 +1,125 @@
-import { forwardRef, type KeyboardEvent, type ReactNode } from "react";
+/**
+ * One tab (`role="tab"`, a native `<button>`). Inside a SketchTabs / SketchTabsList it reads
+ * its active state from the set by `value`; on its own it takes `active`. The active tab is
+ * underlined by a sliding hand-drawn rule that is unique to its tab set, so two sets on one page
+ * never share it. Not for a whole tab strip with panels, use SketchTabs; not for mobile bottom
+ * navigation, use SketchTabBar.
+ */
+import { forwardRef, useId, type ComponentPropsWithoutRef, type ReactNode } from "react";
 import { motion } from "motion/react";
 import { sketchSpring } from "../animations";
 import { colors, space, typography } from "../tokens";
 import { SketchDivider } from "./SketchDivider";
+import { SketchVerticalDivider } from "./SketchVerticalDivider";
 import { useKeyboardFocus } from "../_focus/useKeyboardFocus";
 import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
+import { tabDomId, useTabsContext } from "../_util/tabsContext";
 
-interface SketchTabProps {
+export interface SketchTabProps extends ComponentPropsWithoutRef<"button"> {
+  /** Names this tab inside a set. Matches `value` on the SketchTabs and on its SketchTabsContent. */
+  value?: string;
+  /** For a tab used on its own. Inside a set, the set decides. */
   active?: boolean;
   children?: ReactNode;
-  onClick?: () => void;
-  style?: React.CSSProperties;
-  /** Roving tabindex — the active tab is 0, the rest -1 (set by SketchTabs). */
-  tabIndex?: number;
-  id?: string;
-  /** id of the tabpanel this tab controls. */
-  "aria-controls"?: string;
-  /** Arrow-key navigation handler supplied by SketchTabs. */
-  onKeyDown?: (e: KeyboardEvent<HTMLDivElement>) => void;
 }
 
-export const SketchTab = /* @__PURE__ */ forwardRef<HTMLDivElement, SketchTabProps>(
-  ({ active, children, onClick, style, tabIndex, id, "aria-controls": ariaControls, onKeyDown }, ref) => {
-    const { keyboardFocus, focusBind, revealFocus } = useKeyboardFocus();
+/* @__PURE__ */
+export const SketchTab = forwardRef<HTMLButtonElement, SketchTabProps>(function SketchTab(
+  { value, active: activeProp, children, className, style, onClick, onKeyDown, onFocus, onBlur, onPointerDown, disabled, id, tabIndex, ...rest },
+  ref,
+) {
+  const ctx = useTabsContext();
+  const ownId = useId().replace(/:/g, "");
+  const { keyboardFocus, focusBind, revealFocus } = useKeyboardFocus();
 
-    const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-      revealFocus();
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        onClick?.();
-        return;
-      }
-      onKeyDown?.(e);
-    };
+  const inSet = ctx !== null && value !== undefined;
+  const active = inSet ? ctx.value === value : !!activeProp;
+  const vertical = ctx?.orientation === "vertical";
+  const indicatorId = `${ctx?.baseId ?? ownId}-indicator`;
 
-    return (
-      <div
-        ref={ref}
-        role="tab"
-        id={id}
-        aria-selected={active}
-        aria-controls={ariaControls}
-        tabIndex={tabIndex}
-        className="sketch-interactive"
-        onClick={onClick}
-        onKeyDown={handleKeyDown}
-        {...focusBind}
-        style={{
-          flex: 1,
-          textAlign: "center",
-          cursor: "pointer",
-          // No horizontal padding: the tab box hugs its label so the active
-          // underline (80% of the box) sits under the text. Spacing between tabs
-          // is the row's job — SketchTabs gaps its strip — so a hand-built gapped
-          // row of SketchTab doesn't get double spacing.
-          padding: `${space[2]} 0`,
-          // One-line labels. Without this, flex:1 in a max-content row shares the
-          // spare width out evenly and multi-word labels wrap into equal columns.
-          whiteSpace: "nowrap",
-          fontSize: typography.size.xl,
-          fontFamily: "inherit",
-          fontWeight: active ? 700 : 400,
-          color: active ? colors.fg : colors.muted,
-          position: "relative",
-          outline: "none",
-          ...style,
-        }}
+  return (
+    <button
+      ref={ref}
+      type="button"
+      role="tab"
+      id={id ?? (inSet ? tabDomId(ctx.baseId, "tab", value) : undefined)}
+      aria-selected={active}
+      aria-controls={inSet ? tabDomId(ctx.baseId, "panel", value) : undefined}
+      tabIndex={tabIndex ?? (inSet && ctx.value !== undefined ? (active ? 0 : -1) : undefined)}
+      disabled={disabled}
+      data-state={active ? "active" : "inactive"}
+      data-orientation={ctx?.orientation ?? "horizontal"}
+      data-disabled={disabled ? "" : undefined}
+      className={["sketch-interactive", className].filter(Boolean).join(" ")}
+      {...rest}
+      onClick={(e) => {
+        onClick?.(e);
+        if (!e.defaultPrevented && inSet) ctx.setValue(value);
+      }}
+      onKeyDown={(e) => {
+        revealFocus();
+        onKeyDown?.(e);
+      }}
+      onPointerDown={(e) => {
+        focusBind.onPointerDown();
+        onPointerDown?.(e);
+      }}
+      onFocus={(e) => {
+        focusBind.onFocus();
+        onFocus?.(e);
+      }}
+      onBlur={(e) => {
+        focusBind.onBlur();
+        onBlur?.(e);
+      }}
+      style={{
+        flex: vertical ? "none" : 1,
+        textAlign: vertical ? "left" : "center",
+        cursor: disabled ? "default" : "pointer",
+        // No horizontal padding on a horizontal tab: its box hugs the label so the active
+        // underline (80% of the box) sits under the text. Spacing between tabs is the strip's job.
+        padding: vertical ? `${space[1.5]} ${space[3]}` : `${space[2]} 0`,
+        // One-line labels, so a max-content strip doesn't wrap them into equal columns.
+        whiteSpace: "nowrap",
+        fontSize: typography.size.xl,
+        fontFamily: "inherit",
+        fontWeight: active ? 700 : 400,
+        color: active ? colors.fg : colors.muted,
+        opacity: disabled ? 0.45 : 1,
+        background: "none",
+        border: "none",
+        position: "relative",
+        outline: "none",
+        ...style,
+      }}
+    >
+      {/* The box hugs the label, so give the halo side room; vertical overhang stays at 2 so
+          a scrolling strip doesn't crop it. */}
+      <SketchFocusHalo visible={keyboardFocus} overhang={2} overhangX={8} />
+      <motion.span
+        initial={false}
+        animate={{ y: active ? -1 : 0, scale: active ? 1.03 : 1 }}
+        transition={sketchSpring}
+        style={{ display: "inline-block" }}
       >
-        {/* The box hugs the label, so give the halo side room; vertical overhang
-            stays at 2 so SketchTabs' scrolling strip doesn't crop it. */}
-        <SketchFocusHalo visible={keyboardFocus} overhang={2} overhangX={8} />
+        {children}
+      </motion.span>
+      {active && (
         <motion.span
-          initial={false}
-          animate={{ y: active ? -1 : 0, scale: active ? 1.03 : 1 }}
+          layoutId={indicatorId}
           transition={sketchSpring}
-          style={{ display: "inline-block" }}
+          aria-hidden="true"
+          style={
+            vertical
+              ? { position: "absolute", right: 0, top: "10%", height: "80%", display: "flex" }
+              : { position: "absolute", bottom: 0, left: "10%", width: "80%", display: "block" }
+          }
         >
-          {children}
+          {vertical ? <SketchVerticalDivider style={{ margin: 0 }} /> : <SketchDivider style={{ display: "block", width: "100%" }} />}
         </motion.span>
-        {active && (
-          <motion.div
-            layoutId="sketch-tab-indicator"
-            transition={sketchSpring}
-            style={{
-              position: "absolute",
-              bottom: 0,
-              left: "10%",
-              width: "80%",
-            }}
-          >
-            <SketchDivider style={{ display: "block", width: "100%" }} />
-          </motion.div>
-        )}
-      </div>
-    );
-  },
-);
+      )}
+    </button>
+  );
+});
 
 SketchTab.displayName = "SketchTab";

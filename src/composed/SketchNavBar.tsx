@@ -3,18 +3,22 @@
  * Not for vertical navigation, use SketchSidebar; not for a hierarchical trail, use SketchBreadcrumb.
  * `title` and `children` (the right-hand action slot) are both optional.
  */
-import { type ReactNode } from "react";
+import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from "react";
 import { SketchDivider } from "../primitives";
 import { colors, space, typography } from "../tokens";
 
-interface SketchNavBarProps {
-  title?: string;
-  children?: ReactNode;
+export interface SketchNavBarProps extends Omit<ComponentPropsWithoutRef<"div">, "title"> {
+  /** Shown on the left in the section-title style. */
+  title?: ReactNode;
 }
 
-export const SketchNavBar = ({ title, children }: SketchNavBarProps) => {
+/* @__PURE__ */
+export const SketchNavBar = forwardRef<HTMLDivElement, SketchNavBarProps>(function SketchNavBar(
+  { title, children, className, style, ...rest },
+  ref,
+) {
   return (
-    <div>
+    <div ref={ref} data-orientation="horizontal" className={className} {...rest} style={style}>
       <div
         style={{
           display: "flex",
@@ -39,4 +43,4 @@ export const SketchNavBar = ({ title, children }: SketchNavBarProps) => {
       <SketchDivider />
     </div>
   );
-};
+});
