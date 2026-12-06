@@ -176,6 +176,11 @@
   cursor: text;
 }
 
+/* SketchToggleGroup draws a dividing line on each segment's left; the first has none. */
+.sketch-segment:first-of-type > .sketch-segment-divider {
+  display: none;
+}
+
 /* SketchOTPInput's real input is invisible over its drawn cells; its selection must be too. */
 .sketch-otp-input::selection {
   background: transparent;
