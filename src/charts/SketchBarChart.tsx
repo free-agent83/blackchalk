@@ -4,12 +4,13 @@
  * named for assistive tech (`aria-label` plus a generated summary of the values) and each bar can
  * be reached by Tab, showing its value in a tooltip on hover and on focus. Forwards its ref to the
  * root `<div>` and passes native props through (`docs/contract.md`).
+ * Axis labels that would collide when the chart is narrow are thinned to every 2nd, 3rd… label.
  * Not for bars made of stacked segments, use SketchStackedBarChart.
  */
 import { forwardRef } from "react";
 import { useSketchBox } from "../_rough/useSketchBox";
 import { colors, fills, strokes, roughness } from "../tokens";
-import { ChartFrame, ChartPoint, PAD, SVG_FONT, minDrawable, summarise, svgText, useDataKey, type ChartBaseProps } from "./_chart";
+import { ChartFrame, ChartPoint, PAD, SVG_FONT, minDrawable, summarise, svgOf, svgText, useDataKey, visibleLabels, measureLabels, type ChartBaseProps } from "./_chart";
 
 export interface SketchBarChartDatum {
   label: string;
@@ -44,7 +45,8 @@ export const SketchBarChart = forwardRef<HTMLDivElement, SketchBarChartProps>(fu
   const { boxRef, svgProps, size } = useSketchBox<HTMLDivElement>(
     (rc, { w }) => {
       if (data.length === 0 || w < minDrawable) return null;
-      const { chartW, chartH, maxValue, bars } = layout(data, w, height);
+      const { chartW, chartH, maxValue, slotW, bars } = layout(data, w, height);
+      const shown = visibleLabels(measureLabels(svgOf(rc), data.map((d) => d.label)), slotW);
       const line = (x1: number, y1: number, x2: number, y2: number) =>
         rc.line(x1, y1, x2, y2, { roughness: roughness.surface, stroke: colors.fg, strokeWidth: strokes.surface });
       return [
@@ -60,7 +62,7 @@ export const SketchBarChart = forwardRef<HTMLDivElement, SketchBarChartProps>(fu
             stroke: colors.fg,
             strokeWidth: strokes.interactive,
           }),
-          svgText(bars[i].x + bars[i].w / 2, PAD.top + chartH + 18, "middle", colors.fg, d.label),
+          shown[i] && svgText(bars[i].slotX + slotW / 2, PAD.top + chartH + 18, "middle", colors.fg, d.label),
         ]),
       ];
     },

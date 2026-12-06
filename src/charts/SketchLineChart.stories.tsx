@@ -45,3 +45,17 @@ export const InlineData: Story = {
     />
   ),
 };
+
+const week = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"].map((label, i) => ({
+  label,
+  value: 10 + ((i * 17) % 40),
+}));
+
+/** Squeezed to a phone's width, labels that would collide are thinned to every 2nd or 3rd. */
+export const Narrow: Story = {
+  render: () => (
+    <div style={{ width: 300 }}>
+      <SketchLineChart data={week} aria-label="Signups per weekday" />
+    </div>
+  ),
+};

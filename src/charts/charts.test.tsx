@@ -8,7 +8,8 @@ import { SketchBarChart } from "./SketchBarChart";
 import { SketchLineChart } from "./SketchLineChart";
 import { SketchPieChart } from "./SketchPieChart";
 import { SketchSparkline } from "./SketchSparkline";
-import { SketchStackedBarChart } from "./SketchStackedBarChart";
+import { SketchStackedBarChart, layout as stackedLayout } from "./SketchStackedBarChart";
+import { PAD, axisTicks, valueToY, visibleLabels } from "./_chart";
 
 beforeEach(() => {
   vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
@@ -145,5 +146,78 @@ describe("tooltips", () => {
   it("is a group, not an image, while it holds focusable points", () => {
     const { container } = render(<SketchBarChart data={bars()} />);
     expect(container.firstElementChild?.getAttribute("role")).toBe("group");
+  });
+});
+
+describe("chart scale and labels", () => {
+  const texts = (root: Element) => [...root.querySelectorAll("svg text")].map((t) => t.textContent);
+
+  it("puts a column's top at its total on the axis", () => {
+    const { chartH, top, totals, maxValue } = stackedLayout(
+      [
+        { label: "A", segments: [10, 20] },
+        { label: "B", segments: [25, 5, 10] },
+      ],
+      400,
+      250,
+    );
+    // The tallest column reaches the top of the plot, zero sits on the baseline, and the scale is linear.
+    expect(maxValue).toBe(40);
+    expect(top(40)).toBe(PAD.top);
+    expect(top(0)).toBe(PAD.top + chartH);
+    expect(top(totals[0])).toBeCloseTo(PAD.top + chartH * (1 - 30 / 40), 6);
+    expect(top(20)).toBe(valueToY(20, 40, chartH));
+  });
+
+  it("marks round values on the stacked chart's axis, clear of the top and the baseline", () => {
+    expect(axisTicks(100, 4)).toEqual([25, 50, 75]);
+    expect(axisTicks(42, 4)).toEqual([20, 40]);
+    // 40 sits right under 42: left out, so its label does not run into the top one.
+    expect(axisTicks(42, 4, 5)).toEqual([20]);
+    expect(axisTicks(0)).toEqual([]);
+    const { container } = render(<SketchStackedBarChart data={[{ label: "A", segments: [30, 70] }]} />);
+    expect(texts(container)).toEqual(expect.arrayContaining(["100", "0", "25", "50", "75", "A"]));
+  });
+
+  it("draws one outline per column, however many segments it has", () => {
+    const inkLines = (root: Element) =>
+      [...root.querySelectorAll("svg path")].filter((p) => p.getAttribute("stroke") === "var(--sketch-fg)" && p.getAttribute("fill") === "none").length;
+    const columns = (segments: number[]) => [
+      { label: "A", segments },
+      { label: "B", segments },
+    ];
+    const one = render(<SketchStackedBarChart data={columns([18])} legend={false} />);
+    const lines = inkLines(one.container);
+    expect(lines).toBeGreaterThan(0);
+    one.unmount();
+    const three = render(<SketchStackedBarChart data={columns([5, 6, 7])} legend={false} />);
+    expect(inkLines(three.container)).toBe(lines);
+  });
+
+  it("prints every label when each has room, and thins them when they would collide", () => {
+    expect(visibleLabels([20, 20, 20], 60)).toEqual([true, true, true]);
+    // 20px labels and an 8px gap need 28px; slots of 14px print every 2nd one.
+    expect(visibleLabels([20, 20, 20, 20, 20], 14)).toEqual([true, false, true, false, true]);
+    expect(visibleLabels([20, 20, 20, 20], 14)).toEqual([true, false, true, false]);
+    expect(visibleLabels([], 10)).toEqual([]);
+  });
+
+  it("thins the labels of a bar chart and a line chart squeezed for room, and keeps them all with room", () => {
+    const months = ["January", "February", "March", "April", "May", "June", "July", "August"].map((label, i) => ({ label, value: i + 1 }));
+    const labelsOf = (root: Element) => texts(root).filter((t) => months.some((m) => m.label === t));
+    const makers = [
+      (data: typeof months) => <SketchBarChart data={data} />,
+      (data: typeof months) => <SketchLineChart data={data} />,
+    ];
+    for (const make of makers) {
+      const crowded = render(make(months));
+      const printed = labelsOf(crowded.container);
+      expect(printed.length).toBeLessThan(months.length);
+      expect(printed[0]).toBe("January");
+      crowded.unmount();
+      const roomy = render(make(months.slice(0, 2)));
+      expect(labelsOf(roomy.container)).toEqual(["January", "February"]);
+      roomy.unmount();
+    }
   });
 });

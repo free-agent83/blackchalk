@@ -48,9 +48,24 @@ export const Sides: Story = {
 /** At the edge of the screen it flips and shifts rather than running off. */
 export const AtTheEdge: Story = {
   render: () => (
-    <div style={{ position: "fixed", top: space[2], right: space[2] }}>
+    <div style={{ display: "flex", justifyContent: "flex-end", padding: space[2] }}>
       <SketchTooltip content="This tooltip is wider than the room to its right" side="right" open>
         <SketchButton>Edge</SketchButton>
+      </SketchTooltip>
+    </div>
+  ),
+};
+
+/** With no room on either side, a long tooltip wraps to the room there is and stays on screen. */
+export const LongTextInNarrowRoom: Story = {
+  render: () => (
+    <div style={{ display: "flex", justifyContent: "flex-end", padding: `${space[2]} ${space[2]} ${space[20]}` }}>
+      <SketchTooltip
+        content="A longer explanation that needs several lines: it wraps inside the screen and never runs past either edge of it."
+        side="bottom"
+        open
+      >
+        <SketchButton>Narrow</SketchButton>
       </SketchTooltip>
     </div>
   ),

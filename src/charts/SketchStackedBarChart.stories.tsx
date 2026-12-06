@@ -22,3 +22,31 @@ export const Default: Story = {
 export const WithLegend: Story = {
   render: () => <SketchStackedBarChart data={data} series={["Subscriptions", "One-off", "Services"]} aria-label="Revenue by quarter" />,
 };
+
+/** The axis runs from 0 to the tallest column's total, with round values marked between. */
+export const ReadAgainstTheAxis: Story = {
+  render: () => (
+    <SketchStackedBarChart
+      data={[
+        { label: "Mon", segments: [20, 30, 10] },
+        { label: "Tue", segments: [40, 20, 20] },
+        { label: "Wed", segments: [10, 10, 10] },
+        { label: "Thu", segments: [60, 20, 20] },
+      ]}
+      series={["Web", "App", "Store"]}
+      aria-label="Orders by channel"
+    />
+  ),
+};
+
+/** Many columns in a narrow room: the labels are thinned rather than overlapping. */
+export const Narrow: Story = {
+  render: () => (
+    <div style={{ width: 300 }}>
+      <SketchStackedBarChart
+        data={["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug"].map((label, i) => ({ label, segments: [5 + i, 8, 3 + (i % 3)] }))}
+        aria-label="Revenue by month"
+      />
+    </div>
+  ),
+};

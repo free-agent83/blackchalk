@@ -141,3 +141,70 @@ export const ChartPoint = ({ x, y, w, h, label, side = "top" }: PointProps) => (
 
 /** Width of the box a pie or axis chart is drawn in, for a chart that has not measured yet. */
 export const minDrawable = 60;
+
+/**
+ * The y position of `value` on an axis that runs from 0 at the baseline to `max` at the top of the
+ * plot. A column's top and its total on the axis share this one function, so they line up.
+ */
+export function valueToY(value: number, max: number, chartH: number): number {
+  return PAD.top + chartH - (max <= 0 ? 0 : (Math.max(value, 0) / max) * chartH);
+}
+
+/**
+ * Round values to mark on an axis between 0 and `max`: at most `count` steps of 1, 2, 2.5 or 5
+ * times a power of ten, leaving out any within `minGap` (in the axis's own units) of `max` or
+ * of 0, where the axis already prints a label. Returns the ticks in ascending order.
+ */
+export function axisTicks(max: number, count = 4, minGap = 0): number[] {
+  if (!(max > 0)) return [];
+  const raw = max / count;
+  const pow = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 2.5, 5, 10].map((m) => m * pow).find((s) => s >= raw) ?? raw;
+  const ticks: number[] = [];
+  for (let v = step; v < max; v += step) if (max - v >= minGap && v >= minGap) ticks.push(v);
+  return ticks;
+}
+
+/** Gap kept between two axis labels, in px. */
+const LABEL_GAP = 8;
+
+/**
+ * Widths of axis labels as drawn in `svg`, in px. Measured from real text where the browser can
+ * (the fonts are the theme's), estimated from the character count where it cannot.
+ */
+export function measureLabels(svg: SVGSVGElement, labels: string[]): number[] {
+  return labels.map((label) => {
+    try {
+      const t = svgText(0, 0, "start", colors.fg, label);
+      svg.appendChild(t);
+      const w = t.getBBox?.().width;
+      t.remove();
+      if (w) return w;
+    } catch {
+      /* fall through to the estimate */
+    }
+    return label.length * 8;
+  });
+}
+
+/**
+ * Which of `n` labels to print so none collides: all of them when each has room, else every 2nd,
+ * 3rd… counting from the first. The last is added when there is room left for it beside the last
+ * one printed. `slot` is the distance in px between neighbouring labels' centres.
+ */
+export function visibleLabels(widths: number[], slot: number): boolean[] {
+  const n = widths.length;
+  if (n === 0) return [];
+  const needed = Math.max(...widths) + LABEL_GAP;
+  const step = slot > 0 ? Math.max(1, Math.ceil(needed / slot)) : n;
+  const shown = widths.map((_, i) => i % step === 0);
+  const last = n - 1;
+  if (!shown[last]) {
+    const prev = Math.floor(last / step) * step;
+    if ((last - prev) * slot >= needed) shown[last] = true;
+  }
+  return shown;
+}
+
+/** The svg a rough.js surface draws into (rough.js keeps it private). */
+export const svgOf = (rc: unknown): SVGSVGElement => (rc as { svg: SVGSVGElement }).svg;

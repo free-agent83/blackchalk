@@ -205,12 +205,12 @@ export const SketchResizableHandle = forwardRef<HTMLDivElement, SketchResizableH
           stroke: disabled ? colors.border : colors.fg,
           strokeWidth: strokes.surface,
         };
-        // The grip: a small tab on the line, in paper colour so the line stops at it.
+        // The grip: a small tab on the line, in paper colour so the line stops at it. Every handle
+        // shows one; a disabled handle's is drawn in the faint line colour.
         const [gw, gh] = horizontal ? [8, 28] : [28, 8];
         return [
           horizontal ? rc.line(w / 2, 2, w / 2, h - 2, line) : rc.line(2, h / 2, w - 2, h / 2, line),
-          !disabled &&
-            rc.rectangle((w - gw) / 2, (h - gh) / 2, gw, gh, {
+          rc.rectangle((w - gw) / 2, (h - gh) / 2, gw, gh, {
               ...line,
               roughness: roughness.fine,
               fill: colors.bg,

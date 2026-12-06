@@ -4,12 +4,13 @@
  * re-scribble. Named for assistive tech (`aria-label` plus a generated summary) and every point is
  * reachable by Tab, showing its value in a tooltip on hover and on focus. Forwards its ref to the
  * root `<div>` and passes native props through (`docs/contract.md`).
+ * Axis labels that would collide when the chart is narrow are thinned to every 2nd, 3rd… label.
  * Not for a compact inline trend with no axes, use SketchSparkline.
  */
 import { forwardRef } from "react";
 import { useSketchBox } from "../_rough/useSketchBox";
 import { colors, fills, strokes, roughness } from "../tokens";
-import { ChartFrame, ChartPoint, PAD, SVG_FONT, minDrawable, summarise, svgText, useDataKey, type ChartBaseProps } from "./_chart";
+import { ChartFrame, ChartPoint, PAD, SVG_FONT, minDrawable, summarise, svgOf, svgText, useDataKey, visibleLabels, measureLabels, type ChartBaseProps } from "./_chart";
 
 export interface SketchLineChartDatum {
   label: string;
@@ -75,7 +76,9 @@ export const SketchLineChart = forwardRef<HTMLDivElement, SketchLineChartProps>(
           rc.circle(x, y, 7, { roughness: roughness.line, fill: colors.bg, fillStyle: "solid", stroke: colors.fg, strokeWidth: strokes.interactive }),
         );
       }
-      data.forEach((d, i) => out.push(svgText(points[i][0], PAD.top + chartH + 18, "middle", colors.fg, d.label)));
+      const slot = data.length > 1 ? chartW / (data.length - 1) : chartW;
+      const shown = visibleLabels(measureLabels(svgOf(rc), data.map((d) => d.label)), slot);
+      data.forEach((d, i) => shown[i] && out.push(svgText(points[i][0], PAD.top + chartH + 18, "middle", colors.fg, d.label)));
       return out;
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps

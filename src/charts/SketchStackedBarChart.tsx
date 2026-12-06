@@ -1,6 +1,8 @@
 /**
  * Plots bars built from stacked segment values per category, with a legend that names each
- * segment (`series`). Drawn through `useSketchBox` and seeded, so an inline `data` array does not
+ * segment (`series`). Each column is one drawn outline with its segments as shades inside it, no
+ * dividing lines; the y axis runs from 0 to the tallest column's total, so a column's top sits
+ * at its total on the axis. Drawn through `useSketchBox` and seeded, so an inline `data` array does not
  * re-scribble. Named for assistive tech (`aria-label` plus a generated summary) and each bar is
  * reachable by Tab, with a tooltip listing its segments. Forwards its ref to the root `<div>` and
  * passes native props through (`docs/contract.md`).
@@ -8,8 +10,9 @@
  */
 import { forwardRef } from "react";
 import { useSketchBox } from "../_rough/useSketchBox";
+import { fillUnder } from "../_rough/drawnSurface";
 import { colors, strokes, roughness } from "../tokens";
-import { ChartFrame, ChartLegend, ChartPoint, PAD, SERIES_FILLS, SVG_FONT, minDrawable, summarise, svgText, useDataKey, type ChartBaseProps } from "./_chart";
+import { ChartFrame, ChartLegend, ChartPoint, PAD, SERIES_FILLS, SVG_FONT, axisTicks, measureLabels, minDrawable, summarise, svgOf, svgText, useDataKey, valueToY, visibleLabels, type ChartBaseProps } from "./_chart";
 
 export interface SketchStackedBarDatum {
   label: string;
@@ -28,14 +31,16 @@ export interface SketchStackedBarChartProps extends ChartBaseProps {
   legend?: boolean;
 }
 
-function layout(data: SketchStackedBarDatum[], w: number, height: number) {
+/** Where each column sits and how tall it is, from the shared scale (`valueToY`). Exported for tests. */
+export function layout(data: SketchStackedBarDatum[], w: number, height: number) {
   const chartW = w - PAD.left - PAD.right;
   const chartH = height - PAD.top - PAD.bottom;
   const totals = data.map((d) => d.segments.reduce((s, v) => s + v, 0));
   const maxValue = Math.max(...totals, 1);
   const slotW = chartW / Math.max(data.length, 1);
   const barWidth = Math.max(4, slotW - 8);
-  return { chartW, chartH, totals, maxValue, slotW, barWidth };
+  const top = (v: number) => valueToY(v, maxValue, chartH);
+  return { chartW, chartH, totals, maxValue, slotW, barWidth, top };
 }
 
 /* @__PURE__ */
@@ -50,33 +55,52 @@ export const SketchStackedBarChart = forwardRef<HTMLDivElement, SketchStackedBar
   const { boxRef, svgProps, size } = useSketchBox<HTMLDivElement>(
     (rc, { w }) => {
       if (data.length === 0 || w < minDrawable) return null;
-      const { chartW, chartH, maxValue, slotW, barWidth } = layout(data, w, height);
+      const { chartW, chartH, totals, maxValue, slotW, barWidth, top } = layout(data, w, height);
       const line = (x1: number, y1: number, x2: number, y2: number) =>
         rc.line(x1, y1, x2, y2, { roughness: roughness.surface, stroke: colors.fg, strokeWidth: strokes.surface });
+      const base = PAD.top + chartH;
       const out = [
-        line(PAD.left, PAD.top, PAD.left, PAD.top + chartH),
-        line(PAD.left, PAD.top + chartH, PAD.left + chartW, PAD.top + chartH),
+        line(PAD.left, PAD.top, PAD.left, base),
+        line(PAD.left, base, PAD.left + chartW, base),
         svgText(PAD.left - 8, PAD.top + 4, "end", colors.muted, formatValue(maxValue)),
-        svgText(PAD.left - 8, PAD.top + chartH + 4, "end", colors.muted, formatValue(0)),
+        svgText(PAD.left - 8, base + 4, "end", colors.muted, formatValue(0)),
       ];
+      // Round values between 0 and the top, marked on the axis so a column can be read against it.
+      const unit = maxValue / chartH;
+      for (const v of axisTicks(maxValue, 4, unit * 16)) {
+        out.push(
+          line(PAD.left - 4, top(v), PAD.left, top(v)),
+          svgText(PAD.left - 8, top(v) + 4, "end", colors.muted, formatValue(v)),
+        );
+      }
       data.forEach((d, i) => {
         const x = PAD.left + i * slotW + (slotW - barWidth) / 2;
-        let yCursor = PAD.top + chartH;
+        // The segments: shades, each filled a hair into the one below so no gap shows between them.
+        let from = 0;
         d.segments.forEach((val, segIdx) => {
-          const segH = (val / maxValue) * chartH;
-          const y = yCursor - segH;
+          if (val <= 0) return;
+          const yTop = top(from + val);
+          const yBottom = top(from);
           out.push(
-            rc.rectangle(x, y, barWidth, segH, {
+            rc.rectangle(x, yTop, barWidth, yBottom - yTop + (segIdx > 0 ? 1.5 : 0), fillUnder(SERIES_FILLS[segIdx % SERIES_FILLS.length], roughness.interactive)),
+          );
+          from += val;
+        });
+        // One outline for the whole column.
+        if (totals[i] > 0) {
+          out.push(
+            rc.rectangle(x, top(totals[i]), barWidth, base - top(totals[i]), {
               roughness: roughness.interactive,
-              fill: SERIES_FILLS[segIdx % SERIES_FILLS.length],
-              fillStyle: "solid",
+              fill: "none",
               stroke: colors.fg,
               strokeWidth: strokes.interactive,
             }),
           );
-          yCursor = y;
-        });
-        out.push(svgText(x + barWidth / 2, PAD.top + chartH + 18, "middle", colors.fg, d.label));
+        }
+      });
+      const shown = visibleLabels(measureLabels(svgOf(rc), data.map((d) => d.label)), slotW);
+      data.forEach((d, i) => {
+        if (shown[i]) out.push(svgText(PAD.left + i * slotW + slotW / 2, base + 18, "middle", colors.fg, d.label));
       });
       return out;
     },

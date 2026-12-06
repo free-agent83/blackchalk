@@ -22,7 +22,7 @@ import {
   type KeyboardEvent,
 } from "react";
 import { useSketchBox, mergeRefs } from "../_rough/useSketchBox";
-import { drawnRect } from "../_rough/drawnSurface";
+import { SketchFloatingPanel } from "../_behaviour/SketchFloatingPanel";
 import { SketchIcon } from "../primitives/SketchIcon";
 import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
 import { useControllable } from "../_util/useControllable";
@@ -82,6 +82,8 @@ const MONTHS = [
   "July", "August", "September", "October", "November", "December",
 ];
 const WIDTH = { sm: 252, md: 280, lg: 320 } as const;
+/** Padding of the panel round the calendar, standalone or in a field. */
+const PANEL_PADDING = space[2];
 const EMPTY_RANGE: SketchDateRange = { from: null, to: null };
 
 type CellState = "none" | "edge" | "inside";
@@ -302,36 +304,28 @@ export const SketchDatePicker = forwardRef<HTMLDivElement, SketchDatePickerProps
     return from && to && compareDays(date, from) > 0 && compareDays(date, to) < 0 ? "inside" : "none";
   };
 
-  const frame = useSketchBox<HTMLDivElement>(
-    (rc, { w, h }) =>
-      !bare &&
-      drawnRect(rc, w, h, {
-        fill: colors.bg,
-        line: { roughness: roughness.loose, stroke: colors.fg, strokeWidth: strokes.interactive },
-      }),
-    [bare],
-  );
-  const setRef = useMemo(() => mergeRefs(frame.boxRef, ref), [frame.boxRef, ref]);
   const titleId = useId();
 
+  // The same panel the calendar of a date field floats in (SketchFloatingPanel, same padding),
+  // so a standalone calendar and a field's calendar look alike; `bare` leaves the panel to the caller.
+  const Root = bare ? "div" : SketchFloatingPanel;
   return (
-    <div
-      ref={setRef}
+    <Root
+      ref={ref}
       {...rest}
+      {...(bare ? {} : { padding: PANEL_PADDING })}
       data-size={size}
       data-mode={range ? "range" : "single"}
       style={{
         position: "relative",
         boxSizing: "border-box",
-        width: WIDTH[size],
+        width: bare ? WIDTH[size] : `calc(${WIDTH[size]}px + 2 * ${PANEL_PADDING})`,
         maxWidth: "100%",
-        padding: bare ? 0 : space[3],
         color: colors.fg,
         fontFamily: "inherit",
         ...style,
       }}
     >
-      {!bare && <svg {...frame.svgProps} />}
       <div style={{ position: "relative" }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: space[2.5] }}>
           <NavButton icon="chevron-left" onClick={() => step(-1)} label="Previous month" />
@@ -381,6 +375,6 @@ export const SketchDatePicker = forwardRef<HTMLDivElement, SketchDatePickerProps
           ))}
         </div>
       </div>
-    </div>
+    </Root>
   );
 });
