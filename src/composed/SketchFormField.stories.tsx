@@ -25,3 +25,11 @@ export const WithError: Story = {
     </SketchFormField>
   ),
 };
+
+export const WithDescription: Story = {
+  render: () => (
+    <SketchFormField label="Email address" description="We only use it to sign you in." required>
+      <SketchInput placeholder="you@example.com" />
+    </SketchFormField>
+  ),
+};

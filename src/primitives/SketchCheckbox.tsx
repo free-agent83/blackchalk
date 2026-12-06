@@ -1,146 +1,164 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+/**
+ * A checkbox with an animated hand-drawn tick. A visually hidden native `<input type="checkbox">`
+ * backs it: the ref reaches that input, `name`, `id`, `required`, `onBlur`, `aria-*` and `data-*`
+ * pass through, and a form submits it. `checked`/`defaultChecked`/`onCheckedChange(checked)`;
+ * Space or Enter toggles it. `invalid` draws a dashed outline and sets `aria-invalid`.
+ * `className` and `style` go on the drawn box. `label` is its accessible name when no visible label exists.
+ * Not for an instant on/off switch (SketchToggle).
+ */
+import { forwardRef, useState, type ChangeEvent, type ComponentPropsWithoutRef, type KeyboardEvent } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { sketchSvg } from "../_rough/sketchSvg";
+import { useSketchBox } from "../_rough/useSketchBox";
 import { colors, fills, strokes, roughness } from "../tokens";
 import { sketchSpring } from "../animations";
 import { useKeyboardFocus } from "../_focus/useKeyboardFocus";
 import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
+import { callAll, warnOnce } from "../_forms/helpers";
+import { INVALID_DASH, INVALID_STROKE } from "./_TextFieldBox";
 
-interface SketchCheckboxProps {
+export type SketchCheckboxSize = "sm" | "md" | "lg";
+
+export interface SketchCheckboxProps extends Omit<ComponentPropsWithoutRef<"input">, "size" | "type" | "onChange" | "value"> {
+  /** Controlled when defined. */
   checked?: boolean;
-  disabled?: boolean;
+  /** Initial state when uncontrolled. */
+  defaultChecked?: boolean;
+  /** Called with the new state. */
+  onCheckedChange?: (checked: boolean) => void;
+  /** @deprecated Use `onCheckedChange`. Still called with the new boolean for 0.x; removed at 1.0. */
   onChange?: (checked: boolean) => void;
-  className?: string;
-  style?: React.CSSProperties;
-  /** Accessible name for the checkbox. `label` is the friendly source (a static
-   *  sketch with a label is named for free); `aria-label` is an explicit override. */
+  /** The value a form submits when checked (native `value`). */
+  value?: string;
+  /** Default "md". */
+  size?: SketchCheckboxSize;
+  /** A field in error: draws a dashed outline and sets `aria-invalid` and `data-invalid`. */
+  invalid?: boolean;
+  /** Accessible name when there is no visible label. `aria-label` overrides it. */
   label?: string;
-  "aria-label"?: string;
-  "aria-labelledby"?: string;
 }
 
-export const SketchCheckbox = ({ checked, disabled, onChange, className, style, label, "aria-label": ariaLabel, "aria-labelledby": ariaLabelledby }: SketchCheckboxProps) => {
-  const boxRef = useRef<SVGSVGElement>(null);
-  const checkRef = useRef<SVGSVGElement>(null);
-  // Controlled only when both `checked` and `onChange` are supplied; otherwise
-  // the checkbox manages its own state so it stays clickable in a static sketch.
-  const [internalChecked, setInternalChecked] = useState(!!checked);
-  const isControlled = checked !== undefined && onChange !== undefined;
-  const isChecked = isControlled ? !!checked : internalChecked;
+const BOX = { sm: 18, md: 24, lg: 30 } as const;
 
-  useEffect(() => {
-    if (isControlled) setInternalChecked(!!checked);
-  }, [checked, isControlled]);
+/* @__PURE__ */
+export const SketchCheckbox = forwardRef<HTMLInputElement, SketchCheckboxProps>(function SketchCheckbox(
+  {
+    checked,
+    defaultChecked,
+    onCheckedChange,
+    onChange,
+    size = "md",
+    invalid,
+    label,
+    disabled,
+    className,
+    style,
+    onFocus,
+    onBlur,
+    onKeyDown,
+    "aria-label": ariaLabel,
+    "aria-labelledby": ariaLabelledby,
+    ...rest
+  },
+  ref,
+) {
+  if (onChange) warnOnce("SketchCheckbox.onChange", "SketchCheckbox `onChange` is deprecated; use `onCheckedChange`. It is removed at 1.0.");
+  const [internal, setInternal] = useState(!!defaultChecked);
+  const isChecked = checked !== undefined ? checked : internal;
+  const dim = BOX[size];
 
-  useEffect(() => {
-    const svg = boxRef.current;
-    if (!svg) return;
-    svg.replaceChildren();
-    const rc = sketchSvg(svg);
-    svg.appendChild(
-      rc.rectangle(2, 2, 20, 20, {
+  const { boxRef, svgProps } = useSketchBox<HTMLSpanElement>(
+    (rc, { w, h }) =>
+      rc.rectangle(2, 2, w - 4, h - 4, {
         roughness: roughness.interactive,
         fill: fills.ghost,
         fillStyle: "solid",
-        stroke: colors.fg,
-        strokeWidth: strokes.interactive,
+        stroke: disabled ? colors.border : colors.fg,
+        strokeWidth: invalid ? INVALID_STROKE : strokes.interactive,
+        ...(invalid ? { strokeLineDash: INVALID_DASH } : {}),
       }),
-    );
-  }, []);
-
-  useEffect(() => {
-    const svg = checkRef.current;
-    if (!svg || !isChecked) return;
-    svg.replaceChildren();
-    const rc = sketchSvg(svg);
-    svg.appendChild(
-      rc.line(7, 11, 11, 16, {
-        roughness: roughness.interactive,
-        stroke: colors.fg,
-        strokeWidth: strokes.interactive + 0.5,
-      }),
-    );
-    svg.appendChild(
-      rc.line(11, 16, 20, 5, {
-        roughness: roughness.interactive,
-        stroke: colors.fg,
-        strokeWidth: strokes.interactive + 0.5,
-      }),
-    );
-  }, [isChecked]);
-
-  const toggle = () => {
-    if (disabled) return;
-    const next = !isChecked;
-    if (!isControlled) setInternalChecked(next);
-    onChange?.(next);
-  };
-
+    [invalid, disabled],
+  );
+  const tick = useSketchBox<HTMLSpanElement>(
+    (rc, { w, h }) =>
+      [
+        rc.line(w * 0.29, h * 0.46, w * 0.46, h * 0.67, { roughness: roughness.interactive, stroke: colors.fg, strokeWidth: strokes.interactive + 0.5 }),
+        rc.line(w * 0.46, h * 0.67, w * 0.83, h * 0.21, { roughness: roughness.interactive, stroke: colors.fg, strokeWidth: strokes.interactive + 0.5 }),
+      ],
+    [],
+  );
   const { keyboardFocus, focusBind, revealFocus } = useKeyboardFocus();
 
-  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (disabled) return;
+  const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
+    const next = e.target.checked;
+    if (checked === undefined) setInternal(next);
+    onCheckedChange?.(next);
+    onChange?.(next);
+  };
+  const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
     revealFocus();
-    if (e.key === " " || e.key === "Enter") {
+    if (e.key === "Enter" && !disabled) {
       e.preventDefault();
-      toggle();
+      e.currentTarget.click();
     }
   };
 
   return (
-    <div
-      role="checkbox"
-      aria-checked={isChecked}
-      aria-label={ariaLabel ?? (ariaLabelledby ? undefined : label)}
-      aria-labelledby={ariaLabelledby}
-      aria-disabled={disabled || undefined}
-      tabIndex={disabled ? -1 : 0}
-      onClick={toggle}
-      onKeyDown={onKeyDown}
-      {...focusBind}
+    <span
+      ref={boxRef}
+      onPointerDown={focusBind.onPointerDown}
+      data-state={isChecked ? "checked" : "unchecked"}
+      data-size={size}
+      data-invalid={invalid ? "" : undefined}
+      data-disabled={disabled ? "" : undefined}
       className={`sketch-interactive${className ? ` ${className}` : ""}`}
       style={{
         position: "relative",
         display: "inline-block",
-        width: 24,
-        height: 24,
+        verticalAlign: "middle",
+        width: dim,
+        height: dim,
+        flexShrink: 0,
         cursor: disabled ? "default" : "pointer",
-        outline: "none",
         ...(disabled ? { opacity: 0.45 } : {}),
         ...style,
       }}
     >
-      {!disabled && <SketchFocusHalo visible={keyboardFocus} overhang={3} />}
-      <svg
-        ref={boxRef}
-        width={24}
-        height={24}
-        aria-hidden
-        focusable="false"
-        style={{ display: "block" }}
-      />
+      <svg {...svgProps} />
       <AnimatePresence>
         {isChecked && (
-          <motion.svg
-            key="check"
-            ref={checkRef}
-            width={24}
-            height={24}
+          <motion.span
+            key="tick"
+            ref={tick.boxRef}
             initial={{ opacity: 0, scale: 0.55, rotate: -8 }}
             animate={{ opacity: 1, scale: 1, rotate: 0 }}
             exit={{ opacity: 0, scale: 0.7, rotate: 5 }}
             transition={sketchSpring}
-            aria-hidden
-            focusable="false"
-            style={{
-              position: "absolute",
-              inset: 0,
-              transformOrigin: "50% 50%",
-              pointerEvents: "none",
-            }}
-          />
+            style={{ position: "absolute", inset: 0, transformOrigin: "50% 50%", pointerEvents: "none" }}
+          >
+            <svg {...tick.svgProps} />
+          </motion.span>
         )}
       </AnimatePresence>
-    </div>
+      {!disabled && <SketchFocusHalo visible={keyboardFocus} overhang={3} />}
+      <input
+        {...rest}
+        ref={ref}
+        type="checkbox"
+        checked={isChecked}
+        disabled={disabled}
+        onChange={handleChange}
+        onFocus={callAll(focusBind.onFocus, onFocus)}
+        onBlur={callAll(focusBind.onBlur, onBlur)}
+        onKeyDown={callAll(handleKeyDown, onKeyDown)}
+        aria-label={ariaLabel ?? (ariaLabelledby ? undefined : label)}
+        aria-labelledby={ariaLabelledby}
+        aria-invalid={invalid || rest["aria-invalid"] || undefined}
+        data-state={isChecked ? "checked" : "unchecked"}
+        data-size={size}
+        data-invalid={invalid ? "" : undefined}
+        data-disabled={disabled ? "" : undefined}
+        style={{ position: "absolute", inset: 0, width: "100%", height: "100%", margin: 0, opacity: 0, cursor: "inherit" }}
+      />
+    </span>
   );
-};
+});

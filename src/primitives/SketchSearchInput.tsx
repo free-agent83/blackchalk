@@ -1,114 +1,57 @@
 /**
- * Text field pre-fitted with a search icon and a "Search…" placeholder.
+ * Text field pre-fitted with a search icon and a "Search…" placeholder. Behaves like SketchInput:
+ * the ref reaches the `<input>`, native props pass through, `value`/`defaultValue`/`onChange(event)`
+ * are native and `onValueChange(value)` is called alongside. `className` and `style` go on the box.
  * Not for a generic field with no icon, use SketchInput instead.
- * Uncontrolled (typeable) unless both `value` and `onChange` are supplied.
  */
-import { useRef, useEffect, useState } from "react";
-import { sketchSvg } from "../_rough/sketchSvg";
-import { colors, fills, strokes, roughness, space, typography } from "../tokens";
+import { forwardRef, type ChangeEvent, type ComponentPropsWithoutRef } from "react";
+import { TextFieldBox, fieldElementStyle } from "./_TextFieldBox";
 import { SketchIcon } from "./SketchIcon";
-import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
+import { control, space, type SketchControlSize } from "../tokens";
 
-interface SketchSearchInputProps {
-  value?: string;
-  placeholder?: string;
-  disabled?: boolean;
-  onChange?: (value: string) => void;
-  className?: string;
-  style?: React.CSSProperties;
+export type SketchSearchInputSize = SketchControlSize;
+
+export interface SketchSearchInputProps extends Omit<ComponentPropsWithoutRef<"input">, "size"> {
+  /** Default "md". Compact density steps every size down. */
+  size?: SketchSearchInputSize;
+  /** A field in error: draws a heavier dashed outline and sets `aria-invalid` and `data-invalid`. */
+  invalid?: boolean;
+  /** Called with the new text alongside `onChange(event)`. */
+  onValueChange?: (value: string) => void;
 }
 
-export const SketchSearchInput = ({ value, placeholder, disabled, onChange, className, style }: SketchSearchInputProps) => {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const svgRef = useRef<SVGSVGElement>(null);
-  const [size, setSize] = useState({ w: 0, h: 0 });
-  // Uncontrolled (typeable) unless both value and onChange are supplied.
-  const [internal, setInternal] = useState(value ?? "");
-  const isControlled = value !== undefined && onChange !== undefined;
-  const current = isControlled ? value : internal;
-  useEffect(() => {
-    if (isControlled) setInternal(value ?? "");
-  }, [value, isControlled]);
+const ICON = { sm: 12, md: 14, lg: 16 } as const;
 
-  useEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
-    const ro = new ResizeObserver(([entry]) => {
-      setSize({ w: Math.round(entry.contentRect.width), h: Math.round(entry.contentRect.height) });
-    });
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-
-  useEffect(() => {
-    const svg = svgRef.current;
-    if (!svg || size.w === 0 || size.h === 0) return;
-    svg.innerHTML = "";
-    const rc = sketchSvg(svg);
-    svg.appendChild(
-      rc.rectangle(2, 2, size.w - 4, size.h - 4, {
-        roughness: roughness.interactive,
-        fill: fills.ghost,
-        fillStyle: "solid",
-        stroke: disabled ? colors.border : colors.fg,
-        strokeWidth: strokes.interactive,
-      })
-    );
-  }, [size.w, size.h, disabled]);
-
+/* @__PURE__ */
+export const SketchSearchInput = forwardRef<HTMLInputElement, SketchSearchInputProps>(function SketchSearchInput(
+  { size = "md", invalid, placeholder, type = "text", onChange, onValueChange, className, style, disabled, ...rest },
+  ref,
+) {
+  const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
+    onChange?.(e);
+    onValueChange?.(e.target.value);
+  };
+  const sizing = control[size];
   return (
-    <div
-      ref={containerRef}
-      className={`sketch-field sketch-kb-focus${className ? ` ${className}` : ""}`}
-      style={{
-        position: "relative",
-        width: "100%",
-        ...(disabled ? { opacity: 0.5, cursor: "not-allowed" } : {}),
-        ...style,
-      }}
-    >
-      <svg
-        ref={svgRef}
-        width={size.w}
-        height={size.h}
-        style={{ position: "absolute", top: 0, left: 0, pointerEvents: "none" }}
-      />
-      {!disabled && <SketchFocusHalo overhang={4} />}
-      <div
-        style={{
-          position: "relative",
-          display: "flex",
-          alignItems: "center",
-          padding: `${space[2]} ${space[3]}`,
-          gap: space[2],
-        }}
-      >
+    <TextFieldBox size={size} invalid={invalid} disabled={disabled} className={className} style={style}>
+      <div style={{ position: "relative", display: "flex", alignItems: "center", paddingLeft: sizing.paddingX, gap: space[2] }}>
         <span aria-hidden="true" style={{ display: "inline-flex" }}>
-          <SketchIcon name="search" size={14} />
+          <SketchIcon name="search" size={ICON[size]} />
         </span>
         <input
-          value={current}
+          {...rest}
+          ref={ref}
+          type={type}
           placeholder={placeholder ?? "Search…"}
           disabled={disabled}
-          type="text"
-          onChange={(e) => {
-            const v = e.target.value;
-            if (!isControlled) setInternal(v);
-            onChange?.(v);
-          }}
-          style={{
-            flex: 1,
-            fontFamily: "inherit",
-            fontSize: typography.size.sm,
-            color: colors.fg,
-            background: "transparent",
-            border: "none",
-            outline: "none",
-            caretColor: colors.fg,
-            cursor: disabled ? "not-allowed" : "text",
-          }}
+          onChange={handleChange}
+          aria-invalid={invalid || rest["aria-invalid"] || undefined}
+          data-size={size}
+          data-invalid={invalid ? "" : undefined}
+          data-disabled={disabled ? "" : undefined}
+          style={{ ...fieldElementStyle(size, disabled), flex: 1, minWidth: 0, paddingLeft: 0 }}
         />
       </div>
-    </div>
+    </TextFieldBox>
   );
-};
+});

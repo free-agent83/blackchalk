@@ -77,3 +77,29 @@ A component meets the contract when it has: the above; a head comment; a story p
 size; a row in `CATALOG.md`; an interaction test (`*.test.tsx`) for its keys, its controlled and
 uncontrolled behaviour and its ref; a clean `npm run a11y -- --only <Name>`; and `typecheck`,
 `check:tokens`, `check:catalog`, `check:boundaries` and `build` green.
+
+## Migration
+
+### Form fields (P2-A, 0.x)
+
+- **`SketchInput`, `SketchTextarea`, `SketchSearchInput`: `onChange` is now the native event handler.**
+  It used to be called with the new string. A caller cannot be detected from the function, so there
+  is no compatibility shim: change `onChange={setValue}` to `onValueChange={setValue}` (or
+  `onChange={(e) => setValue(e.target.value)}`). Both are called on every edit. In TypeScript the
+  old form no longer type-checks, so the break is loud. The same change applies to the wrappers
+  that forwarded it (`SketchSearchBar` keeps its own `onChange(value)` API).
+- **`value` alone now controls.** A text field used to be controlled only when both `value` and
+  `onChange` were given. It follows the native rule now: `value` defined means controlled. Use
+  `defaultValue` for a field that seeds itself and then manages its own text.
+- **`SketchCheckbox`, `SketchToggle`: `onChange(checked)` is kept as a deprecated alias** of
+  `onCheckedChange(checked)`, and warns once in development. `checked` alone now controls (use
+  `defaultChecked` to seed). Both render a hidden native `<input type="checkbox">` and forward their
+  ref to it; the `role="checkbox"`/`role="switch"` element is that input, so a form submits it.
+- **`SketchRadioGroup`: `onChange(value)` is kept as a deprecated alias** of `onValueChange(value)`.
+  `value` alone now controls; `defaultValue` seeds. The ref reaches the first option's input.
+- **`SketchInput` `inputProps`** still works but is deprecated: pass the attributes directly.
+- **No placeholder-as-name fallback.** The text fields no longer set `aria-label` from the
+  placeholder; a native input is named by its placeholder anyway. A visible `<label>` (or
+  `SketchFormField`) now wins instead of being overridden.
+- `SketchFormField`'s `label` and `SketchFormRow`'s `label`/`description` accept any node, and both
+  wire their single child control by `id`.

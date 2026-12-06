@@ -21,7 +21,7 @@ export const SketchSearchBar = ({
       <SketchSearchInput
         value={value}
         placeholder={placeholder}
-        onChange={onChange}
+        onValueChange={onChange}
         style={{ width: "100%", display: "block" }}
       />
     </div>

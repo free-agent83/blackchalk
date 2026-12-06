@@ -1,26 +1,31 @@
 /**
- * Form container: wraps children in a SketchCard, lays them out vertically, and calls `onSubmit` with `preventDefault` already handled.
- * Not for a single labelled field, use SketchFormField for that within the form.
- * Renders a real `<form>` element; `onSubmit` is optional.
+ * Form container: a real `<form>` inside a SketchCard, laid out vertically. The ref reaches the
+ * `<form>`, native form props (`id`, `name`, `action`, `noValidate`, `onReset`, `data-*`) pass
+ * through, and `className`/`style` merge onto it. `onSubmit` is called after `preventDefault`,
+ * unless an `action` is given (then the browser submits as usual).
+ * Not for a single labelled field, use SketchFormField within the form.
  */
-import type { ReactNode, FormEvent } from "react";
+import { forwardRef, type ComponentPropsWithoutRef } from "react";
 import { SketchCard } from "../primitives";
 import { space } from "../tokens";
 
-interface SketchFormProps {
-  children: ReactNode;
-  onSubmit?: (e: FormEvent<HTMLFormElement>) => void;
-}
+export interface SketchFormProps extends ComponentPropsWithoutRef<"form"> {}
 
-export const SketchForm = ({ children, onSubmit }: SketchFormProps) => {
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
+/* @__PURE__ */
+export const SketchForm = forwardRef<HTMLFormElement, SketchFormProps>(function SketchForm(
+  { children, onSubmit, action, style, ...rest },
+  ref,
+) {
+  const handleSubmit = (e: Parameters<NonNullable<SketchFormProps["onSubmit"]>>[0]) => {
+    if (action === undefined) e.preventDefault();
     onSubmit?.(e);
   };
-
   return (
     <SketchCard block>
       <form
+        {...rest}
+        ref={ref}
+        action={action}
         onSubmit={handleSubmit}
         style={{
           display: "flex",
@@ -29,10 +34,11 @@ export const SketchForm = ({ children, onSubmit }: SketchFormProps) => {
           padding: space[8],
           fontFamily: "inherit",
           color: "var(--sketch-fg)",
+          ...style,
         }}
       >
         {children}
       </form>
     </SketchCard>
   );
-};
+});
