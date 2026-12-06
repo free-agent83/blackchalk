@@ -211,3 +211,15 @@ describe("SketchDropdown (simple wrapper)", () => {
     expect(screen.getByRole("menuitem", { name: "One" })).toBeTruthy();
   });
 });
+
+describe("SketchDropdownMenu naming", () => {
+  it("is named by its trigger when it has no aria-label", () => {
+    render(
+      <SketchDropdownMenu defaultOpen>
+        <SketchDropdownMenuTrigger><SketchButton>Actions</SketchButton></SketchDropdownMenuTrigger>
+        <SketchDropdownMenuContent><SketchDropdownMenuItem>Edit</SketchDropdownMenuItem></SketchDropdownMenuContent>
+      </SketchDropdownMenu>,
+    );
+    expect(screen.getByRole("menu", { name: "Actions" })).toBeTruthy();
+  });
+});

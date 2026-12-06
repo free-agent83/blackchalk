@@ -39,6 +39,16 @@ type Drawn = SVGElement | null | false | undefined;
 
 const SVG_STYLE: CSSProperties = { position: "absolute", top: 0, left: 0, pointerEvents: "none", overflow: "visible" };
 
+/**
+ * An element's size as laid out, ignoring CSS transforms. A dialog scales up as it opens, and
+ * `getBoundingClientRect` would catch it mid-way: the line would be drawn too small and stay so,
+ * because a transform never wakes the ResizeObserver. SVG elements have no offset size.
+ */
+export function layoutSize(node: Element): { width: number; height: number } {
+  const { offsetWidth: width, offsetHeight: height } = node as HTMLElement;
+  return width || height ? { width, height } : node.getBoundingClientRect();
+}
+
 export function useSketchBox<T extends Element>(
   draw: (rc: RoughSVG, size: SketchBoxSize) => Drawn | Drawn[],
   deps: readonly unknown[],
@@ -55,7 +65,7 @@ export function useSketchBox<T extends Element>(
     nodeRef.current = node;
     if (!node) return;
     const measure = () => {
-      const r = node.getBoundingClientRect();
+      const r = layoutSize(node);
       setSize((s) => {
         const w = Math.round(r.width);
         const h = Math.round(r.height);
