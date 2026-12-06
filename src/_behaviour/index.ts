@@ -14,3 +14,5 @@ export * as Select from "@radix-ui/react-select";
 export * as HoverCard from "@radix-ui/react-hover-card";
 export * as Collapsible from "@radix-ui/react-collapsible";
 export * as ToggleGroup from "@radix-ui/react-toggle-group";
+export * as Menubar from "@radix-ui/react-menubar";
+export * as NavigationMenu from "@radix-ui/react-navigation-menu";
