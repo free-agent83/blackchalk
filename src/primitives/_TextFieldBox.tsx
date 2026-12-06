@@ -5,6 +5,7 @@
  */
 import type { CSSProperties, ReactNode } from "react";
 import { useSketchBox } from "../_rough/useSketchBox";
+import { drawnRect } from "../_rough/drawnSurface";
 import { colors, control, fills, strokes, roughness, type SketchControlSize } from "../tokens";
 import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
 
@@ -23,13 +24,16 @@ export interface TextFieldBoxProps {
 export function TextFieldBox({ size, invalid, disabled, className, style, children }: TextFieldBoxProps) {
   const { boxRef, svgProps } = useSketchBox<HTMLDivElement>(
     (rc, { w, h }) =>
-      rc.rectangle(2, 2, w - 4, h - 4, {
-        roughness: roughness.interactive,
+      // Fill and line from one shape, so the wash never pokes past the line. A disabled field
+      // keeps its ink line; the box's own opacity quietens it.
+      drawnRect(rc, w, h, {
         fill: fills.ghost,
-        fillStyle: "solid",
-        stroke: colors.fg,
-        strokeWidth: invalid ? INVALID_STROKE : strokes.interactive,
-        ...(invalid ? { strokeLineDash: INVALID_DASH } : {}),
+        line: {
+          roughness: roughness.interactive,
+          stroke: colors.fg,
+          strokeWidth: invalid ? INVALID_STROKE : strokes.interactive,
+          ...(invalid ? { strokeLineDash: INVALID_DASH } : {}),
+        },
       }),
     [disabled, invalid],
   );

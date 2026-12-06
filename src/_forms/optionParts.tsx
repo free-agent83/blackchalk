@@ -5,6 +5,7 @@
  */
 import type { CSSProperties, ReactNode } from "react";
 import { useSketchBox } from "../_rough/useSketchBox";
+import { drawnRect } from "../_rough/drawnSurface";
 import { colors, control, fills, roughness, space, strokes, type SketchControlSize } from "../tokens";
 import { INVALID_DASH, INVALID_STROKE } from "../primitives/_TextFieldBox";
 
@@ -12,13 +13,16 @@ import { INVALID_DASH, INVALID_STROKE } from "../primitives/_TextFieldBox";
 export function useFieldBox<T extends Element>(invalid?: boolean, disabled?: boolean) {
   return useSketchBox<T>(
     (rc, { w, h }) =>
-      rc.rectangle(2, 2, w - 4, h - 4, {
-        roughness: roughness.interactive,
+      // Fill and line from one shape, so the wash never pokes past the line. A disabled field
+      // keeps its ink line; the box's own opacity quietens it.
+      drawnRect(rc, w, h, {
         fill: fills.ghost,
-        fillStyle: "solid",
-        stroke: disabled ? colors.border : colors.fg,
-        strokeWidth: invalid ? INVALID_STROKE : strokes.interactive,
-        ...(invalid ? { strokeLineDash: INVALID_DASH } : {}),
+        line: {
+          roughness: roughness.interactive,
+          stroke: colors.fg,
+          strokeWidth: invalid ? INVALID_STROKE : strokes.interactive,
+          ...(invalid ? { strokeLineDash: INVALID_DASH } : {}),
+        },
       }),
     [invalid, disabled],
   );
@@ -81,7 +85,7 @@ export const optionRowStyle = (size: SketchControlSize, disabled?: boolean): CSS
   fontFamily: "inherit",
   fontSize: control[size].text,
   color: colors.fg,
-  opacity: disabled ? 0.45 : 1,
+  opacity: disabled ? 0.6 : 1,
 });
 
 export const optionLabelStyle: CSSProperties = {
