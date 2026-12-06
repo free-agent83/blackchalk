@@ -50,7 +50,8 @@ The package carries its own instructions, at the version installed:
 | File | What it holds |
 |---|---|
 | `node_modules/blackchalk/AGENTS.md` | Setup and the rules: monochrome only, tokens never raw values, components for the common 80% and draw the rest, build pages from the layout patterns |
-| `node_modules/blackchalk/CATALOG.md` | All 88 components by purpose, with what each is for, what it is not for and the neighbour to use instead |
+| `node_modules/blackchalk/CATALOG.md` | Every component by purpose, with what each is for, what it is not for and the neighbour to use instead |
+| `node_modules/blackchalk/docs/contract.md` | How every component behaves (refs, native props, value naming, sizes) and the migration notes between versions |
 | `node_modules/blackchalk/skills/blackchalk/` | A Claude Code skill that loads the above whenever a task builds UI with blackchalk |
 
 Point a project at them with one line in its `AGENTS.md` or `CLAUDE.md`:
@@ -70,8 +71,10 @@ The [starter app](https://github.com/free-agent83/blackchalk-starter) has all of
 
 ## What is in it
 
-88 components across text, form controls, overlays, navigation, display, feedback, charts, page
-layout and commerce patterns. [CATALOG.md](CATALOG.md) lists them all; the
+Components across text, form controls, overlays and menus, navigation, display, feedback, charts,
+page layout and commerce patterns. They behave like the elements they render: refs and native props
+pass through, so form libraries such as react-hook-form work directly, controls come in three sizes,
+and `data-density="compact"` tightens a whole screen for dense desktop UI. [CATALOG.md](CATALOG.md) lists them all; the
 [docs](https://blackchalk.design/docs) show each one live.
 
 The library covers the common 80% and stops there on purpose. For the rest (a hero, a pricing
@@ -87,7 +90,8 @@ from, and is exported:
 |---|---|
 | `colors`, `fills` | ink, muted text, borders, background, and five solid fill strengths |
 | `strokes`, `roughness` | how thick a drawn line is, and how far it wanders (a theme's `roughness` scales it all) |
-| `space` | padding, margin and gap on a 4px scale |
+| `space` | padding, margin and gap on a 4px scale (`data-density="compact"` tightens it) |
+| `control` | the label size and padding of each control size (`sm`, `md`, `lg`) |
 | `typography` | the hand font and a running-text font, an eleven-step type scale in real sizes, line heights and letter spacing |
 
 `blackchalk/tokens` exports the same values without React, for server code and build scripts.
@@ -101,7 +105,8 @@ setting, and every other colour is derived from the ink. Dark mode is `data-them
 ## Accessibility
 
 The drawing is paint over real semantics: buttons are `<button>`, inputs are `<input>`, custom
-widgets carry the right roles and keys, and overlays trap and restore focus. Keyboard focus is a
+widgets carry the right roles and keys (menus, popovers, selects and dialogs are built on Radix's
+behaviour), and overlays trap and restore focus. Keyboard focus is a
 hand-drawn halo rather than a browser outline. Every story is scanned with axe-core in light and
 dark mode, plus a keyboard sweep, before each release.
 

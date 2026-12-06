@@ -19,6 +19,7 @@ jobs:
       - run: npm run check:tokens
       - run: npm run check:catalog
       - run: npm run check:boundaries
+      - run: npm run check:agents
       - run: npm test
       - run: npm run build
 

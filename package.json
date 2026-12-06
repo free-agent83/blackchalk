@@ -11,7 +11,8 @@
     "dist",
     "AGENTS.md",
     "CATALOG.md",
-    "skills"
+    "skills",
+    "docs/contract.md"
   ],
   "main": "./dist/index.js",
   "module": "./dist/index.js",
@@ -48,10 +49,11 @@
     "a11y": "node scripts/a11y/discover.mjs",
     "a11y:fast": "node scripts/a11y/discover.mjs --skip-build",
     "a11y:gate": "node scripts/a11y/discover.mjs --gate",
-    "prepublishOnly": "npm run typecheck && npm run check:tokens && npm run check:catalog && npm run a11y:gate",
+    "prepublishOnly": "npm run typecheck && npm test && npm run check:tokens && npm run check:catalog && npm run check:boundaries && npm run check:agents && npm run a11y:gate",
     "prepack": "npm run build",
     "test": "vitest run",
-    "check:boundaries": "node scripts/check-boundaries.mjs"
+    "check:boundaries": "node scripts/check-boundaries.mjs",
+    "check:agents": "node scripts/check-agents.mjs"
   },
   "peerDependencies": {
     "react": ">=18",

@@ -21,6 +21,13 @@ Then build:
   `SketchPageLayout`, `SketchSection`, `SketchCardGrid` and the rest in the catalogue).
 - Set every piece of text with `SketchText` (display, title, heading, lead, body, label, caption,
   note), so the hierarchy comes from the system.
+- Wire controls the blackchalk way: `value`/`defaultValue`/`onValueChange` (and `checked`…,
+  `open`…); text fields are native (`onChange(event)`, plus `onValueChange(value)`). Refs and native
+  props pass through, so `register()` from react-hook-form works. Use `type="submit"` on the one
+  button that submits; others default to `type="button"`.
+- Compose overlays and menus from their parts (`SketchPopoverTrigger` + `SketchPopoverContent`, the
+  `SketchDropdownMenu…` family); notify with `toast()` and one `SketchToaster`.
+- For a dense desktop screen, set `data-density="compact"` on the shell, not smaller sizes one by one.
 - Style anything around the components with the token exports: `space`, `typography`, `colors`,
   `fills`. No raw px, rem or colour values.
 - If the screen needs something the catalogue does not have and existing components cannot be

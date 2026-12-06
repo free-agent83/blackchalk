@@ -36,6 +36,8 @@ paper background, the dotted grid, the ink colour and the font.
 - **A second font for running text:** set `--sketch-font-body` (or `bodyFont` on the theme).
   `SketchText`'s lead, body, label and caption styles use it; headlines stay in the hand font. Left
   unset, everything uses `--sketch-font`.
+- **Dense desktop screens:** set `data-density="compact"` on any ancestor. Spacing tightens and every
+  control steps down a size; nothing else changes.
 - **Next.js App Router:** the components are client modules and can be rendered from a Server
   Component page. Server code that needs tokens or theme maths imports from `blackchalk/tokens`,
   which has no React in it.
@@ -83,9 +85,28 @@ paper background, the dotted grid, the ink colour and the font.
    components already carry. Never add a CSS `outline`, ring, `box-shadow` or blur as a focus or
    decoration style.
 
-6. **Interactive components work uncontrolled.** Pass `value` and `onChange` to control one, or
-   only `value` to seed it and let it manage its own state. Display-only components (charts,
-   badges, cards, skeletons) are deliberately inert.
+6. **Interactive components work controlled or uncontrolled, with one naming scheme.** A value
+   control takes `value`, `defaultValue` and `onValueChange(value)`; a checkable one `checked`,
+   `defaultChecked` and `onCheckedChange(checked)`; anything that opens `open`, `defaultOpen` and
+   `onOpenChange(open)`. Text fields (`SketchInput`, `SketchTextarea`, `SketchSearchInput`) are
+   native: `onChange` receives the event, and `onValueChange` the string. A defined value prop
+   controls the component; leave it out (or pass the `default…` prop) and it manages its own state.
+   Display-only components (charts, badges, cards, skeletons) are deliberately inert.
+
+7. **Components behave like the element they render.** Every component forwards its `ref` and
+   passes native props (`id`, `name`, `onBlur`, `required`, `aria-*`, `data-*`, `className`)
+   through, so form libraries such as react-hook-form `register()` work directly. Buttons default to
+   `type="button"`; pass `type="submit"` for the one that submits. Boxed controls take
+   `size="sm" | "md" | "lg"`. Fields take `invalid`; inside `SketchFormField` an `error` sets it and
+   links the message. State shows as `data-state`, `data-disabled`, `data-invalid` attributes.
+
+8. **Larger pieces are built from parts.** Menus, popovers, modals, drawers, selects, tabs and cards
+   have parts named after the component, listed in backticks in its `CATALOG.md` row:
+   `SketchPopover` > `SketchPopoverTrigger` + `SketchPopoverContent`; `SketchDropdownMenu` >
+   `SketchDropdownMenuTrigger` + `SketchDropdownMenuContent` + `SketchDropdownMenuItem`;
+   `SketchCard` > `SketchCardHeader` + `SketchCardContent` + `SketchCardFooter`. A trigger part wraps
+   one element (usually a `SketchButton`) and renders nothing of its own. Notifications are
+   `toast("Saved")` with one `SketchToaster` mounted at the root.
 
 ## Where to look
 
@@ -93,31 +114,41 @@ paper background, the dotted grid, the ink colour and the font.
 2. **One component's props:** the type definitions (`dist/index.d.ts`). Props carry JSDoc.
 3. **Examples:** the docs at https://blackchalk.design and the live Storybook at
    https://storybook.blackchalk.design.
-4. **Embedding in a shadow root:** `docs/embedding.md` in the repository.
+4. **The component contract and migration notes:** `docs/contract.md` (shipped in the package).
+5. **Embedding in a shadow root:** `docs/embedding.md` in the repository.
 
 ## Working on blackchalk itself
 
 This section is for changes to the library, in its own repository.
 
 ```bash
-npm run typecheck      # types
-npm run check:tokens   # sketch.css and the built-in themes declare the same colours
-npm run check:catalog  # CATALOG.md names every exported component and nothing else
-npm run build          # library build (tsup)
-npm run storybook      # the component workshop, port 6006
-npm run a11y           # axe-core in light and dark, plus a keyboard sweep, over every story
+npm run typecheck        # types
+npm test                 # behaviour tests (Vitest + Testing Library): keys, values, refs, forms
+npm run check:tokens     # sketch.css and the built-in themes declare the same colours
+npm run check:catalog    # CATALOG.md names every exported component and nothing else
+npm run check:boundaries # Radix stays inside src/_behaviour/; adapters import only the core
+npm run check:agents     # these docs name only real components and real commands
+npm run build            # library build (tsup)
+npm run storybook        # the component workshop, port 6006
+npm run a11y             # axe-core in light and dark, plus a keyboard sweep, over every story
 ```
 
-There is no unit test runner. A change is done when all of the above pass.
+A change is done when all of the above pass; CI runs them on every push.
 
 - Every component uses the tokens above; `src/tokens.ts` is the only place a value is decided.
 - A new component earns its place by repeating: the same piece built by hand in more than one
-  screen or project, or a control with behaviour that is easy to get wrong. A list of what other
-  systems have is not a reason on its own. `SketchPhoneFrame` is the worked example: Delible's phone
+  screen or project, or a control with behaviour that is easy to get wrong (every control a
+  product UI needs counts). A list of what other systems have is not a reason on its own. `SketchPhoneFrame` is the worked example: Delible's phone
   sketches and a marketing homepage both built the same phone from `SketchOutline`, so it became a
   component, and gained what hand-built copies lacked (overlays that stay inside the screen).
-- A new component needs a story, a row in `CATALOG.md`, a head comment, and a clean a11y scan.
-- Every component that draws gets its surface from `sketchSvg` (`src/_rough/sketchSvg.ts`), never
-  `rough.svg` directly, so the theme's wobble setting reaches it.
+- Every component follows `docs/contract.md`: refs, native props, value naming, sizes, data
+  attributes. `SketchButton` is the worked example.
+- A new component needs a story, a row in `CATALOG.md`, a head comment, a behaviour test
+  (`*.test.tsx`) and a clean a11y scan.
+- Every component that draws gets its surface through `useSketchBox` (`src/_rough/useSketchBox.ts`),
+  which wraps `sketchSvg`, never `rough.svg` directly, so the theme's wobble reaches it and the line
+  is seeded and holds still across re-renders.
+- Behaviour (focus, keys, dismissal, positioning) comes from Radix, imported only in
+  `src/_behaviour/`. No Radix type or prop appears in a public component's props.
 - Accessibility conventions (roles, keys, the focus halo, dialog focus handling) are in
   `docs/a11y-loop/SKILL.md`. Copy what `SketchButton` does when a convention is unclear.
