@@ -5,8 +5,7 @@
  * button inside the panel closes it.
  */
 import { createElement, forwardRef, type ComponentPropsWithoutRef, type ElementType, type ReactElement } from "react";
-import { Dialog } from "./index";
-import { usePartRegistration } from "./SketchDialogLayer";
+import { useDialogKit, usePartRegistration } from "./SketchDialogLayer";
 import { SketchIcon } from "../primitives/SketchIcon";
 import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
 import { colors, space, typography } from "../tokens";
@@ -22,8 +21,9 @@ export const SketchDialogTitle = forwardRef<HTMLElement, SketchDialogTitleProps>
   ref,
 ) {
   usePartRegistration("title");
+  const kit = useDialogKit();
   return (
-    <Dialog.Title asChild>
+    <kit.Title asChild>
       {createElement(as, {
         ref,
         ...rest,
@@ -35,7 +35,7 @@ export const SketchDialogTitle = forwardRef<HTMLElement, SketchDialogTitleProps>
           ...style,
         },
       })}
-    </Dialog.Title>
+    </kit.Title>
   );
 });
 
@@ -47,8 +47,9 @@ export interface SketchDialogDescriptionProps extends ComponentPropsWithoutRef<"
 export const SketchDialogDescription = forwardRef<HTMLElement, SketchDialogDescriptionProps>(
   function SketchDialogDescription({ as = "p", style, ...rest }, ref) {
     usePartRegistration("description");
+    const kit = useDialogKit();
     return (
-      <Dialog.Description asChild>
+      <kit.Description asChild>
         {createElement(as, {
           ref,
           ...rest,
@@ -59,19 +60,22 @@ export const SketchDialogDescription = forwardRef<HTMLElement, SketchDialogDescr
             ...style,
           },
         })}
-      </Dialog.Description>
+      </kit.Description>
     );
   },
 );
 
 /** A button inside the panel that closes it, e.g. "Cancel". One element child. */
-export const SketchDialogClose = ({ children }: { children: ReactElement }) => (
-  <Dialog.Close asChild>{children}</Dialog.Close>
-);
+export const SketchDialogClose = ({ children }: { children: ReactElement }) => {
+  const kit = useDialogKit();
+  return <kit.Close asChild>{children}</kit.Close>;
+};
 
 /** The round close button of a header. Draws its own focus halo; no CSS outline. */
-export const SketchDialogCloseButton = ({ color }: { color?: string }) => (
-  <Dialog.Close asChild>
+export const SketchDialogCloseButton = ({ color }: { color?: string }) => {
+  const kit = useDialogKit();
+  return (
+  <kit.Close asChild>
     {/* eslint-disable-next-line no-restricted-syntax */}
     <button
       type="button"
@@ -91,6 +95,7 @@ export const SketchDialogCloseButton = ({ color }: { color?: string }) => (
       <SketchFocusHalo overhang={2} />
       <SketchIcon name="close" size={18} />
     </button>
-  </Dialog.Close>
-);
+  </kit.Close>
+  );
+};
 

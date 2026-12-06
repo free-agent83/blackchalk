@@ -31,6 +31,14 @@ import { PortalThemeScope } from "../theme/PortalThemeScope";
 import { sketchPanelSpring } from "../animations";
 import { colors } from "../tokens";
 
+/**
+ * Which Radix dialog the panel belongs to. Dialog and AlertDialog keep separate state, so the
+ * surface and the named parts must use the pieces that match their root.
+ */
+export type DialogKit = Pick<typeof Dialog, "Portal" | "Overlay" | "Content" | "Title" | "Description" | "Close">;
+const DialogKitContext = createContext<DialogKit>(Dialog);
+export const useDialogKit = () => useContext(DialogKitContext);
+
 /** Which named parts the panel has, so the layer can name and describe it correctly. */
 interface PartsContextValue {
   addTitle: () => () => void;
@@ -63,11 +71,10 @@ export interface PanelMotion {
   exit: MotionTarget;
 }
 
-export interface SketchDialogLayerProps
-  extends OpenStateProps,
-    Omit<ComponentPropsWithoutRef<"div">, "title" | "dir"> {
-  /** One element that opens the layer; it receives the handlers and `aria-expanded`. */
-  trigger?: ReactElement;
+export interface SketchDialogSurfaceProps extends Omit<ComponentPropsWithoutRef<"div">, "title" | "dir"> {
+  isOpen: boolean;
+  /** The Radix dialog this surface is inside. Default Dialog. */
+  kit?: DialogKit;
   /** Block the page behind (focus trap, inert page, outside click closes). */
   modal?: boolean;
   /** Draw the dimmed backdrop. Only with `modal`. */
@@ -84,14 +91,12 @@ export interface SketchDialogLayerProps
   children?: ReactNode;
 }
 
+/** The portalled, drawn and animated panel; the Radix root around it holds the open state. */
 /* @__PURE__ */
-export const SketchDialogLayer = forwardRef<HTMLDivElement, SketchDialogLayerProps>(function SketchDialogLayer(
+export const SketchDialogSurface = forwardRef<HTMLDivElement, SketchDialogSurfaceProps>(function SketchDialogSurface(
   {
-    open,
-    defaultOpen,
-    onOpenChange,
-    onClose,
-    trigger,
+    isOpen,
+    kit = Dialog,
     modal = true,
     backdrop = true,
     container,
@@ -107,7 +112,6 @@ export const SketchDialogLayer = forwardRef<HTMLDivElement, SketchDialogLayerPro
   },
   ref,
 ) {
-  const [isOpen, setOpen] = useOpenState({ open, defaultOpen, onOpenChange, onClose });
   const target = useResolvedPortalContainer(container);
   const [titles, setTitles] = useState(0);
   const [descriptions, setDescriptions] = useState(0);
@@ -148,21 +152,20 @@ export const SketchDialogLayer = forwardRef<HTMLDivElement, SketchDialogLayerPro
   const fade = { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 } };
 
   return (
-    <Dialog.Root open={isOpen} onOpenChange={setOpen} modal={modal}>
-      {trigger && <Dialog.Trigger asChild>{trigger}</Dialog.Trigger>}
-      <Dialog.Portal forceMount container={target as HTMLElement | null}>
+    <DialogKitContext.Provider value={kit}>
+      <kit.Portal forceMount container={target as HTMLElement | null}>
         {/* A real element for Radix's portal to clone onto; it generates no box. */}
         <div style={{ display: "contents" }}>
           <AnimatePresence>
             {isOpen && (
               <PortalThemeScope key="layer">
                 {modal && backdrop && lockScroll && (
-                  <Dialog.Overlay asChild forceMount>
+                  <kit.Overlay asChild forceMount>
                     <motion.div {...fade} data-backdrop="" style={overlayStyle} />
-                  </Dialog.Overlay>
+                  </kit.Overlay>
                 )}
                 {modal && backdrop && !lockScroll && <motion.div {...fade} data-backdrop="" style={overlayStyle} />}
-                <Dialog.Content
+                <kit.Content
                   asChild
                   forceMount
                   ref={ref}
@@ -191,19 +194,40 @@ export const SketchDialogLayer = forwardRef<HTMLDivElement, SketchDialogLayerPro
                     <PartsContext.Provider value={parts}>
                       {/* aria-label names the panel through a hidden title; with neither, Radix says so. */}
                       {ariaLabel && titles === 0 && (
-                        <Dialog.Title asChild>
+                        <kit.Title asChild>
                           <span style={VISUALLY_HIDDEN}>{ariaLabel}</span>
-                        </Dialog.Title>
+                        </kit.Title>
                       )}
                       {children}
                     </PartsContext.Provider>
                   </motion.div>
-                </Dialog.Content>
+                </kit.Content>
               </PortalThemeScope>
             )}
           </AnimatePresence>
         </div>
-      </Dialog.Portal>
+      </kit.Portal>
+    </DialogKitContext.Provider>
+  );
+});
+
+export interface SketchDialogLayerProps
+  extends OpenStateProps,
+    Omit<SketchDialogSurfaceProps, "isOpen" | "kit"> {
+  /** One element that opens the layer; it receives the handlers and `aria-expanded`. */
+  trigger?: ReactElement;
+}
+
+/* @__PURE__ */
+export const SketchDialogLayer = forwardRef<HTMLDivElement, SketchDialogLayerProps>(function SketchDialogLayer(
+  { open, defaultOpen, onOpenChange, onClose, trigger, modal = true, ...rest },
+  ref,
+) {
+  const [isOpen, setOpen] = useOpenState({ open, defaultOpen, onOpenChange, onClose });
+  return (
+    <Dialog.Root open={isOpen} onOpenChange={setOpen} modal={modal}>
+      {trigger && <Dialog.Trigger asChild>{trigger}</Dialog.Trigger>}
+      <SketchDialogSurface ref={ref} isOpen={isOpen} modal={modal} {...rest} />
     </Dialog.Root>
   );
 });
