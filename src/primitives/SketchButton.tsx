@@ -71,23 +71,32 @@ export const SketchButton = forwardRef<HTMLElement, SketchButtonProps>(function 
   const Tag: ElementType = as ?? "button";
   const isButton = Tag === "button";
   const inert = disabled || loading;
-  const drawn = variant !== "tertiary";
+  // An open overlay's trigger (Radix sets aria-expanded / data-state="open" on it) reads as pressed.
+  const open =
+    rest["aria-expanded"] === true ||
+    rest["aria-expanded"] === "true" ||
+    (rest as Record<string, unknown>)["data-state"] === "open";
+  const drawn = variant !== "tertiary" || open;
 
   const { boxRef, svgProps } = useSketchBox<HTMLElement>(
     (rc, { w, h }) => {
       if (!drawn) return null;
       const box = (opts: object) => rc.rectangle(2, 2, w - 4, h - 4, { roughness: roughness.interactive, ...opts });
-      const wash = variant === "primary" ? fills.strong : (fill ?? fills.faint);
+      const wash = variant === "primary" ? fills.strong : open ? fills.light : (fill ?? fills.faint);
       return [
         box({ fill: wash, fillStyle: "solid", stroke: "none", strokeWidth: 0 }),
-        box({
-          fill: "none",
-          stroke: variant === "secondary" && disabled ? colors.border : colors.fg,
-          strokeWidth: strokes.interactive,
-        }),
+        variant === "tertiary"
+          ? null
+          : box({
+              fill: "none",
+              stroke: variant === "secondary" && disabled ? colors.border : colors.fg,
+              // Secondary is the default button: a heavier line, so it reads as a firm ink
+              // border in light and dark.
+              strokeWidth: variant === "secondary" ? strokes.bold : strokes.interactive,
+            }),
       ];
     },
-    [variant, fill, disabled, drawn],
+    [variant, fill, disabled, drawn, open],
   );
   const setRef = useMemo(() => mergeRefs(boxRef, ref), [boxRef, ref]);
 
@@ -117,6 +126,7 @@ export const SketchButton = forwardRef<HTMLElement, SketchButtonProps>(function 
       onClick={handleClick}
       aria-busy={loading || undefined}
       data-variant={variant}
+      data-pressed={open ? "" : undefined}
       data-size={size}
       data-disabled={disabled ? "" : undefined}
       data-loading={loading ? "" : undefined}

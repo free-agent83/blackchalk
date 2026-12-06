@@ -78,4 +78,14 @@ describe("SketchToggle", () => {
     expect(s.hasAttribute("data-invalid")).toBe(true);
     expect(s.dataset.size).toBe("sm");
   });
+
+  it("only the switch answers hover, not the label text, and clicking the label still toggles", async () => {
+    const onCheckedChange = vi.fn();
+    render(<SketchToggle label="Notify me" onCheckedChange={onCheckedChange} />);
+    const text = screen.getByText("Notify me");
+    expect(text.closest(".sketch-interactive")).toBeNull();
+    expect(screen.getByRole("switch").closest(".sketch-interactive")).not.toBeNull();
+    await userEvent.click(text);
+    expect(onCheckedChange).toHaveBeenCalledWith(true);
+  });
 });

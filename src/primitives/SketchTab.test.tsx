@@ -34,4 +34,10 @@ describe("SketchTab", () => {
     expect(ref.current?.disabled).toBe(true);
     expect(ref.current?.hasAttribute("data-disabled")).toBe(true);
   });
+
+  it("reserves its bold width so the active tab does not resize", () => {
+    render(<SketchTab>Archived</SketchTab>);
+    const label = screen.getByRole("tab", { name: "Archived" }).querySelector(".sketch-tab-label");
+    expect(label?.getAttribute("data-text")).toBe("Archived");
+  });
 });

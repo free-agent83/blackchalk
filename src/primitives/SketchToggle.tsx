@@ -127,7 +127,7 @@ export const SketchToggle = forwardRef<HTMLInputElement, SketchToggleProps>(func
       data-invalid={invalid ? "" : undefined}
       data-disabled={disabled ? "" : undefined}
       onPointerDown={focusBind.onPointerDown}
-      className={`sketch-interactive${className ? ` ${className}` : ""}`}
+      className={className}
       style={{
         display: "inline-flex",
         alignItems: "center",
@@ -138,7 +138,8 @@ export const SketchToggle = forwardRef<HTMLInputElement, SketchToggleProps>(func
         ...style,
       }}
     >
-      <span className="sketch-toggle-track" style={{ position: "relative", display: "inline-block", width: W, height: H, flexShrink: 0 }}>
+      {/* Only the switch answers the pointer; the label text stays plain, as on any native switch. */}
+      <span className={disabled ? "sketch-toggle-track" : "sketch-toggle-track sketch-interactive"} style={{ position: "relative", display: "inline-block", width: W, height: H, flexShrink: 0 }}>
         <span ref={track.boxRef} aria-hidden style={{ position: "absolute", inset: 0 }}>
           <svg {...track.svgProps} />
         </span>

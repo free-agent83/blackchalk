@@ -92,8 +92,15 @@ export const SketchCheckbox = forwardRef<HTMLInputElement, SketchCheckboxProps>(
   const tick = useSketchBox<HTMLSpanElement>(
     (rc, { w, h }) =>
       [
-        rc.line(w * 0.29, h * 0.46, w * 0.46, h * 0.67, { roughness: roughness.interactive, stroke: colors.fg, strokeWidth: strokes.interactive + 0.5 }),
-        rc.line(w * 0.46, h * 0.67, w * 0.83, h * 0.21, { roughness: roughness.interactive, stroke: colors.fg, strokeWidth: strokes.interactive + 0.5 }),
+        // Centred in the box and spanning about 60% of it, so it reads at every size.
+        rc.linearPath(
+          [
+            [w * 0.2, h * 0.53],
+            [w * 0.42, h * 0.75],
+            [w * 0.8, h * 0.25],
+          ],
+          { roughness: roughness.line, stroke: colors.fg, strokeWidth: strokes.interactive },
+        ),
       ],
     [],
   );
