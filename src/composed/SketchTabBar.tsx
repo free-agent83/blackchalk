@@ -6,7 +6,7 @@
  */
 import { forwardRef, type ComponentPropsWithoutRef } from "react";
 import { SketchIcon } from "../primitives";
-import { InkRule } from "./_InkRule";
+import { InkRule } from "../_rough/InkRule";
 import type { IconName } from "../primitives/icon-paths";
 import { colors, space, typography } from "../tokens";
 import { SketchFocusHalo } from "../_focus/SketchFocusHalo";

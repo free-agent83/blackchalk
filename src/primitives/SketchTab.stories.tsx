@@ -15,6 +15,7 @@ type Story = StoryObj<typeof SketchTab>;
 // one in real use). A lone tab has nothing to switch to, so these stories pair the
 // tab in `args` with a second one and switch on click, with a roving tabIndex so the
 // active tab is keyboard-reachable.
+// `active` sets whether the args tab starts chosen: Inactive starts on the other tab.
 function Pair({ active, children }: { active?: boolean; children?: ReactNode }) {
   const [first, setFirst] = useState(!!active);
   return (

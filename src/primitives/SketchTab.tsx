@@ -9,8 +9,7 @@ import { forwardRef, useId, type ComponentPropsWithoutRef, type ReactNode } from
 import { motion } from "motion/react";
 import { sketchSpring } from "../animations";
 import { colors, space, typography } from "../tokens";
-import { SketchDivider } from "./SketchDivider";
-import { SketchVerticalDivider } from "./SketchVerticalDivider";
+import { InkRule } from "../_rough/InkRule";
 import { useKeyboardFocus } from "../_focus/useKeyboardFocus";
 import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
 import { tabDomId, useTabsContext } from "../_util/tabsContext";
@@ -116,11 +115,12 @@ export const SketchTab = forwardRef<HTMLButtonElement, SketchTabProps>(function 
           aria-hidden="true"
           style={
             vertical
-              ? { position: "absolute", right: 0, top: "10%", height: "80%", display: "flex" }
-              : { position: "absolute", bottom: 0, left: "10%", width: "80%", display: "block" }
+              ? { position: "absolute", right: 0, top: "8%", height: "84%", display: "flex" }
+              : { position: "absolute", bottom: 0, left: 0, width: "100%", display: "block" }
           }
         >
-          {vertical ? <SketchVerticalDivider style={{ margin: 0 }} /> : <SketchDivider style={{ display: "block", width: "100%" }} />}
+          {/* A clear ink stroke, not the faint row divider: the active tab must be obvious. */}
+          <InkRule bold vertical={vertical} />
         </motion.span>
       )}
     </button>

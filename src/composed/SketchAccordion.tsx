@@ -7,7 +7,7 @@
 import { forwardRef, useId, type ComponentPropsWithoutRef, type KeyboardEvent, type ReactNode } from "react";
 import { motion } from "motion/react";
 import { SketchIcon } from "../primitives";
-import { InkRule } from "./_InkRule";
+import { InkRule } from "../_rough/InkRule";
 import { colors, control, space, typography, type SketchControlSize } from "../tokens";
 import { sketchPanelSpring } from "../animations";
 import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
