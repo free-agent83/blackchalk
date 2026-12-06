@@ -1,91 +1,105 @@
-import { useRef, useEffect, useState } from "react";
-import { sketchSvg } from "../_rough/sketchSvg";
-import { colors, fills, strokes, roughness, typography } from "../tokens";
+/**
+ * Plots bars built from stacked segment values per category, with a legend that names each
+ * segment (`series`). Drawn through `useSketchBox` and seeded, so an inline `data` array does not
+ * re-scribble. Named for assistive tech (`aria-label` plus a generated summary) and each bar is
+ * reachable by Tab, with a tooltip listing its segments. Forwards its ref to the root `<div>` and
+ * passes native props through (`docs/contract.md`).
+ * Not for one value per bar, use SketchBarChart.
+ */
+import { forwardRef } from "react";
+import { useSketchBox } from "../_rough/useSketchBox";
+import { colors, strokes, roughness } from "../tokens";
+import { ChartFrame, ChartLegend, ChartPoint, PAD, SERIES_FILLS, SVG_FONT, minDrawable, summarise, svgText, useDataKey, type ChartBaseProps } from "./_chart";
 
-interface SketchStackedBarChartProps {
-  /** Each bar is a label plus an array of stacked segment values. */
-  data: { label: string; segments: number[] }[];
-  /** Exact pixel height of the chart. Width fills the container. */
-  height?: number;
+export interface SketchStackedBarDatum {
+  label: string;
+  /** One value per series, bottom to top. */
+  segments: number[];
 }
 
-const SEGMENT_FILLS = [fills.strong, fills.mid, fills.light, fills.faint, fills.ghost];
+export interface SketchStackedBarChartProps extends ChartBaseProps {
+  /** Each bar is a label plus an array of stacked segment values. */
+  data: SketchStackedBarDatum[];
+  /** Exact pixel height of the chart. Width fills the container. */
+  height?: number;
+  /** Names of the segments, in order: "Series 1", "Series 2"… when left out. */
+  series?: string[];
+  /** Show the legend. Default true when a bar has more than one segment. */
+  legend?: boolean;
+}
 
-export const SketchStackedBarChart = ({ data, height = 250 }: SketchStackedBarChartProps) => {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const svgRef = useRef<SVGSVGElement>(null);
-  const [containerW, setContainerW] = useState(0);
+function layout(data: SketchStackedBarDatum[], w: number, height: number) {
+  const chartW = w - PAD.left - PAD.right;
+  const chartH = height - PAD.top - PAD.bottom;
+  const totals = data.map((d) => d.segments.reduce((s, v) => s + v, 0));
+  const maxValue = Math.max(...totals, 1);
+  const slotW = chartW / Math.max(data.length, 1);
+  const barWidth = Math.max(4, slotW - 8);
+  return { chartW, chartH, totals, maxValue, slotW, barWidth };
+}
 
-  useEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
-    const ro = new ResizeObserver(([entry]) => {
-      const w = Math.round(entry.contentRect.width);
-      if (w > 0) setContainerW(w);
-    });
-    ro.observe(el);
-    requestAnimationFrame(() => {
-      if (el) setContainerW(Math.round(el.getBoundingClientRect().width));
-    });
-    return () => ro.disconnect();
-  }, []);
+/* @__PURE__ */
+export const SketchStackedBarChart = forwardRef<HTMLDivElement, SketchStackedBarChartProps>(function SketchStackedBarChart(
+  { data, height = 250, series, legend, summary, tooltip = true, formatValue = String, ...rest },
+  ref,
+) {
+  const key = useDataKey(data);
+  const count = Math.max(0, ...data.map((d) => d.segments.length));
+  const names = Array.from({ length: count }, (_, i) => series?.[i] ?? `Series ${i + 1}`);
 
-  useEffect(() => {
-    const svg = svgRef.current;
-    if (!svg || data.length === 0 || containerW < 60) return;
-
-    while (svg.firstChild) svg.removeChild(svg.firstChild);
-
-    const rc = sketchSvg(svg);
-
-    const padding = { top: 20, right: 20, bottom: 40, left: 50 };
-    const chartW = containerW - padding.left - padding.right;
-    const chartH = height - padding.top - padding.bottom;
-    const totals = data.map((d) => d.segments.reduce((s, v) => s + v, 0));
-    const maxValue = Math.max(...totals, 1);
-    const barWidth = Math.max(4, chartW / data.length - 8);
-
-    const mkText = (x: number, y: number, anchor: string, fill: string, content: string, size = typography.size.xs) => {
-      const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
-      t.setAttribute("x", String(x));
-      t.setAttribute("y", String(y));
-      t.setAttribute("text-anchor", anchor);
-      t.style.fontSize = size;
-      t.setAttribute("fill", fill);
-      t.setAttribute("font-family", "inherit");
-      t.textContent = content;
-      return t;
-    };
-
-    // Axes
-    svg.appendChild(rc.line(padding.left, padding.top, padding.left, padding.top + chartH, { roughness: roughness.surface, stroke: colors.fg, strokeWidth: strokes.surface }));
-    svg.appendChild(rc.line(padding.left, padding.top + chartH, padding.left + chartW, padding.top + chartH, { roughness: roughness.surface, stroke: colors.fg, strokeWidth: strokes.surface }));
-    svg.appendChild(mkText(padding.left - 8, padding.top + 4, "end", colors.muted, String(maxValue)));
-    svg.appendChild(mkText(padding.left - 8, padding.top + chartH + 4, "end", colors.muted, "0"));
-
-    data.forEach((d, i) => {
-      const slotW = chartW / data.length;
-      const x = padding.left + i * slotW + (slotW - barWidth) / 2;
-      let yCursor = padding.top + chartH;
-      d.segments.forEach((val, segIdx) => {
-        const segH = (val / maxValue) * chartH;
-        const y = yCursor - segH;
-        svg.appendChild(rc.rectangle(x, y, barWidth, segH, {
-          roughness: roughness.interactive,
-          fill: SEGMENT_FILLS[segIdx % SEGMENT_FILLS.length],
-          fillStyle: "solid",
-          stroke: colors.fg,
-          strokeWidth: strokes.interactive,
-        }));
-        yCursor = y;
+  const { boxRef, svgProps, size } = useSketchBox<HTMLDivElement>(
+    (rc, { w }) => {
+      if (data.length === 0 || w < minDrawable) return null;
+      const { chartW, chartH, maxValue, slotW, barWidth } = layout(data, w, height);
+      const line = (x1: number, y1: number, x2: number, y2: number) =>
+        rc.line(x1, y1, x2, y2, { roughness: roughness.surface, stroke: colors.fg, strokeWidth: strokes.surface });
+      const out = [
+        line(PAD.left, PAD.top, PAD.left, PAD.top + chartH),
+        line(PAD.left, PAD.top + chartH, PAD.left + chartW, PAD.top + chartH),
+        svgText(PAD.left - 8, PAD.top + 4, "end", colors.muted, formatValue(maxValue)),
+        svgText(PAD.left - 8, PAD.top + chartH + 4, "end", colors.muted, formatValue(0)),
+      ];
+      data.forEach((d, i) => {
+        const x = PAD.left + i * slotW + (slotW - barWidth) / 2;
+        let yCursor = PAD.top + chartH;
+        d.segments.forEach((val, segIdx) => {
+          const segH = (val / maxValue) * chartH;
+          const y = yCursor - segH;
+          out.push(
+            rc.rectangle(x, y, barWidth, segH, {
+              roughness: roughness.interactive,
+              fill: SERIES_FILLS[segIdx % SERIES_FILLS.length],
+              fillStyle: "solid",
+              stroke: colors.fg,
+              strokeWidth: strokes.interactive,
+            }),
+          );
+          yCursor = y;
+        });
+        out.push(svgText(x + barWidth / 2, PAD.top + chartH + 18, "middle", colors.fg, d.label));
       });
-      svg.appendChild(mkText(x + barWidth / 2, padding.top + chartH + 18, "middle", colors.fg, d.label));
-    });
-  }, [data, containerW, height]);
+      return out;
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [key, height],
+  );
+
+  const { slotW, chartH, totals } = layout(data, size.w, height);
+  const describe = (d: SketchStackedBarDatum, total: number) =>
+    `${d.label}: ${d.segments.map((v, i) => `${names[i]} ${formatValue(v)}`).join(", ")} (total ${formatValue(total)})`;
+  const text = summary ?? `${data.length} stacked bars of ${count} series (${names.join(", ")}). ${summarise(data.map((d, i) => describe(d, totals[i])), 8)}`;
+  const showLegend = legend ?? count > 1;
 
   return (
-    <div ref={containerRef} style={{ width: "100%" }}>
-      <svg ref={svgRef} width={containerW} height={height} style={{ display: "block", fontFamily: "inherit" }} />
-    </div>
+    <ChartFrame ref={ref} kind="Stacked bar chart" summary={text} interactive={tooltip && data.length > 0} {...rest}>
+      <div ref={boxRef} style={{ position: "relative", width: "100%", height }}>
+        <svg {...svgProps} style={{ ...svgProps.style, ...SVG_FONT, position: "absolute" }} />
+        {tooltip &&
+          data.map((d, i) => (
+            <ChartPoint key={`${d.label}-${i}`} x={PAD.left + i * slotW} y={PAD.top} w={slotW} h={chartH} label={describe(d, totals[i])} />
+          ))}
+      </div>
+      {showLegend && count > 0 && <ChartLegend items={names.map((label, i) => ({ label, fill: SERIES_FILLS[i % SERIES_FILLS.length] }))} />}
+    </ChartFrame>
   );
-};
+});

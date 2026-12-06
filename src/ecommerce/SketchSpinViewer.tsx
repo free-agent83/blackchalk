@@ -1,20 +1,21 @@
 import {
+  forwardRef,
   useCallback,
   useEffect,
   useMemo,
   useRef,
   useState,
-  type CSSProperties,
+  type ComponentPropsWithoutRef,
   type KeyboardEvent,
   type PointerEvent,
 } from "react";
-import { sketchSvg } from "../_rough/sketchSvg";
+import { useSketchBox } from "../_rough/useSketchBox";
 import { colors, strokes, roughness } from "../tokens";
 import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
 import { useKeyboardFocus } from "../_focus/useKeyboardFocus";
 import { SketchImagePlaceholder } from "../feedback/SketchImagePlaceholder";
 
-interface SketchSpinViewerProps {
+export interface SketchSpinViewerProps extends Omit<ComponentPropsWithoutRef<"div">, "children" | "onPointerDown" | "onKeyDown"> {
   /** Ordered frame image URLs (frame 0 → last). Use this OR `frameCount` + `srcFor`. */
   frames?: string[];
   /** Number of frames, when URLs are derived rather than listed. */
@@ -35,11 +36,6 @@ interface SketchSpinViewerProps {
   dragSensitivity?: number;
   /** Fires whenever the visible frame changes. */
   onFrameChange?: (index: number) => void;
-  /** Accessible name. Default "360° spin viewer". */
-  "aria-label"?: string;
-  "aria-labelledby"?: string;
-  className?: string;
-  style?: CSSProperties;
 }
 
 const mod = (n: number, m: number) => ((n % m) + m) % m;
@@ -53,9 +49,11 @@ const mod = (n: number, m: number) => ((n % m) + m) % m;
  *
  * Semantically a `role="slider"` over the frame index (per SKILL.md) — the most
  * accurate AT mapping for a scrubber: `aria-valuemin/max/now` track the frame and
- * `aria-valuetext` reads "Frame N of M".
+ * `aria-valuetext` reads "Frame N of M". The ref reaches the slider; `className`, `style` and native
+ * props go on the wrapper. Drawn through `useSketchBox`.
  */
-export const SketchSpinViewer = ({
+/* @__PURE__ */
+export const SketchSpinViewer = forwardRef<HTMLDivElement, SketchSpinViewerProps>(function SketchSpinViewer({
   frames,
   frameCount,
   srcFor,
@@ -70,7 +68,10 @@ export const SketchSpinViewer = ({
   "aria-labelledby": ariaLabelledby,
   className,
   style,
-}: SketchSpinViewerProps) => {
+  onFocus,
+  onBlur,
+  ...rest
+}, ref) {
   // Resolve the frame URL list from either input shape.
   const urls = useMemo<string[]>(() => {
     if (frames && frames.length) return frames;
@@ -81,9 +82,6 @@ export const SketchSpinViewer = ({
   }, [frames, frameCount, srcFor]);
   const count = urls.length;
 
-  const viewportRef = useRef<HTMLDivElement>(null);
-  const borderSvgRef = useRef<SVGSVGElement>(null);
-  const [measuredWidth, setMeasuredWidth] = useState(typeof width === "number" ? width : 0);
   const [index, setIndex] = useState(() => (count ? mod(initialFrame, count) : 0));
   const [loaded, setLoaded] = useState<Set<number>>(() => new Set());
   const [playing, setPlaying] = useState(autoPlay);
@@ -105,34 +103,18 @@ export const SketchSpinViewer = ({
     [count, onFrameChange],
   );
 
-  // Measure width (for the rough frame + drag sensitivity) unless a fixed px width.
-  useEffect(() => {
-    if (typeof width === "number") {
-      setMeasuredWidth(width);
-      return;
-    }
-    const el = viewportRef.current;
-    if (!el) return;
-    const ro = new ResizeObserver(([entry]) => setMeasuredWidth(Math.round(entry.contentRect.width)));
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [width]);
-
-  // Hand-drawn frame border — redraws only on resize.
-  useEffect(() => {
-    const svg = borderSvgRef.current;
-    if (!svg || measuredWidth <= 0) return;
-    svg.replaceChildren();
-    const rc = sketchSvg(svg);
-    svg.appendChild(
-      rc.rectangle(2, 2, measuredWidth - 4, height - 4, {
+  // The hand-drawn frame over the image; its box also gives the width for drag sensitivity.
+  const { boxRef, svgProps, size } = useSketchBox<HTMLDivElement>(
+    (rc, { w, h }) =>
+      rc.rectangle(2, 2, w - 4, h - 4, {
         roughness: roughness.surface,
         fill: "none",
         stroke: colors.fg,
         strokeWidth: strokes.surface,
       }),
-    );
-  }, [measuredWidth, height]);
+    [],
+  );
+  const measuredWidth = size.w;
 
   // Auto-spin until the first interaction. Skip entirely under reduced-motion.
   useEffect(() => {
@@ -191,10 +173,12 @@ export const SketchSpinViewer = ({
 
   return (
     <div
+      {...rest}
       className={className}
       style={{ position: "relative", display: "inline-block", maxWidth: "100%", ...style }}
     >
       <div
+        ref={ref}
         role={count > 0 ? "slider" : undefined}
         aria-label={ariaLabel ?? (ariaLabelledby ? undefined : "360° spin viewer")}
         aria-labelledby={ariaLabelledby}
@@ -205,8 +189,14 @@ export const SketchSpinViewer = ({
         tabIndex={count > 0 ? 0 : undefined}
         onKeyDown={onKeyDown}
         onPointerDown={onPointerDown}
-        onFocus={focusBind.onFocus}
-        onBlur={focusBind.onBlur}
+        onFocus={(e) => {
+          focusBind.onFocus();
+          onFocus?.(e);
+        }}
+        onBlur={(e) => {
+          focusBind.onBlur();
+          onBlur?.(e);
+        }}
         style={{
           position: "relative",
           outline: "none",
@@ -216,7 +206,7 @@ export const SketchSpinViewer = ({
       >
         <SketchFocusHalo visible={keyboardFocus} overhang={4} />
         <div
-          ref={viewportRef}
+          ref={boxRef}
           style={{
             position: "relative",
             width: typeof width === "number" ? width : (width ?? "100%"),
@@ -256,16 +246,9 @@ export const SketchSpinViewer = ({
           )}
 
           {/* Hand-drawn frame, on top of the image, non-interactive. */}
-          <svg
-            ref={borderSvgRef}
-            width={measuredWidth}
-            height={height}
-            aria-hidden="true"
-            focusable="false"
-            style={{ position: "absolute", top: 0, left: 0, pointerEvents: "none" }}
-          />
+          <svg {...svgProps} />
         </div>
       </div>
     </div>
   );
-};
+});

@@ -27,3 +27,11 @@ export const Large: Story = {
 export const Donut: Story = {
   render: () => <SketchPieChart data={data} donut />,
 };
+
+export const WithoutLegend: Story = {
+  render: () => <SketchPieChart data={data} legend={false} aria-label="Traffic sources" />,
+};
+
+export const DonutWithLegend: Story = {
+  render: () => <SketchPieChart data={data} donut aria-label="Traffic sources" />,
+};

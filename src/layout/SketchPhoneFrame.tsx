@@ -9,13 +9,12 @@
  * `width` and `height` are the screen's size in px (default 390 × 844); `height="auto"` fits the
  * content. The frame shrinks to fit a narrower parent.
  */
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { forwardRef, useState, type ComponentPropsWithoutRef, type CSSProperties } from "react";
 import { SketchOutline } from "../primitives/SketchOutline";
 import { SketchPortalProvider } from "../_portal/SketchPortalProvider";
 import { colors, fills, space } from "../tokens";
 
-interface SketchPhoneFrameProps {
-  children?: ReactNode;
+export interface SketchPhoneFrameProps extends ComponentPropsWithoutRef<"div"> {
   /** Screen width in px. Default 390. The body adds its bezel around it. */
   width?: number;
   /** Screen height in px, or "auto" to fit the content. Default 844. */
@@ -26,10 +25,6 @@ interface SketchPhoneFrameProps {
   scrollable?: boolean;
   /** Padding inside the screen, from `space`. Default `space[4]`. */
   padding?: string;
-  /** Names the phone for assistive tech; without it the frame is purely visual. */
-  "aria-label"?: string;
-  className?: string;
-  style?: CSSProperties;
 }
 
 /** Corner radii in px for the body and the screen; the screen's clip sits just inside its line. */
@@ -37,7 +32,8 @@ const BODY_RADIUS = 56;
 const SCREEN_RADIUS = 44;
 const CLIP_RADIUS = SCREEN_RADIUS - 4;
 
-export const SketchPhoneFrame = ({
+/* @__PURE__ */
+export const SketchPhoneFrame = forwardRef<HTMLElement, SketchPhoneFrameProps>(function SketchPhoneFrame({
   children,
   width = 390,
   height = 844,
@@ -45,9 +41,9 @@ export const SketchPhoneFrame = ({
   scrollable,
   padding = space[4],
   "aria-label": ariaLabel,
-  className,
   style,
-}: SketchPhoneFrameProps) => {
+  ...rest
+}, ref) {
   // The element overlays portal into: a layer over the screen, outside its scroll, so an
   // open drawer covers what is in view rather than the top of the scrolled content.
   const [overlay, setOverlay] = useState<HTMLDivElement | null>(null);
@@ -57,12 +53,13 @@ export const SketchPhoneFrame = ({
 
   return (
     <SketchOutline
+      ref={ref}
       shape="rounded"
       radius={BODY_RADIUS}
       weight="interactive"
       role={ariaLabel ? "group" : undefined}
+      {...rest}
       aria-label={ariaLabel}
-      className={className}
       style={{ width: `calc(${width}px + 2 * ${space[3]})`, maxWidth: "100%", padding: space[3], ...style }}
     >
       <SketchOutline
@@ -94,4 +91,4 @@ export const SketchPhoneFrame = ({
       </SketchOutline>
     </SketchOutline>
   );
-};
+});

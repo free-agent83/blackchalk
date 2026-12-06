@@ -24,3 +24,12 @@ export const Default: Story = {
 export const Large: Story = {
   render: () => <SketchBarChart data={data} height={360} />,
 };
+
+/** Tab to a bar, or hover it, for its value. The chart is named and summarised for screen readers. */
+export const WithTooltip: Story = {
+  render: () => <SketchBarChart data={data} aria-label="Visits per month" formatValue={(n) => `${n}k`} />,
+};
+
+export const NoTooltip: Story = {
+  render: () => <SketchBarChart data={data} tooltip={false} aria-label="Visits per month" />,
+};

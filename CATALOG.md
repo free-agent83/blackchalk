@@ -107,11 +107,11 @@ tokens rather than leaving it out; `AGENTS.md` rule 3 says how.
 
 | Component | For | Not for | Interactive |
 |---|---|---|---|
-| SketchBarChart | Plots labelled numeric values as rough.js bars with sketched axes. | SketchStackedBarChart when each bar is made of multiple stacked segments | display |
-| SketchLineChart | Plots a labelled value series as a rough.js line, optionally filled as an area, with axes and point markers. | SketchSparkline for no axes or labels, a compact inline trend | display |
-| SketchPieChart | Plots part-to-whole data as rough.js arc slices with outer labels; an optional `donut` hole. | SketchBarChart for categorical comparison rather than proportions | display |
-| SketchSparkline | Draws a compact, axis-less rough.js polyline trend from a plain number array. | SketchLineChart when axes, labels and data-point markers are needed | display |
-| SketchStackedBarChart | Plots bars built from stacked segment values per category. | SketchBarChart for a single value per bar, with no segments | display |
+| SketchBarChart | Plots labelled numeric values as rough.js bars with sketched axes. Seeded, so inline `data` does not re-scribble; named by `aria-label` plus a generated summary, with a tooltip on each bar for hover and Tab (`tooltip={false}` to drop it). | SketchStackedBarChart when each bar is made of multiple stacked segments | display |
+| SketchLineChart | Plots a labelled value series as a rough.js line, optionally filled as an area, with axes and point markers; each point is reachable by Tab and shows its value in a tooltip; named by `aria-label` plus a summary. | SketchSparkline for no axes or labels, a compact inline trend | display |
+| SketchPieChart | Plots part-to-whole data as rough.js arc slices with outer labels and a `legend`; an optional `donut` hole; each slice shows value and percentage in a tooltip on hover and Tab. | SketchBarChart for categorical comparison rather than proportions | display |
+| SketchSparkline | Draws a compact, axis-less rough.js polyline trend from a plain number array; an image named by `aria-label` with a generated summary, no points to focus. | SketchLineChart when axes, labels and data-point markers are needed | display |
+| SketchStackedBarChart | Plots bars built from stacked segment values per category, with a `legend` naming each segment (`series`); each bar lists its segments in a tooltip on hover and Tab. | SketchBarChart for a single value per bar, with no segments | display |
 
 ## Layout and page patterns
 
@@ -121,9 +121,9 @@ tokens rather than leaving it out; `AGENTS.md` rule 3 says how.
 | SketchPageLayout | Stacks an optional header above a body region, with bottom clearance and no scroll handling of its own; meant to sit inside a SketchFrame. | SketchFrame for the outer viewport-level card | container |
 | SketchGrid | Responsive CSS grid that arranges children into up to `columns` columns at any width, dropping to fewer on narrow ones. | SketchPanel for a single grouped block, not a multi-item arrangement | container |
 | SketchPanel | Titled rough.js-bordered card for grouping related content on a page; the title is optional. | SketchFrame for the outer viewport-level wrapper | container |
-| SketchAppShell | Arranges an optional sidebar and top bar around main content, stacking the sidebar below content on narrow viewports. | SketchPageLayout for a simpler header plus body, with no sidebar | container |
+| SketchAppShell | Arranges a `header`, a collapsible `sidebar` (a node, or a function of `{ collapsed }` to hand to SketchSidebar; `collapsible` adds the toggle, `collapsed`/`defaultCollapsed`/`onCollapsedChange` drive it) and main content, stacking the sidebar above content on narrow viewports. | SketchPageLayout for a simpler header plus body, with no sidebar | container |
 | SketchPageContainer | Centres children horizontally within a configurable max width and applies consistent page padding. | SketchPageLayout or SketchAppShell for header/sidebar chrome | container |
-| SketchPageHeader | Renders a page title, optional description and optional actions, followed by a divider. | SketchSection for a heading block within the page, not the page's own title | container |
+| SketchPageHeader | Renders a page title, optional description, a `breadcrumb` slot (a list of crumbs or any node) and an `actions` slot, followed by a divider. | SketchSection for a heading block within the page, not the page's own title | container |
 | SketchSection | Groups content under an optional heading and description with consistent vertical spacing. | SketchPageHeader for the page-level title | container |
 | SketchSettingsLayout | Two-column shell: a nav slot and a content area, side by side on wide screens and stacked on narrow ones. | SketchSplitLayout for the generic two-pane version | container |
 | SketchCardGrid | Thin wrapper over SketchGrid defaulting to three columns, for arranging card-like children. | SketchGrid for the generic version, SketchProductGrid for one specialised for product cards | container |
@@ -141,9 +141,9 @@ tokens rather than leaving it out; `AGENTS.md` rule 3 says how.
 | SketchCartSummary | Order summary card: subtotal, tax, shipping and total rows, plus a Checkout button. | SketchCartItem for a single line item, not the totals card | yes |
 | SketchOrderStatus | Horizontal dot-stepper mapping fulfilment steps to a current position; a thin wrapper around SketchStepper. | SketchStepper for the generic stepper | display |
 | SketchFilterBar | Row of hand-drawn, toggle-style filter chips; the active chip renders bold with a thicker border. | SketchSortSelect for reordering a single sequence rather than filtering a set | yes |
-| SketchSortSelect | A "Sort by:" label paired with a SketchSelect dropdown, for reordering a product listing. | SketchSelect for the generic dropdown | yes |
-| SketchSearchBar | Full-width wrapper around SketchSearchInput, for product search. | SketchSearchInput for the underlying generic input | yes |
-| SketchRating | Five hand-drawn stars showing a numeric rating; clickable and arrow-key operable to set a new value, unless `readOnly` is set. | none | yes |
+| SketchSortSelect | A "Sort by:" label paired with a SketchSelect dropdown, for reordering a product listing; takes `value`/`defaultValue`/`onValueChange`, the ref reaches the trigger. | SketchSelect for the generic dropdown | yes |
+| SketchSearchBar | Full-width wrapper around SketchSearchInput, for product search; the ref reaches the input, `onValueChange(value)` reports text. | SketchSearchInput for the underlying generic input | yes |
+| SketchRating | Five hand-drawn stars showing a numeric rating; a slider set by click or arrow keys, Home and End (`value`/`defaultValue`/`onValueChange`), or an image with `readOnly`. | none | yes |
 | SketchInventoryBadge | Wraps SketchBadge, mapping a stock status, in-stock, low-stock or out-of-stock, to a label and badge variant. | SketchBadge for the generic badge, not stock-specific; SketchOrderStatus for fulfilment stage rather than stock level | display |
 | SketchCompareTable | Card-based side-by-side attribute comparison table, with products as columns; no row actions. | SketchTable for the generic data table | display |
 | SketchSpinViewer | 360-degree-style product image viewer that scrubs through frames by pointer drag, arrow keys or Home/End. | SketchProductCard for a static single-image thumbnail | yes |

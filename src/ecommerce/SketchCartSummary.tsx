@@ -2,11 +2,13 @@
  * Order summary card: subtotal, tax, shipping and total rows, plus a Checkout button.
  * Not for a single line item, use SketchCartItem instead.
  * `tax` and `shipping` rows only render when supplied; `subtotal` and `total` are required, and `onCheckout` fires the Checkout button.
+ * Forwards its ref to the card and passes native props through (`docs/contract.md`).
  */
+import { forwardRef, type ComponentPropsWithoutRef } from "react";
 import { SketchCard, SketchDivider, SketchButton } from "../primitives";
 import { colors, space, typography } from "../tokens";
 
-interface SketchCartSummaryProps {
+export interface SketchCartSummaryProps extends Omit<ComponentPropsWithoutRef<"div">, "children"> {
   subtotal: string;
   tax?: string;
   shipping?: string;
@@ -40,15 +42,18 @@ const Row = ({
   </div>
 );
 
-export const SketchCartSummary = ({
+/* @__PURE__ */
+export const SketchCartSummary = forwardRef<HTMLElement, SketchCartSummaryProps>(function SketchCartSummary({
   subtotal,
   tax,
   shipping,
   total,
   onCheckout,
-}: SketchCartSummaryProps) => {
+  style,
+  ...rest
+}, ref) {
   return (
-    <SketchCard style={{ padding: space[5] }}>
+    <SketchCard ref={ref} {...rest} style={{ padding: space[5], ...style }}>
       <div
         style={{
           fontFamily: "inherit",
@@ -70,4 +75,4 @@ export const SketchCartSummary = ({
       </div>
     </SketchCard>
   );
-};
+});

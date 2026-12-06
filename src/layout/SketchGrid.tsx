@@ -1,8 +1,12 @@
-import type { ReactNode } from "react";
+/**
+ * A responsive grid: up to `columns` across, dropping a column when the container gets narrow,
+ * with no media queries. Not for a card-specific default, use SketchCardGrid; not for two named
+ * panes, use SketchSplitLayout. Forwards its ref and passes native props through.
+ */
+import { forwardRef, type ComponentPropsWithoutRef } from "react";
 import { space } from "../tokens";
 
-interface SketchGridProps {
-  children: ReactNode;
+export interface SketchGridProps extends ComponentPropsWithoutRef<"div"> {
   /** The most columns the grid uses, at any width. It drops to fewer on narrow screens. */
   columns?: number;
   gap?: number | string;
@@ -10,7 +14,11 @@ interface SketchGridProps {
   minColWidth?: number;
 }
 
-export const SketchGrid = ({ children, columns = 3, gap = space[4], minColWidth }: SketchGridProps) => {
+/* @__PURE__ */
+export const SketchGrid = forwardRef<HTMLDivElement, SketchGridProps>(function SketchGrid(
+  { children, columns = 3, gap = space[4], minColWidth, style, ...rest },
+  ref,
+) {
   // Responsive without media queries. Each column is at least the larger of two widths:
   //  - its share of the row when `columns` fit, (100% - the gaps) / columns, so a wide
   //    container never fits more than `columns` (auto-fill used to add tracks, so four
@@ -24,13 +32,16 @@ export const SketchGrid = ({ children, columns = 3, gap = space[4], minColWidth 
   const share = `calc((100% - ${columns - 1} * ${gapCss}) / ${columns})`;
   return (
     <div
+      ref={ref}
+      {...rest}
       style={{
         display: "grid",
         gridTemplateColumns: `repeat(auto-fill, minmax(min(100%, max(${minCol}px, ${share})), 1fr))`,
         gap,
+        ...style,
       }}
     >
       {children}
     </div>
   );
-};
+});

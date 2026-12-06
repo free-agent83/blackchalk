@@ -1,22 +1,32 @@
+/**
+ * Side-by-side comparison of products across named attributes, one column per product and one
+ * striped row per attribute (a missing value shows "-").
+ * Not for tabular data in general, use SketchTable. Forwards its ref to the card and passes native
+ * props through (`docs/contract.md`).
+ */
+import { forwardRef, type ComponentPropsWithoutRef } from "react";
 import { colors, fills, space, typography } from "../tokens";
 import { SketchCard, SketchDivider } from "../primitives";
 
-interface Product {
+export interface SketchCompareProduct {
   name: string;
   attributes: Record<string, string>;
 }
 
-interface SketchCompareTableProps {
-  products: Product[];
+export interface SketchCompareTableProps extends Omit<ComponentPropsWithoutRef<"div">, "children"> {
+  products: SketchCompareProduct[];
   attributes: string[];
 }
 
-export const SketchCompareTable = ({
+/* @__PURE__ */
+export const SketchCompareTable = forwardRef<HTMLElement, SketchCompareTableProps>(function SketchCompareTable({
   products,
   attributes,
-}: SketchCompareTableProps) => {
+  style,
+  ...rest
+}, ref) {
   return (
-    <SketchCard block padding={0} style={{ overflow: "auto", fontFamily: "inherit" }}>
+    <SketchCard ref={ref} block padding={0} {...rest} style={{ overflow: "auto", fontFamily: "inherit", ...style }}>
       {/* Header row */}
       <div
         style={{
@@ -83,4 +93,4 @@ export const SketchCompareTable = ({
       ))}
     </SketchCard>
   );
-};
+});

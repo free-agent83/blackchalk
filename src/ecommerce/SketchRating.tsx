@@ -1,15 +1,33 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-import { sketchSvg } from "../_rough/sketchSvg";
+/**
+ * Five hand-drawn stars showing a rating out of five. Interactive by default: click a star or use
+ * the arrow keys, Home and End to set a new value (a `role="slider"`); `readOnly` makes it a plain
+ * image. `value`, `defaultValue` and `onValueChange(rating)` follow the control convention
+ * (`docs/contract.md`); the older `rating` (seeds the stars and follows later changes) and
+ * `onChange(rating)` still work. Drawn through `useSketchBox`, so the stars keep their shape.
+ * Forwards its ref to the root element and passes native props through.
+ * Not for a pick of one value among many words, use SketchRadioGroup.
+ */
+import { forwardRef, useEffect, useMemo, useState, type ComponentPropsWithoutRef, type KeyboardEvent, type MouseEvent } from "react";
+import { mergeRefs, useSketchBox } from "../_rough/useSketchBox";
 import { colors, fills, strokes, roughness } from "../tokens";
 import { useKeyboardFocus } from "../_focus/useKeyboardFocus";
 import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
+import { warnOnce } from "../_util/warnOnce";
 
-interface SketchRatingProps {
+export interface SketchRatingProps extends Omit<ComponentPropsWithoutRef<"span">, "defaultValue" | "onChange"> {
+  /** The rating, 0 to 5. Controlled when defined. */
+  value?: number;
+  /** The initial rating when uncontrolled. */
+  defaultValue?: number;
+  /** Called with the new rating (0 to 5) when the user sets one. */
+  onValueChange?: (rating: number) => void;
+  /** Older name that seeds the stars and follows later changes. Prefer `value` or `defaultValue`. */
   rating?: number;
-  size?: number;
-  /** Called when a star is clicked (interactive mode). */
+  /** @deprecated Use `onValueChange`. Removed at 1.0. */
   onChange?: (rating: number) => void;
-  /** Display-only — stars are not clickable. */
+  /** Star size in px. Default 20. */
+  size?: number;
+  /** Display only: an image, not clickable. */
   readOnly?: boolean;
 }
 
@@ -23,61 +41,68 @@ function starPoints(cx: number, cy: number, outerR: number, innerR: number): [nu
   return pts;
 }
 
-export const SketchRating = ({ rating = 0, size = 20, onChange, readOnly }: SketchRatingProps) => {
-  const svgRef = useRef<SVGSVGElement>(null);
+const GAP = 4;
+
+/* @__PURE__ */
+export const SketchRating = forwardRef<HTMLSpanElement, SketchRatingProps>(function SketchRating(
+  { value, defaultValue, onValueChange, rating, onChange, size = 20, readOnly, style, onClick, onKeyDown, onFocus, onBlur, onPointerDown, ...rest },
+  ref,
+) {
   const interactive = !readOnly;
-  // Interactive ratings track clicks internally (seeded from `rating`) so they
-  // respond in a static sketch; display-only ratings just render the prop.
-  const [internal, setInternal] = useState(rating);
+  if (onChange) warnOnce("SketchRating.onChange", "SketchRating `onChange(rating)` is deprecated; use `onValueChange(rating)`.");
+
+  const controlled = value !== undefined;
+  const [inner, setInner] = useState(defaultValue ?? rating ?? 0);
+  // `rating` is the older way to seed: a later change to it moves an uncontrolled rating.
   useEffect(() => {
-    setInternal(rating);
+    if (rating !== undefined) setInner(rating);
   }, [rating]);
-  const shown = interactive ? internal : rating;
+  const current = controlled ? value : inner;
+  const shown = readOnly && rating !== undefined && !controlled ? rating : current;
 
   const { keyboardFocus, focusBind, revealFocus } = useKeyboardFocus();
 
-  const gap = 4;
-  const totalWidth = size * 5 + gap * 4;
+  const totalWidth = size * 5 + GAP * 4;
+  const height = size + 4;
 
-  useEffect(() => {
-    const svg = svgRef.current;
-    if (!svg) return;
-    while (svg.firstChild) svg.removeChild(svg.firstChild);
-    const rc = sketchSvg(svg);
-    const outerR = size / 2;
-    const innerR = outerR * 0.4;
-    const cy = size / 2 + 2;
-
-    for (let i = 0; i < 5; i++) {
-      const cx = outerR + i * (size + gap);
-      const pts = starPoints(cx, cy, outerR, innerR);
-      const isFilled = i < Math.floor(shown);
-      const isPartial = !isFilled && i < shown;
-
-      svg.appendChild(
-        rc.polygon(pts, {
+  const { boxRef, svgProps } = useSketchBox<HTMLSpanElement>(
+    (rc) => {
+      const outerR = size / 2;
+      const innerR = outerR * 0.4;
+      const cy = size / 2 + 2;
+      return Array.from({ length: 5 }, (_, i) => {
+        const isFilled = i < Math.floor(shown);
+        const isPartial = !isFilled && i < shown;
+        return rc.polygon(starPoints(outerR + i * (size + GAP), cy, outerR, innerR), {
           stroke: colors.fg,
           strokeWidth: strokes.interactive,
           roughness: roughness.surface,
           fill: isFilled ? fills.strong : isPartial ? fills.mid : "none",
           fillStyle: "solid",
-        }),
-      );
-    }
-  }, [shown, size, gap, totalWidth]);
+        });
+      });
+    },
+    [shown, size],
+  );
+  const setRef = useMemo(() => mergeRefs(boxRef, ref), [boxRef, ref]);
 
   const set = (star: number) => {
-    const clamped = Math.min(5, Math.max(0, star));
-    setInternal(clamped);
-    onChange?.(clamped);
+    const next = Math.min(5, Math.max(0, star));
+    if (!controlled) setInner(next);
+    onValueChange?.(next);
+    onChange?.(next);
   };
 
-  const pick = (clientX: number, el: SVGSVGElement) => {
-    const rect = el.getBoundingClientRect();
-    set(Math.min(5, Math.max(1, Math.ceil(((clientX - rect.left) / rect.width) * 5))));
+  const handleClick = (e: MouseEvent<HTMLSpanElement>) => {
+    onClick?.(e);
+    if (e.defaultPrevented) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    set(Math.min(5, Math.max(1, Math.ceil(((e.clientX - rect.left) / (rect.width || totalWidth)) * 5))));
   };
 
-  const onKeyDown = (e: KeyboardEvent<SVGSVGElement>) => {
+  const handleKeyDown = (e: KeyboardEvent<HTMLSpanElement>) => {
+    onKeyDown?.(e);
+    if (e.defaultPrevented) return;
     revealFocus();
     const whole = Math.round(shown);
     if (e.key === "ArrowRight" || e.key === "ArrowUp") {
@@ -95,11 +120,9 @@ export const SketchRating = ({ rating = 0, size = 20, onChange, readOnly }: Sket
     }
   };
 
-  const svg = (
-    <svg
-      ref={svgRef}
-      width={totalWidth}
-      height={size + 4}
+  return (
+    <span
+      ref={setRef}
       role={interactive ? "slider" : "img"}
       aria-label={`Rating: ${shown} of 5`}
       aria-valuenow={interactive ? shown : undefined}
@@ -107,23 +130,39 @@ export const SketchRating = ({ rating = 0, size = 20, onChange, readOnly }: Sket
       aria-valuemax={interactive ? 5 : undefined}
       tabIndex={interactive ? 0 : undefined}
       className={interactive ? "sketch-interactive" : undefined}
-      onClick={interactive ? (e) => pick(e.clientX, e.currentTarget) : undefined}
-      onKeyDown={interactive ? onKeyDown : undefined}
-      {...(interactive ? focusBind : {})}
+      data-state={interactive ? undefined : "readonly"}
+      {...rest}
+      {...(interactive
+        ? {
+            onClick: handleClick,
+            onKeyDown: handleKeyDown,
+            onFocus: (e: React.FocusEvent<HTMLSpanElement>) => {
+              focusBind.onFocus();
+              onFocus?.(e);
+            },
+            onBlur: (e: React.FocusEvent<HTMLSpanElement>) => {
+              focusBind.onBlur();
+              onBlur?.(e);
+            },
+            onPointerDown: (e: React.PointerEvent<HTMLSpanElement>) => {
+              focusBind.onPointerDown();
+              onPointerDown?.(e);
+            },
+          }
+        : { onClick, onKeyDown, onFocus, onBlur, onPointerDown })}
       style={{
-        display: "block",
+        position: "relative",
+        display: "inline-block",
+        verticalAlign: "middle",
+        width: totalWidth,
+        height,
         cursor: interactive ? "pointer" : "default",
         outline: "none",
+        ...style,
       }}
-    />
-  );
-
-  if (!interactive) return svg;
-
-  return (
-    <span style={{ position: "relative", display: "inline-block", verticalAlign: "middle" }}>
-      <SketchFocusHalo visible={keyboardFocus} overhang={4} />
-      {svg}
+    >
+      {interactive && <SketchFocusHalo visible={keyboardFocus} overhang={4} />}
+      <svg {...svgProps} />
     </span>
   );
-};
+});

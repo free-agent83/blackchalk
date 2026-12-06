@@ -1,56 +1,45 @@
-import { useRef, useEffect, useState } from "react";
-import { sketchSvg } from "../_rough/sketchSvg";
+/**
+ * A wrapping row of toggle chips for narrowing a product listing; each chip is a button with
+ * `aria-pressed`, drawn with a thicker line and a bold label when active.
+ * Not for choosing one value from a list (SketchSelect) or switching views (SketchTab).
+ * Forwards its ref to the root `<div>` and passes native props through (`docs/contract.md`).
+ */
+import { forwardRef, type ComponentPropsWithoutRef } from "react";
+import { useSketchBox } from "../_rough/useSketchBox";
 import { colors, strokes, roughness, space, typography } from "../tokens";
 import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
 
-interface FilterChip {
+export interface SketchFilterChip {
   label: string;
   active?: boolean;
   onClick?: () => void;
 }
 
-interface SketchFilterBarProps {
-  filters: FilterChip[];
+export interface SketchFilterBarProps extends ComponentPropsWithoutRef<"div"> {
+  filters: SketchFilterChip[];
 }
 
 /** A hand-drawn chip on a real <button>. Active = bold label + thicker stroke. */
-function ChipButton({ label, active, onClick }: FilterChip) {
-  const ref = useRef<HTMLButtonElement>(null);
-  const svgRef = useRef<SVGSVGElement>(null);
-  const [size, setSize] = useState({ w: 0, h: 0 });
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const ro = new ResizeObserver(([entry]) => {
-      const { width, height } = entry.contentRect;
-      setSize({ w: Math.round(width), h: Math.round(height) });
-    });
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-
-  useEffect(() => {
-    const svg = svgRef.current;
-    if (!svg || size.w === 0 || size.h === 0) return;
-    svg.innerHTML = "";
-    const rc = sketchSvg(svg);
-    svg.appendChild(
-      rc.rectangle(2, 2, size.w - 4, size.h - 4, {
+function ChipButton({ label, active, onClick }: SketchFilterChip) {
+  const { boxRef, svgProps } = useSketchBox<HTMLButtonElement>(
+    (rc, { w, h }) =>
+      rc.rectangle(2, 2, w - 4, h - 4, {
         roughness: roughness.interactive,
         fill: "none",
         stroke: colors.fg,
         strokeWidth: active ? strokes.interactive : strokes.surface,
       }),
-    );
-  }, [size.w, size.h, active]);
+    [active],
+  );
 
   return (
     // eslint-disable-next-line no-restricted-syntax
     <button
-      ref={ref}
+      ref={boxRef}
+      type="button"
       onClick={onClick}
-      aria-pressed={active}
+      aria-pressed={!!active}
+      data-state={active ? "on" : "off"}
       className="sketch-interactive sketch-kb-focus"
       style={{
         position: "relative",
@@ -64,12 +53,7 @@ function ChipButton({ label, active, onClick }: FilterChip) {
         whiteSpace: "nowrap",
       }}
     >
-      <svg
-        ref={svgRef}
-        width={size.w || 0}
-        height={size.h || 0}
-        style={{ position: "absolute", top: 0, left: 0, pointerEvents: "none" }}
-      />
+      <svg {...svgProps} />
       <SketchFocusHalo overhang={3} />
       <span style={{ position: "relative", display: "inline-block", padding: `${space[1.5]} ${space[3.5]}`, fontWeight: active ? 700 : 400 }}>
         {label}
@@ -78,15 +62,23 @@ function ChipButton({ label, active, onClick }: FilterChip) {
   );
 }
 
-export const SketchFilterBar = ({ filters }: SketchFilterBarProps) => {
+/* @__PURE__ */
+export const SketchFilterBar = forwardRef<HTMLDivElement, SketchFilterBarProps>(function SketchFilterBar(
+  { filters, style, ...rest },
+  ref,
+) {
   return (
     <div
+      ref={ref}
+      role="group"
+      {...rest}
       style={{
         display: "flex",
         flexWrap: "wrap",
         gap: space[2],
         alignItems: "center",
         fontFamily: "inherit",
+        ...style,
       }}
     >
       {filters.map((filter) => (
@@ -94,4 +86,4 @@ export const SketchFilterBar = ({ filters }: SketchFilterBarProps) => {
       ))}
     </div>
   );
-};
+});

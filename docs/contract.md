@@ -173,3 +173,42 @@ uncontrolled behaviour and its ref; a clean `npm run a11y -- --only <Name>`; and
   seed). The day cells and month buttons are real `<button>`s (they were `role="button"` divs) and the
   ref reaches the root. New: `mode="range"`, `min`/`max`, `disabledDates`, `size`, `bare`;
   `SketchDateField` and `SketchDateRangeField` are new.
+
+### Layout, patterns, charts and commerce (P2-F, 0.x)
+
+- **Everything forwards a ref and passes native props.** `SketchFrame`, `SketchGrid`,
+  `SketchPageLayout`, `SketchPanel`, `SketchPhoneFrame`, `SketchAppShell`, `SketchCardGrid`,
+  `SketchPageContainer`, `SketchPageHeader`, `SketchSection`, `SketchSettingsLayout`,
+  `SketchSplitLayout`, the five charts and the commerce components take `className`, `style`, `id`,
+  `data-*` and `aria-*`, and export their `*Props` types. `title` on `SketchPanel`,
+  `SketchPageHeader`, `SketchSection` and `SketchProductCard` is now a node (it was a string), so it
+  no longer doubles as the HTML `title` attribute.
+- **`SketchAppShell`: `topBar` is now `header`** (`topBar` still works; `header` wins). The sidebar can
+  collapse: `collapsible` shows a toggle, `collapsed`/`defaultCollapsed`/`onCollapsedChange` drive it,
+  and `sidebar` may be a function of `{ collapsed }` so it can pass the state to `SketchSidebar`. The
+  outer element is now a `div` that carries `data-sidebar-state`. Without these props nothing changes.
+- **`SketchPageHeader`** gains `breadcrumb` (a list of crumbs or any node); its divider is now
+  decorative (`aria-hidden`), not a `role="separator"`. `title` and `description` accept nodes.
+- **Charts are seeded and named.** They draw through `useSketchBox`, so an inline `data` array no
+  longer re-scribbles on each render, and the root `<div>` is a `role="img"` named by `aria-label`
+  plus a generated summary of the values (or your own `summary`). Each chart adds `tooltip` (default
+  on), `formatValue`; the stacked bar chart adds `series` and `legend`, the pie chart `legend`.
+  With tooltips on, the root is a `role="group"` and every bar, point or slice is a focusable
+  `role="img"` that shows its value on hover and Tab; set `tooltip={false}` for a static image with
+  no tab stops. The `<svg>` is no longer the root: the ref and `className` go on the wrapping `<div>`,
+  and `SketchPieChart`'s `maxWidth` now sizes its box (the svg fills it). Pixel output changes
+  slightly for the seeding.
+- **`SketchRating`** keeps `rating` and `onChange(rating)` (the latter deprecated, warns once) and
+  adds `value`/`defaultValue`/`onValueChange`. `value` alone now controls. The root is a `<span>`
+  (it was the `<svg>`); it carries the `slider` or `img` role, so the ref and native props reach it.
+- **`SketchSearchBar`** is now `SketchSearchInput` stretched to full width (its wrapping `<div>` is
+  gone): the ref reaches the `<input>`, `value`/`defaultValue`/`onValueChange` work, and
+  `onChange(value)` is kept as a deprecated alias that warns once.
+- **`SketchSortSelect`** takes `value`/`defaultValue`/`onValueChange`, `name`, `size`, `disabled` and
+  `label`; `selected` and `onChange(value)` are kept as deprecated aliases and warn once. The ref
+  reaches the select's trigger; `className`, `style` and native props go on the wrapping `<div>`.
+- **`SketchFilterBar`** chips are `type="button"` (they were submit buttons) with `data-state`, and
+  the bar is a `role="group"`. **`SketchInventoryBadge`** passes `SketchBadge`'s props through and
+  adds `data-status`; **`SketchOrderStatus`** passes `SketchStepper`'s.
+- **`SketchSpinViewer`**: the ref reaches the `role="slider"` element; `className`, `style` and
+  other native props stay on the wrapper. Its frame is drawn through `useSketchBox` (seeded).

@@ -18,3 +18,7 @@ const data = [
 export const Default: Story = {
   render: () => <SketchStackedBarChart data={data} />,
 };
+
+export const WithLegend: Story = {
+  render: () => <SketchStackedBarChart data={data} series={["Subscriptions", "One-off", "Services"]} aria-label="Revenue by quarter" />,
+};

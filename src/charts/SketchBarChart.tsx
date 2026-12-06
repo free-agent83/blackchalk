@@ -1,85 +1,85 @@
-import { useRef, useEffect, useState } from "react";
-import { sketchSvg } from "../_rough/sketchSvg";
-import { colors, fills, strokes, roughness, typography } from "../tokens";
+/**
+ * Plots labelled numeric values as rough.js bars with sketched axes. Drawn through `useSketchBox`
+ * and seeded, so an inline `data` array does not make the bars re-scribble on every render. It is
+ * named for assistive tech (`aria-label` plus a generated summary of the values) and each bar can
+ * be reached by Tab, showing its value in a tooltip on hover and on focus. Forwards its ref to the
+ * root `<div>` and passes native props through (`docs/contract.md`).
+ * Not for bars made of stacked segments, use SketchStackedBarChart.
+ */
+import { forwardRef } from "react";
+import { useSketchBox } from "../_rough/useSketchBox";
+import { colors, fills, strokes, roughness } from "../tokens";
+import { ChartFrame, ChartPoint, PAD, SVG_FONT, minDrawable, summarise, svgText, useDataKey, type ChartBaseProps } from "./_chart";
 
-interface SketchBarChartProps {
-  data: { label: string; value: number }[];
+export interface SketchBarChartDatum {
+  label: string;
+  value: number;
+}
+
+export interface SketchBarChartProps extends ChartBaseProps {
+  data: SketchBarChartDatum[];
   /** Exact pixel height of the chart. Width fills the container. */
   height?: number;
 }
 
-export const SketchBarChart = ({ data, height = 250 }: SketchBarChartProps) => {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const svgRef = useRef<SVGSVGElement>(null);
-  const [containerW, setContainerW] = useState(0);
+function layout(data: SketchBarChartDatum[], w: number, height: number) {
+  const chartW = w - PAD.left - PAD.right;
+  const chartH = height - PAD.top - PAD.bottom;
+  const maxValue = Math.max(...data.map((d) => d.value), 0);
+  const slotW = chartW / Math.max(data.length, 1);
+  const barWidth = Math.max(4, slotW - 8);
+  const bars = data.map((d, i) => {
+    const barH = maxValue === 0 ? 0 : (Math.max(d.value, 0) / maxValue) * chartH;
+    return { x: PAD.left + i * slotW + (slotW - barWidth) / 2, y: PAD.top + chartH - barH, w: barWidth, h: barH, slotX: PAD.left + i * slotW };
+  });
+  return { chartW, chartH, maxValue, slotW, bars };
+}
 
-  useEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
-    const ro = new ResizeObserver(([entry]) => {
-      const w = Math.round(entry.contentRect.width);
-      if (w > 0) setContainerW(w);
-    });
-    ro.observe(el);
-    requestAnimationFrame(() => {
-      if (el) setContainerW(Math.round(el.getBoundingClientRect().width));
-    });
-    return () => ro.disconnect();
-  }, []);
+/* @__PURE__ */
+export const SketchBarChart = forwardRef<HTMLDivElement, SketchBarChartProps>(function SketchBarChart(
+  { data, height = 250, summary, tooltip = true, formatValue = String, ...rest },
+  ref,
+) {
+  const key = useDataKey(data);
+  const { boxRef, svgProps, size } = useSketchBox<HTMLDivElement>(
+    (rc, { w }) => {
+      if (data.length === 0 || w < minDrawable) return null;
+      const { chartW, chartH, maxValue, bars } = layout(data, w, height);
+      const line = (x1: number, y1: number, x2: number, y2: number) =>
+        rc.line(x1, y1, x2, y2, { roughness: roughness.surface, stroke: colors.fg, strokeWidth: strokes.surface });
+      return [
+        line(PAD.left, PAD.top, PAD.left, PAD.top + chartH),
+        line(PAD.left, PAD.top + chartH, PAD.left + chartW, PAD.top + chartH),
+        svgText(PAD.left - 8, PAD.top + 4, "end", colors.muted, formatValue(maxValue)),
+        svgText(PAD.left - 8, PAD.top + chartH + 4, "end", colors.muted, formatValue(0)),
+        ...data.flatMap((d, i) => [
+          rc.rectangle(bars[i].x, bars[i].y, bars[i].w, bars[i].h, {
+            roughness: roughness.interactive,
+            fill: fills.faint,
+            fillStyle: "solid",
+            stroke: colors.fg,
+            strokeWidth: strokes.interactive,
+          }),
+          svgText(bars[i].x + bars[i].w / 2, PAD.top + chartH + 18, "middle", colors.fg, d.label),
+        ]),
+      ];
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [key, height],
+  );
 
-  useEffect(() => {
-    const svg = svgRef.current;
-    if (!svg || data.length === 0 || containerW < 60) return;
-
-    while (svg.firstChild) svg.removeChild(svg.firstChild);
-
-    const rc = sketchSvg(svg);
-
-    const padding = { top: 20, right: 20, bottom: 40, left: 50 };
-    const chartW = containerW - padding.left - padding.right;
-    const chartH = height - padding.top - padding.bottom;
-    const maxValue = Math.max(...data.map((d) => d.value));
-    const barWidth = Math.max(4, chartW / data.length - 8);
-
-    const mkText = (x: number, y: number, anchor: string, fill: string, content: string, size = typography.size.xs) => {
-      const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
-      t.setAttribute("x", String(x));
-      t.setAttribute("y", String(y));
-      t.setAttribute("text-anchor", anchor);
-      t.style.fontSize = size;
-      t.setAttribute("fill", fill);
-      t.setAttribute("font-family", "inherit");
-      t.textContent = content;
-      return t;
-    };
-
-    // Axes
-    svg.appendChild(rc.line(padding.left, padding.top, padding.left, padding.top + chartH, { roughness: roughness.surface, stroke: colors.fg, strokeWidth: strokes.surface }));
-    svg.appendChild(rc.line(padding.left, padding.top + chartH, padding.left + chartW, padding.top + chartH, { roughness: roughness.surface, stroke: colors.fg, strokeWidth: strokes.surface }));
-    svg.appendChild(mkText(padding.left - 8, padding.top + 4, "end", colors.muted, String(maxValue)));
-    svg.appendChild(mkText(padding.left - 8, padding.top + chartH + 4, "end", colors.muted, "0"));
-
-    data.forEach((d, i) => {
-      const barH = maxValue === 0 ? 0 : (d.value / maxValue) * chartH;
-      const slotW = chartW / data.length;
-      const x = padding.left + i * slotW + (slotW - barWidth) / 2;
-      const y = padding.top + chartH - barH;
-
-      svg.appendChild(rc.rectangle(x, y, barWidth, barH, {
-        roughness: roughness.interactive,
-        fill: fills.faint,
-        fillStyle: "solid",
-        stroke: colors.fg,
-        strokeWidth: strokes.interactive,
-      }));
-
-      svg.appendChild(mkText(x + barWidth / 2, padding.top + chartH + 18, "middle", colors.fg, d.label));
-    });
-  }, [data, containerW, height]);
+  const { bars, slotW, chartH } = layout(data, size.w, height);
+  const text = summary ?? `${data.length} bars: ${summarise(data.map((d) => `${d.label} ${formatValue(d.value)}`))}`;
 
   return (
-    <div ref={containerRef} style={{ width: "100%" }}>
-      <svg ref={svgRef} width={containerW} height={height} style={{ display: "block", fontFamily: "inherit" }} />
-    </div>
+    <ChartFrame ref={ref} kind="Bar chart" summary={text} interactive={tooltip && data.length > 0} {...rest}>
+      <div ref={boxRef} style={{ position: "relative", width: "100%", height }}>
+        <svg {...svgProps} style={{ ...svgProps.style, ...SVG_FONT, position: "absolute" }} />
+        {tooltip &&
+          data.map((d, i) => (
+            <ChartPoint key={`${d.label}-${i}`} x={bars[i].slotX} y={PAD.top} w={slotW} h={chartH} label={`${d.label}: ${formatValue(d.value)}`} />
+          ))}
+      </div>
+    </ChartFrame>
   );
-};
+});

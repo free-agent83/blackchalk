@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { SketchAppShell } from "./SketchAppShell";
 import { SketchCard } from "../primitives";
+import { SketchSidebar } from "../composed/SketchSidebar";
 import { space } from "../tokens";
 
 const meta: Meta<typeof SketchAppShell> = {
@@ -47,5 +48,68 @@ export const WithTopBar: Story = {
         <p>With both a top bar and a sidebar.</p>
       </div>
     </SketchAppShell>
+  ),
+};
+
+const navItems = [
+  { label: "Dashboard", icon: "home" as const, value: "dashboard" },
+  { label: "Reports", icon: "bar-chart" as const, value: "reports" },
+  { label: "Team", icon: "users" as const, value: "team" },
+  { label: "Settings", icon: "settings" as const, value: "settings" },
+];
+
+const Header = () => (
+  <SketchCard style={{ padding: `${space[3]} ${space[6]}`, marginBottom: space[2] }}>
+    <strong>Acme Studio</strong>
+  </SketchCard>
+);
+
+/** The shell owns the collapsed state and hands it to SketchSidebar; the toggle sits under the nav. */
+export const CollapsibleSidebar: Story = {
+  render: () => (
+    <SketchAppShell
+      collapsible
+      header={<Header />}
+      sidebar={({ collapsed }) => <SketchSidebar aria-label="Main" collapsed={collapsed} defaultValue="dashboard" items={navItems} />}
+    >
+      <div style={{ padding: space[6] }}>
+        <h1 style={{ marginTop: 0 }}>Dashboard</h1>
+        <p>Use the arrow under the menu to collapse the sidebar to icons.</p>
+      </div>
+    </SketchAppShell>
+  ),
+};
+
+export const CollapsedByDefault: Story = {
+  render: () => (
+    <SketchAppShell
+      collapsible
+      defaultCollapsed
+      header={<Header />}
+      sidebar={({ collapsed }) => <SketchSidebar aria-label="Main" collapsed={collapsed} defaultValue="reports" items={navItems} />}
+    >
+      <div style={{ padding: space[6] }}>
+        <h1 style={{ marginTop: 0 }}>Reports</h1>
+        <p>Each icon keeps its label as its accessible name and tooltip.</p>
+      </div>
+    </SketchAppShell>
+  ),
+};
+
+/** Compact density steps the sidebar rows and the spacing scale down, for dense desktop screens. */
+export const Compact: Story = {
+  render: () => (
+    <div data-density="compact">
+      <SketchAppShell
+        collapsible
+        header={<Header />}
+        sidebar={({ collapsed }) => <SketchSidebar aria-label="Main" size="sm" collapsed={collapsed} defaultValue="team" items={navItems} />}
+      >
+        <div style={{ padding: space[4] }}>
+          <h1 style={{ marginTop: 0 }}>Team</h1>
+          <p>The same shell at compact density.</p>
+        </div>
+      </SketchAppShell>
+    </div>
   ),
 };

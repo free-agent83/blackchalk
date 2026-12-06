@@ -1,21 +1,36 @@
 /**
- * Renders a page title, optional description and optional actions, followed by a divider.
+ * Renders a page title, optional description and optional actions, followed by a divider. A
+ * `breadcrumb` slot sits above the title: pass a list of crumbs (as for SketchBreadcrumb) or your
+ * own node. `actions` sit at the right, `description` under the title.
  * Not for a heading block within the page, use SketchSection for that instead.
- * `title` is required and renders as an `<h1>`; `description` and `actions` are both optional.
+ * `title` is required and renders as an `<h1>`; the rest are optional. Forwards its ref to the
+ * root `<div>` and passes native props through.
  */
-import type { ReactNode } from "react";
+import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from "react";
 import { colors, space, typography } from "../tokens";
 import { SketchDivider } from "../primitives";
+import { SketchBreadcrumb, type SketchBreadcrumbItem } from "../composed/SketchBreadcrumb";
 
-interface SketchPageHeaderProps {
-  title: string;
-  description?: string;
+export interface SketchPageHeaderProps extends Omit<ComponentPropsWithoutRef<"div">, "title"> {
+  title: ReactNode;
+  description?: ReactNode;
+  /** Above the title: a list of crumbs, or any node (e.g. a SketchBreadcrumb with a custom separator). */
+  breadcrumb?: ReactNode | SketchBreadcrumbItem[];
   actions?: ReactNode;
 }
 
-export const SketchPageHeader = ({ title, description, actions }: SketchPageHeaderProps) => {
+/* @__PURE__ */
+export const SketchPageHeader = forwardRef<HTMLDivElement, SketchPageHeaderProps>(function SketchPageHeader(
+  { title, description, breadcrumb, actions, style, ...rest },
+  ref,
+) {
   return (
-    <div style={{ marginBottom: space[8] }}>
+    <div ref={ref} {...rest} style={{ marginBottom: space[8], ...style }}>
+      {breadcrumb && (
+        <div style={{ marginBottom: space[2], fontSize: typography.size.sm }}>
+          {Array.isArray(breadcrumb) ? <SketchBreadcrumb items={breadcrumb as SketchBreadcrumbItem[]} /> : breadcrumb}
+        </div>
+      )}
       <div
         style={{
           display: "flex",
@@ -54,7 +69,7 @@ export const SketchPageHeader = ({ title, description, actions }: SketchPageHead
         </div>
         {actions && <div style={{ display: "flex", gap: space[2], flexShrink: 0 }}>{actions}</div>}
       </div>
-      <SketchDivider />
+      <SketchDivider decorative />
     </div>
   );
-};
+});

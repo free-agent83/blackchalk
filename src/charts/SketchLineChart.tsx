@@ -1,97 +1,106 @@
-import { useRef, useEffect, useState } from "react";
-import { sketchSvg } from "../_rough/sketchSvg";
-import { colors, fills, strokes, roughness, typography } from "../tokens";
+/**
+ * Plots a labelled value series as a rough.js line, optionally filled as an area, with axes and
+ * point markers. Drawn through `useSketchBox` and seeded, so an inline `data` array does not
+ * re-scribble. Named for assistive tech (`aria-label` plus a generated summary) and every point is
+ * reachable by Tab, showing its value in a tooltip on hover and on focus. Forwards its ref to the
+ * root `<div>` and passes native props through (`docs/contract.md`).
+ * Not for a compact inline trend with no axes, use SketchSparkline.
+ */
+import { forwardRef } from "react";
+import { useSketchBox } from "../_rough/useSketchBox";
+import { colors, fills, strokes, roughness } from "../tokens";
+import { ChartFrame, ChartPoint, PAD, SVG_FONT, minDrawable, summarise, svgText, useDataKey, type ChartBaseProps } from "./_chart";
 
-interface SketchLineChartProps {
-  data: { label: string; value: number }[];
+export interface SketchLineChartDatum {
+  label: string;
+  value: number;
+}
+
+export interface SketchLineChartProps extends ChartBaseProps {
+  data: SketchLineChartDatum[];
   /** Exact pixel height of the chart. Width fills the container. */
   height?: number;
-  /** Fill the region under the line — turns this into an area chart. */
+  /** Fill the region under the line, turning this into an area chart. */
   area?: boolean;
 }
 
-export const SketchLineChart = ({ data, height = 250, area = false }: SketchLineChartProps) => {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const svgRef = useRef<SVGSVGElement>(null);
-  const [containerW, setContainerW] = useState(0);
+function layout(data: SketchLineChartDatum[], w: number, height: number) {
+  const chartW = w - PAD.left - PAD.right;
+  const chartH = height - PAD.top - PAD.bottom;
+  const values = data.map((d) => d.value);
+  const maxValue = Math.max(...values);
+  const minValue = Math.min(...values);
+  const range = maxValue - minValue || 1;
+  const points: [number, number][] = data.map((d, i) => [
+    PAD.left + (i / (data.length - 1 || 1)) * chartW,
+    PAD.top + chartH - ((d.value - minValue) / range) * chartH,
+  ]);
+  return { chartW, chartH, maxValue, minValue, points };
+}
 
-  useEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
-    const ro = new ResizeObserver(([entry]) => {
-      const w = Math.round(entry.contentRect.width);
-      if (w > 0) setContainerW(w);
-    });
-    ro.observe(el);
-    requestAnimationFrame(() => {
-      if (el) setContainerW(Math.round(el.getBoundingClientRect().width));
-    });
-    return () => ro.disconnect();
-  }, []);
+const HIT = 24;
 
-  useEffect(() => {
-    const svg = svgRef.current;
-    if (!svg || data.length === 0 || containerW < 60) return;
-
-    while (svg.firstChild) svg.removeChild(svg.firstChild);
-
-    const rc = sketchSvg(svg);
-
-    const padding = { top: 20, right: 20, bottom: 40, left: 50 };
-    const chartW = containerW - padding.left - padding.right;
-    const chartH = height - padding.top - padding.bottom;
-    const maxValue = Math.max(...data.map((d) => d.value));
-    const minValue = Math.min(...data.map((d) => d.value));
-    const range = maxValue - minValue || 1;
-
-    const mkText = (x: number, y: number, anchor: string, fill: string, content: string, size = typography.size.xs) => {
-      const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
-      t.setAttribute("x", String(x));
-      t.setAttribute("y", String(y));
-      t.setAttribute("text-anchor", anchor);
-      t.style.fontSize = size;
-      t.setAttribute("fill", fill);
-      t.setAttribute("font-family", "inherit");
-      t.textContent = content;
-      return t;
-    };
-
-    // Axes
-    svg.appendChild(rc.line(padding.left, padding.top, padding.left, padding.top + chartH, { roughness: roughness.surface, stroke: colors.fg, strokeWidth: strokes.surface }));
-    svg.appendChild(rc.line(padding.left, padding.top + chartH, padding.left + chartW, padding.top + chartH, { roughness: roughness.surface, stroke: colors.fg, strokeWidth: strokes.surface }));
-    svg.appendChild(mkText(padding.left - 8, padding.top + 4, "end", colors.muted, String(maxValue)));
-    svg.appendChild(mkText(padding.left - 8, padding.top + chartH + 4, "end", colors.muted, String(minValue)));
-
-    const points: [number, number][] = data.map((d, i) => [
-      padding.left + (i / (data.length - 1 || 1)) * chartW,
-      padding.top + chartH - ((d.value - minValue) / range) * chartH,
-    ]);
-
-    if (area && points.length > 0) {
-      const baseY = padding.top + chartH;
-      const areaPoints: [number, number][] = [
-        [points[0][0], baseY],
-        ...points,
-        [points[points.length - 1][0], baseY],
+/* @__PURE__ */
+export const SketchLineChart = forwardRef<HTMLDivElement, SketchLineChartProps>(function SketchLineChart(
+  { data, height = 250, area = false, summary, tooltip = true, formatValue = String, ...rest },
+  ref,
+) {
+  const key = useDataKey(data);
+  const { boxRef, svgProps, size } = useSketchBox<HTMLDivElement>(
+    (rc, { w }) => {
+      if (data.length === 0 || w < minDrawable) return null;
+      const { chartW, chartH, maxValue, minValue, points } = layout(data, w, height);
+      const line = (x1: number, y1: number, x2: number, y2: number) =>
+        rc.line(x1, y1, x2, y2, { roughness: roughness.surface, stroke: colors.fg, strokeWidth: strokes.surface });
+      const out = [
+        line(PAD.left, PAD.top, PAD.left, PAD.top + chartH),
+        line(PAD.left, PAD.top + chartH, PAD.left + chartW, PAD.top + chartH),
+        svgText(PAD.left - 8, PAD.top + 4, "end", colors.muted, formatValue(maxValue)),
+        svgText(PAD.left - 8, PAD.top + chartH + 4, "end", colors.muted, formatValue(minValue)),
       ];
-      svg.appendChild(rc.polygon(areaPoints, { roughness: roughness.interactive, fill: fills.faint, fillStyle: "solid", stroke: "none" }));
-    }
+      if (area) {
+        const baseY = PAD.top + chartH;
+        out.push(
+          rc.polygon([[points[0][0], baseY], ...points, [points[points.length - 1][0], baseY]], {
+            roughness: roughness.interactive,
+            fill: fills.faint,
+            fillStyle: "solid",
+            stroke: "none",
+          }),
+        );
+      }
+      out.push(rc.linearPath(points, { roughness: roughness.surface, stroke: colors.fg, strokeWidth: strokes.interactive }));
+      for (const [x, y] of points) {
+        out.push(
+          rc.circle(x, y, 7, { roughness: roughness.line, fill: colors.bg, fillStyle: "solid", stroke: colors.fg, strokeWidth: strokes.interactive }),
+        );
+      }
+      data.forEach((d, i) => out.push(svgText(points[i][0], PAD.top + chartH + 18, "middle", colors.fg, d.label)));
+      return out;
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [key, height, area],
+  );
 
-    svg.appendChild(rc.linearPath(points, { roughness: roughness.surface, stroke: colors.fg, strokeWidth: strokes.interactive }));
-
-    points.forEach(([x, y]) => {
-      svg.appendChild(rc.circle(x, y, 7, { roughness: roughness.line, fill: colors.bg, fillStyle: "solid", stroke: colors.fg, strokeWidth: strokes.interactive }));
-    });
-
-    data.forEach((d, i) => {
-      const x = padding.left + (i / (data.length - 1 || 1)) * chartW;
-      svg.appendChild(mkText(x, padding.top + chartH + 18, "middle", colors.fg, d.label));
-    });
-  }, [data, containerW, height, area]);
+  const { points } = data.length ? layout(data, size.w, height) : { points: [] as [number, number][] };
+  const text = summary ?? `${data.length} points: ${summarise(data.map((d) => `${d.label} ${formatValue(d.value)}`))}`;
 
   return (
-    <div ref={containerRef} style={{ width: "100%" }}>
-      <svg ref={svgRef} width={containerW} height={height} style={{ display: "block", fontFamily: "inherit" }} />
-    </div>
+    <ChartFrame ref={ref} kind={area ? "Area chart" : "Line chart"} summary={text} interactive={tooltip && data.length > 0} {...rest}>
+      <div ref={boxRef} style={{ position: "relative", width: "100%", height }}>
+        <svg {...svgProps} style={{ ...svgProps.style, ...SVG_FONT, position: "absolute" }} />
+        {tooltip &&
+          data.map((d, i) => (
+            <ChartPoint
+              key={`${d.label}-${i}`}
+              x={points[i][0] - HIT / 2}
+              y={points[i][1] - HIT / 2}
+              w={HIT}
+              h={HIT}
+              label={`${d.label}: ${formatValue(d.value)}`}
+            />
+          ))}
+      </div>
+    </ChartFrame>
   );
-};
+});

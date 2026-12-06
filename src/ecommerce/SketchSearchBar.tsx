@@ -1,29 +1,34 @@
 /**
- * Full-width wrapper around SketchSearchInput, for product search.
+ * Full-width product search: SketchSearchInput stretched to its container. It is that input, so
+ * the ref reaches the `<input>`, native props pass through, and `value`/`defaultValue` plus
+ * `onValueChange(value)` work as they do there.
  * Not for the underlying generic input, use SketchSearchInput directly instead.
- * Uncontrolled unless both `value` and `onChange` are supplied; `placeholder` defaults to "Search...".
  */
-import { SketchSearchInput } from "../primitives";
+import { forwardRef } from "react";
+import { SketchSearchInput, type SketchSearchInputProps } from "../primitives";
+import { warnOnce } from "../_util/warnOnce";
 
-interface SketchSearchBarProps {
-  value?: string;
-  placeholder?: string;
+export interface SketchSearchBarProps extends Omit<SketchSearchInputProps, "onChange"> {
+  /** @deprecated Use `onValueChange`. Still called with the text for 0.x; removed at 1.0. */
   onChange?: (value: string) => void;
 }
 
-export const SketchSearchBar = ({
-  value,
-  placeholder = "Search...",
-  onChange,
-}: SketchSearchBarProps) => {
+/* @__PURE__ */
+export const SketchSearchBar = forwardRef<HTMLInputElement, SketchSearchBarProps>(function SketchSearchBar(
+  { placeholder = "Search...", onChange, onValueChange, style, ...rest },
+  ref,
+) {
+  if (onChange) warnOnce("SketchSearchBar.onChange", "SketchSearchBar `onChange(value)` is deprecated; use `onValueChange(value)`.");
   return (
-    <div style={{ fontFamily: "inherit", width: "100%", minWidth: 0, overflow: "hidden" }}>
-      <SketchSearchInput
-        value={value}
-        placeholder={placeholder}
-        onValueChange={onChange}
-        style={{ width: "100%", display: "block" }}
-      />
-    </div>
+    <SketchSearchInput
+      ref={ref}
+      {...rest}
+      placeholder={placeholder}
+      onValueChange={(v) => {
+        onValueChange?.(v);
+        onChange?.(v);
+      }}
+      style={{ width: "100%", display: "block", ...style }}
+    />
   );
-};
+});

@@ -1,5 +1,10 @@
 export { SketchBarChart } from "./SketchBarChart";
+export type { SketchBarChartProps, SketchBarChartDatum } from "./SketchBarChart";
 export { SketchLineChart } from "./SketchLineChart";
+export type { SketchLineChartProps, SketchLineChartDatum } from "./SketchLineChart";
 export { SketchPieChart } from "./SketchPieChart";
+export type { SketchPieChartProps, SketchPieChartDatum } from "./SketchPieChart";
 export { SketchSparkline } from "./SketchSparkline";
+export type { SketchSparklineProps } from "./SketchSparkline";
 export { SketchStackedBarChart } from "./SketchStackedBarChart";
+export type { SketchStackedBarChartProps, SketchStackedBarDatum } from "./SketchStackedBarChart";

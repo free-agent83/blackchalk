@@ -1,10 +1,16 @@
+/**
+ * A product tile: image, title, price (with an optional struck-through original) and an action button.
+ * Not for a cart row, use SketchCartItem; for a grid of tiles, wrap them in SketchProductGrid.
+ * Forwards its ref to the card and passes native props through (`docs/contract.md`).
+ */
+import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from "react";
 import { SketchCard, SketchButton } from "../primitives";
 import { SketchImagePlaceholder } from "../feedback";
 import { SketchPriceTag } from "./SketchPriceTag";
 import { colors, space, typography } from "../tokens";
 
-interface SketchProductCardProps {
-  title: string;
+export interface SketchProductCardProps extends Omit<ComponentPropsWithoutRef<"div">, "title"> {
+  title: ReactNode;
   price: string;
   originalPrice?: string;
   onAction?: () => void;
@@ -15,7 +21,8 @@ interface SketchProductCardProps {
   imageHeight?: number;
 }
 
-export const SketchProductCard = ({
+/* @__PURE__ */
+export const SketchProductCard = forwardRef<HTMLElement, SketchProductCardProps>(function SketchProductCard({
   title,
   price,
   originalPrice,
@@ -23,16 +30,21 @@ export const SketchProductCard = ({
   actionLabel = "Add to Cart",
   imageWidth,
   imageHeight = 150,
-}: SketchProductCardProps) => {
+  style,
+  ...rest
+}, ref) {
   return (
     <SketchCard
+      ref={ref}
       block
+      {...rest}
       style={{
         display: "flex",
         flexDirection: "column",
         alignItems: "stretch",
         padding: space[4],
         gap: space[3],
+        ...style,
       }}
     >
       {/* Fluid image: fills the card width (capped at imageWidth if provided),
@@ -61,4 +73,4 @@ export const SketchProductCard = ({
       </div>
     </SketchCard>
   );
-};
+});

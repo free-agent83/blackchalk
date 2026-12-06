@@ -2,34 +2,42 @@
  * One cart line: image, name, price and a working plus/minus quantity stepper, with an optional remove button.
  * Not for the order-level totals card, use SketchCartSummary instead.
  * `onQuantityChange` drives the stepper; the remove button only renders when `onRemove` is supplied.
+ * Forwards its ref to the root `<div>` and passes native props through (`docs/contract.md`).
  */
+import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from "react";
 import { SketchButton, SketchIcon } from "../primitives";
 import { SketchImagePlaceholder } from "../feedback";
 import { colors, space, typography } from "../tokens";
 
-interface SketchCartItemProps {
-  name: string;
+export interface SketchCartItemProps extends Omit<ComponentPropsWithoutRef<"div">, "children"> {
+  name: ReactNode;
   price: string;
   quantity: number;
   onQuantityChange?: (qty: number) => void;
   onRemove?: () => void;
 }
 
-export const SketchCartItem = ({
+/* @__PURE__ */
+export const SketchCartItem = forwardRef<HTMLDivElement, SketchCartItemProps>(function SketchCartItem({
   name,
   price,
   quantity,
   onQuantityChange,
   onRemove,
-}: SketchCartItemProps) => {
+  style,
+  ...rest
+}, ref) {
   return (
     <div
+      ref={ref}
+      {...rest}
       style={{
         display: "flex",
         alignItems: "center",
         gap: space[4],
         padding: `${space[2]} 0`,
         fontFamily: "inherit",
+        ...style,
       }}
     >
       <SketchImagePlaceholder width={64} height={64} />
@@ -77,7 +85,7 @@ export const SketchCartItem = ({
       {onRemove && (
         <SketchButton
           variant="tertiary"
-          aria-label={`Remove ${name}`}
+          aria-label={typeof name === "string" ? `Remove ${name}` : "Remove item"}
           onClick={onRemove}
           style={{ display: "flex", alignItems: "center", padding: space[2] }}
         >
@@ -86,4 +94,4 @@ export const SketchCartItem = ({
       )}
     </div>
   );
-};
+});

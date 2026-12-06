@@ -23,3 +23,32 @@ export const WithDescriptionAndActions: Story = {
     />
   ),
 };
+
+export const WithBreadcrumbAndActions: Story = {
+  render: () => (
+    <SketchPageHeader
+      breadcrumb={[{ label: "Workspace", href: "#" }, { label: "Team", href: "#" }, { label: "Members" }]}
+      title="Team members"
+      description="Manage who has access to this workspace."
+      actions={
+        <>
+          <SketchButton>Export</SketchButton>
+          <SketchButton variant="primary">Invite</SketchButton>
+        </>
+      }
+    />
+  ),
+};
+
+export const Compact: Story = {
+  render: () => (
+    <div data-density="compact">
+      <SketchPageHeader
+        breadcrumb={[{ label: "Workspace", href: "#" }, { label: "Billing" }]}
+        title="Billing"
+        description="Plans, invoices and payment methods."
+        actions={<SketchButton size="sm" variant="primary">Upgrade</SketchButton>}
+      />
+    </div>
+  ),
+};

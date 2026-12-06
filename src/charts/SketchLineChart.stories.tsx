@@ -29,3 +29,19 @@ export const Large: Story = {
 export const Area: Story = {
   render: () => <SketchLineChart data={data} area />,
 };
+
+/** An inline `data` array, re-created on every render, keeps the same hand-drawn line. */
+export const InlineData: Story = {
+  render: () => (
+    <SketchLineChart
+      aria-label="Signups per week"
+      formatValue={(n) => `${n} signups`}
+      data={[
+        { label: "W1", value: 12 },
+        { label: "W2", value: 19 },
+        { label: "W3", value: 15 },
+        { label: "W4", value: 27 },
+      ]}
+    />
+  ),
+};

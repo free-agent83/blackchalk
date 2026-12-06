@@ -1,112 +1,111 @@
-import { useRef, useEffect, useState } from "react";
-import { sketchSvg } from "../_rough/sketchSvg";
-import { colors, fills, strokes, roughness, typography } from "../tokens";
+/**
+ * Plots part-to-whole data as rough.js arc slices with outer labels and a legend; an optional
+ * `donut` hole. Drawn through `useSketchBox` and seeded, so an inline `data` array does not
+ * re-scribble. Named for assistive tech (`aria-label` plus a generated summary with percentages)
+ * and each slice is reachable by Tab, showing its value in a tooltip on hover and on focus.
+ * Forwards its ref to the root `<div>` and passes native props through (`docs/contract.md`).
+ * Not for comparing categories, use SketchBarChart.
+ */
+import { forwardRef } from "react";
+import { useSketchBox } from "../_rough/useSketchBox";
+import { colors, strokes, roughness, typography } from "../tokens";
+import { ChartFrame, ChartLegend, ChartPoint, SERIES_FILLS, SVG_FONT, minDrawable, summarise, svgText, useDataKey, type ChartBaseProps } from "./_chart";
 
-interface SketchPieChartProps {
-  data: { label: string; value: number }[];
-  /** Cap the pie diameter. Default 400 — pie grows to fill its container up to this limit. */
-  maxWidth?: number;
-  /** Cut a hole in the centre — turns the pie into a donut chart. */
-  donut?: boolean;
+export interface SketchPieChartDatum {
+  label: string;
+  value: number;
 }
 
-export const SketchPieChart = ({ data, maxWidth = 400, donut = false }: SketchPieChartProps) => {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const svgRef = useRef<SVGSVGElement>(null);
-  const [containerW, setContainerW] = useState(0);
+export interface SketchPieChartProps extends ChartBaseProps {
+  data: SketchPieChartDatum[];
+  /** Cap the pie diameter. Default 400; the pie grows to fill its container up to this limit. */
+  maxWidth?: number;
+  /** Cut a hole in the centre, turning the pie into a donut chart. */
+  donut?: boolean;
+  /** Show the legend. Default true. */
+  legend?: boolean;
+}
 
-  useEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
-    const ro = new ResizeObserver(([entry]) => {
-      const w = Math.round(entry.contentRect.width);
-      if (w > 0) setContainerW(w);
-    });
-    ro.observe(el);
-    requestAnimationFrame(() => {
-      if (el) setContainerW(Math.round(el.getBoundingClientRect().width));
-    });
-    return () => ro.disconnect();
-  }, []);
+const SLICE_ROUGHNESS = [roughness.line, roughness.interactive, roughness.halo, roughness.surface, roughness.interactive, roughness.line, roughness.interactive, roughness.surface];
 
-  useEffect(() => {
-    const svg = svgRef.current;
-    if (!svg || data.length === 0 || containerW < 60) return;
+function layout(data: SketchPieChartDatum[], size: number) {
+  const cx = size / 2;
+  const radius = size / 2 - 30;
+  const total = data.reduce((sum, d) => sum + d.value, 0);
+  let angle = -Math.PI / 2;
+  const slices = data.map((d) => {
+    const sweep = total === 0 ? 0 : (d.value / total) * Math.PI * 2;
+    const start = angle;
+    angle += sweep;
+    return { start, end: angle, mid: start + sweep / 2, share: total === 0 ? 0 : d.value / total };
+  });
+  return { cx, radius, total, slices };
+}
 
-    while (svg.firstChild) svg.removeChild(svg.firstChild);
+/* @__PURE__ */
+export const SketchPieChart = forwardRef<HTMLDivElement, SketchPieChartProps>(function SketchPieChart(
+  { data, maxWidth = 400, donut = false, legend = true, summary, tooltip = true, formatValue = String, ...rest },
+  ref,
+) {
+  const key = useDataKey(data);
+  const { boxRef, svgProps, size } = useSketchBox<HTMLDivElement>(
+    (rc, { w }) => {
+      if (data.length === 0 || w < minDrawable) return null;
+      const { cx, radius, total, slices } = layout(data, w);
+      if (total === 0) return null;
+      const out: SVGElement[] = [];
+      data.forEach((d, i) => {
+        const s = slices[i];
+        out.push(
+          rc.arc(cx, cx, radius * 2, radius * 2, s.start, s.end, true, {
+            roughness: SLICE_ROUGHNESS[i % SLICE_ROUGHNESS.length],
+            fill: SERIES_FILLS[i % SERIES_FILLS.length],
+            fillStyle: "solid",
+            stroke: colors.fg,
+            strokeWidth: strokes.interactive,
+          }),
+        );
+        const t = svgText(cx + Math.cos(s.mid) * (radius + 20), cx + Math.sin(s.mid) * (radius + 20), "middle", colors.fg, d.label, typography.size.sm);
+        t.setAttribute("dominant-baseline", "middle");
+        out.push(t);
+      });
+      if (donut) {
+        out.push(
+          rc.circle(cx, cx, radius * 1.1, { roughness: roughness.surface, fill: colors.bg, fillStyle: "solid", stroke: colors.fg, strokeWidth: strokes.interactive }),
+        );
+      }
+      return out;
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [key, donut],
+  );
 
-    const rc = sketchSvg(svg);
-
-    const size = Math.min(containerW, maxWidth);
-    const cx = size / 2;
-    const cy = size / 2;
-    const radius = size / 2 - 30;
-
-    svg.setAttribute("width", String(size));
-    svg.setAttribute("height", String(size));
-
-    let currentAngle = -Math.PI / 2;
-
-    const total = data.reduce((sum, d) => sum + d.value, 0);
-    if (total === 0) return;
-
-    const sliceFills = [fills.strong, fills.mid, fills.light, fills.faint, fills.ghost];
-    const sliceRoughness = [roughness.line, roughness.interactive, roughness.halo, roughness.surface, roughness.interactive, roughness.line, roughness.interactive, roughness.surface];
-
-    data.forEach((d, i) => {
-      const sliceAngle = (d.value / total) * Math.PI * 2;
-      const startAngle = currentAngle;
-      const endAngle = currentAngle + sliceAngle;
-
-      svg.appendChild(
-        rc.arc(cx, cy, radius * 2, radius * 2, startAngle, endAngle, true, {
-          roughness: sliceRoughness[i % sliceRoughness.length],
-          fill: sliceFills[i % sliceFills.length],
-          fillStyle: "solid",
-          stroke: colors.fg,
-          strokeWidth: strokes.interactive,
-        })
-      );
-
-      const midAngle = startAngle + sliceAngle / 2;
-      const labelRadius = radius + 20;
-      const lx = cx + Math.cos(midAngle) * labelRadius;
-      const ly = cy + Math.sin(midAngle) * labelRadius;
-
-      const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
-      label.setAttribute("x", String(lx));
-      label.setAttribute("y", String(ly));
-      label.setAttribute("text-anchor", "middle");
-      label.setAttribute("dominant-baseline", "middle");
-      label.style.fontSize = typography.size.sm;
-      label.setAttribute("fill", colors.fg);
-      label.setAttribute("font-family", "inherit");
-      label.textContent = d.label;
-      svg.appendChild(label);
-
-      currentAngle = endAngle;
-    });
-
-    if (donut) {
-      svg.appendChild(
-        rc.circle(cx, cy, radius * 1.1, {
-          roughness: roughness.surface,
-          fill: colors.bg,
-          fillStyle: "solid",
-          stroke: colors.fg,
-          strokeWidth: strokes.interactive,
-        })
-      );
-    }
-  }, [data, containerW, maxWidth, donut]);
+  const { cx, radius, slices } = layout(data, size.w);
+  const pct = (share: number) => `${Math.round(share * 100)}%`;
+  const describe = (d: SketchPieChartDatum, i: number) => `${d.label}: ${formatValue(d.value)} (${pct(slices[i].share)})`;
+  const text = summary ?? `${data.length} slices: ${summarise(data.map(describe))}`;
+  const HIT = 28;
 
   return (
-    <div ref={containerRef} style={{ width: "100%" }}>
-      <svg
-        ref={svgRef}
-        overflow="visible"
-        style={{ display: "block", margin: "0 auto", fontFamily: "inherit" }}
-      />
-    </div>
+    <ChartFrame ref={ref} kind={donut ? "Donut chart" : "Pie chart"} summary={text} interactive={tooltip && data.length > 0} {...rest}>
+      <div ref={boxRef} style={{ position: "relative", width: `min(100%, ${maxWidth}px)`, aspectRatio: "1 / 1", margin: "0 auto" }}>
+        <svg {...svgProps} style={{ ...svgProps.style, ...SVG_FONT, position: "absolute" }} />
+        {tooltip &&
+          data.map((d, i) => {
+            const r = radius * (donut ? 0.8 : 0.6);
+            return (
+              <ChartPoint
+                key={`${d.label}-${i}`}
+                x={cx + Math.cos(slices[i].mid) * r - HIT / 2}
+                y={cx + Math.sin(slices[i].mid) * r - HIT / 2}
+                w={HIT}
+                h={HIT}
+                label={describe(d, i)}
+              />
+            );
+          })}
+      </div>
+      {legend && data.length > 0 && <ChartLegend items={data.map((d, i) => ({ label: d.label, fill: SERIES_FILLS[i % SERIES_FILLS.length] }))} />}
+    </ChartFrame>
   );
-};
+});
