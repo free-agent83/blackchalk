@@ -41,6 +41,8 @@ export const colors = {
 export const strokes = {
   surface:     1,
   interactive: 2,
+  /** The secondary button's outline: a firmer ink line than a field's. */
+  bold:        2.5,
 } as const;
 
 /** Roughness tokens for rough.js `roughness`. Never use raw numbers.

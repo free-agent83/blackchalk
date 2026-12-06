@@ -79,15 +79,15 @@
   --sketch-text-6xl: 5.75rem; /* 92px: a hero headline on a wide screen */
 
   /* Control sizes (sm / md / lg): label size and inner padding of a control's box.
-   * Read by the `control` token export. md is the size controls have always had. */
-  --sketch-control-sm-text: var(--sketch-text-2xs);
-  --sketch-control-sm-py: var(--sketch-space-1-5);
+   * Read by the `control` token export; every boxed control (fields, selects, buttons) moves together. */
+  --sketch-control-sm-text: var(--sketch-text-xs);
+  --sketch-control-sm-py: var(--sketch-space-2);
   --sketch-control-sm-px: var(--sketch-space-3);
-  --sketch-control-md-text: var(--sketch-text-xs);
-  --sketch-control-md-py: var(--sketch-space-2-5);
+  --sketch-control-md-text: var(--sketch-text-sm);
+  --sketch-control-md-py: var(--sketch-space-3);
   --sketch-control-md-px: var(--sketch-space-4);
-  --sketch-control-lg-text: var(--sketch-text-sm);
-  --sketch-control-lg-py: var(--sketch-space-3);
+  --sketch-control-lg-text: var(--sketch-text-md);
+  --sketch-control-lg-py: var(--sketch-space-3-5);
   --sketch-control-lg-px: var(--sketch-space-5);
 }
 
@@ -107,8 +107,9 @@
   --sketch-space-8: 24px;
   --sketch-space-10: 30px;
   --sketch-space-20: 60px;
-  --sketch-control-md-text: var(--sketch-text-2xs);
-  --sketch-control-lg-text: var(--sketch-text-xs);
+  --sketch-control-sm-text: var(--sketch-text-2xs);
+  --sketch-control-md-text: var(--sketch-text-xs);
+  --sketch-control-lg-text: var(--sketch-text-sm);
   font-size: var(--sketch-text-sm);
 }
 
@@ -174,6 +175,18 @@
 
 .sketch-field {
   cursor: text;
+}
+
+/* A tab's label reserves its bold width: a hidden bold copy of the text sizes the box, so the
+ * active tab turning bold shifts nothing. */
+.sketch-tab-label[data-text]::after {
+  content: attr(data-text);
+  font-weight: 700;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+  user-select: none;
 }
 
 /* SketchToggleGroup draws a dividing line on each segment's left; the first has none. */

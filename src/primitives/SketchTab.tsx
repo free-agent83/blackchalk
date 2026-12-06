@@ -96,11 +96,16 @@ export const SketchTab = forwardRef<HTMLButtonElement, SketchTabProps>(function 
       {/* The box hugs the label, so give the halo side room; vertical overhang stays at 2 so
           a scrolling strip doesn't crop it. */}
       <SketchFocusHalo visible={keyboardFocus} overhang={2} overhangX={8} />
+      {/* The active tab is bold, which is wider. `data-text` paints a hidden bold copy of the
+          label (see .sketch-tab-label in sketch.css) that sizes the box, so choosing a tab
+          moves nothing. */}
       <motion.span
         initial={false}
-        animate={{ y: active ? -1 : 0, scale: active ? 1.03 : 1 }}
+        animate={{ y: active ? -1 : 0 }}
         transition={sketchSpring}
-        style={{ display: "inline-block" }}
+        className="sketch-tab-label"
+        data-text={typeof children === "string" || typeof children === "number" ? String(children) : undefined}
+        style={{ display: "inline-flex", flexDirection: "column", alignItems: "center" }}
       >
         {children}
       </motion.span>
