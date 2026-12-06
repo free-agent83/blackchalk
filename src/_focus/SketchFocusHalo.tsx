@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { sketchSvg } from "../_rough/sketchSvg";
+import { layoutSize } from "../_rough/useSketchBox";
 import { colors, strokes, roughness as roughnessScale } from "../tokens";
 
 interface SketchFocusHaloProps {
@@ -48,7 +49,7 @@ export const SketchFocusHalo = ({
     let cancelled = false;
     const measure = () => {
       if (cancelled) return;
-      const r = parent.getBoundingClientRect();
+      const r = layoutSize(parent);
       setSize({ w: Math.ceil(r.width), h: Math.ceil(r.height) });
     };
     measure();
