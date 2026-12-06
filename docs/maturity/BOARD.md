@@ -17,10 +17,10 @@ merged.
 
 | Ticket | Components | Status |
 |---|---|---|
-| P2-A fields | SketchInput, SketchTextarea, SketchSearchInput, SketchCheckbox, SketchToggle, SketchRadioGroup, SketchFormField, SketchFormRow, SketchForm | todo |
+| P2-A fields | SketchInput, SketchTextarea, SketchSearchInput, SketchCheckbox, SketchToggle, SketchRadioGroup, SketchFormField, SketchFormRow, SketchForm | running (p2a-fields) |
 | P2-B value controls | SketchSelect (onto Radix Select), SketchCombobox, SketchSlider, SketchRangeSlider, SketchRangeInput, SketchIconRadio(+Group), SketchDatePicker | todo |
-| P2-C overlays | SketchDialog, SketchModal, SketchDrawer (onto Radix Dialog), SketchDropdown (onto Radix DropdownMenu), SketchTooltip (onto Radix Tooltip) | todo |
-| P2-D navigation | SketchTab, SketchTabs, SketchTabBar, SketchAccordion, SketchSidebar, SketchNavBar, SketchBreadcrumb, SketchPagination, SketchScrollRow, SketchStepper | todo |
+| P2-C overlays | SketchDialog, SketchModal, SketchDrawer (onto Radix Dialog), SketchDropdown (onto Radix DropdownMenu), SketchTooltip (onto Radix Tooltip) | running (p2c-overlays) |
+| P2-D navigation | SketchTab, SketchTabs, SketchTabBar, SketchAccordion, SketchSidebar, SketchNavBar, SketchBreadcrumb, SketchPagination, SketchScrollRow, SketchStepper | running (p2d-navigation) |
 | P2-E display + feedback | SketchCard, SketchText, SketchOutline, SketchShape, SketchIcon, SketchDivider, SketchVerticalDivider, SketchBadge, SketchAvatar, SketchList, SketchListItem, SketchTable (contract only), SketchProgress, SketchSpinner, SketchSkeleton, SketchImagePlaceholder, SketchAlert, SketchToast, SketchEmptyState, SketchMetricTile, SketchButtonGroup, SketchThemeToggle, SketchPaper | todo |
 | P2-F layout, charts, commerce | everything in `layout/`, `patterns/`, `charts/`, `ecommerce/` | todo |
 
