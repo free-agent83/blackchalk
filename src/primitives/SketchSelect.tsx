@@ -233,7 +233,9 @@ export const SketchSelectLabel = forwardRef<HTMLDivElement, SketchSelectLabelPro
       {...rest}
       style={{
         padding: `${space[1.5]} ${space[2.5]}`,
-        fontSize: typography.size.sm,
+        fontFamily: typography.fontFamilyBody,
+        fontSize: typography.size["2xs"],
+        fontWeight: 700,
         letterSpacing: typography.tracking.label,
         textTransform: "uppercase",
         color: colors.muted,

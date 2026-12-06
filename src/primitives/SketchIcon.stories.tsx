@@ -25,26 +25,38 @@ export const UnknownFallback: Story = {
 
 export const Gallery: Story = {
   name: `Gallery (all ${ICON_NAMES.length})`,
+  // Seven whole rows fit a laptop-height canvas; the rest scroll, and each scroll stops on a row
+  // so no glyph is ever cut through the middle.
   render: () => (
-    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(132px, 1fr))", gap: space[5], paddingBottom: space[8] }}>
+    <div
+      style={{
+        display: "grid",
+        gridTemplateColumns: "repeat(auto-fill, minmax(112px, 1fr))",
+        gridAutoRows: 72,
+        gap: space[2],
+        height: 72 * 7 + 8 * 6,
+        overflowY: "auto",
+        scrollSnapType: "y mandatory",
+      }}
+    >
       {ICON_NAMES.map((name) => (
-        <div key={name} style={{ textAlign: "center", fontFamily: "inherit", fontSize: typography.size.xs }}>
-          <SketchIcon name={name} size={28} />
-          <div style={{ marginTop: space[1.5], opacity: 0.7, whiteSpace: "nowrap" }}>{name}</div>
+        <div key={name} style={{ textAlign: "center", fontFamily: "inherit", fontSize: typography.size.xs, scrollSnapAlign: "start" }}>
+          <SketchIcon name={name} size={24} />
+          <div style={{ marginTop: space[1], opacity: 0.7, whiteSpace: "nowrap" }}>{name}</div>
         </div>
       ))}
     </div>
   ),
 };
 
-/** `size` takes pixels or a control size: sm 16, md 20, lg 24. */
+/** `size` takes pixels or a control size (sm 16, md 20, lg 24). Below about 24px the line reads as a speck. */
 export const Sizes: Story = {
   render: () => (
     <div style={{ display: "flex", alignItems: "center", gap: space[3] }}>
-      <SketchIcon name="bell" size="sm" />
-      <SketchIcon name="bell" size="md" />
-      <SketchIcon name="bell" size="lg" />
-      <SketchIcon name="bell" size={40} />
+      <SketchIcon name="bell" size={24} />
+      <SketchIcon name="bell" size={32} />
+      <SketchIcon name="bell" size={48} />
+      <SketchIcon name="bell" size={64} />
     </div>
   ),
 };

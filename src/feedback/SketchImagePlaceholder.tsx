@@ -24,7 +24,7 @@ export const SketchImagePlaceholder = forwardRef<HTMLDivElement, SketchImagePlac
         const out: (SVGElement | null | false)[] = [
           // The sheet: a washed, outlined rectangle like every other surface.
           ...drawnRect(rc, w, h, {
-            fill: fills.faint,
+            fill: fills.ghost,
             line: { roughness: roughness.surface, stroke: colors.fg, strokeWidth: strokes.surface },
           }),
         ];

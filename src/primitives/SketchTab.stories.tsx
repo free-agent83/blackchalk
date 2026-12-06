@@ -45,7 +45,7 @@ export const TabRow: Story = {
     const tabs = ["Overview", "Activity", "Settings"];
     const [active, setActive] = useState(0);
     return (
-      <div role="tablist" aria-label="Example tabs" style={{ display: "flex", width: 360 }}>
+      <div role="tablist" aria-label="Example tabs" style={{ display: "flex", gap: space[6], width: "max-content" }}>
         {tabs.map((label, i) => (
           <SketchTab
             key={label}

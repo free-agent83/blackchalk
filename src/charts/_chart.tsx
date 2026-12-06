@@ -14,7 +14,7 @@ import { colors, fills, space, typography } from "../tokens";
 export const SERIES_FILLS = [fills.strong, fills.mid, fills.light, fills.faint, fills.ghost];
 
 /** Slice fills for a pie: every one reads against the paper (a ghost wash would vanish), neighbours differ. */
-export const PIE_FILLS = [fills.strong, fills.light, fills.mid, fills.faint, fills.light, fills.mid];
+export const PIE_FILLS = [fills.strong, fills.light, fills.mid, fills.light, fills.strong, fills.mid];
 
 /** Room around the plot for the axes and labels. Layout geometry, in px. */
 export const PAD = { top: 20, right: 20, bottom: 40, left: 50 };

@@ -200,22 +200,23 @@ export const SketchResizableHandle = forwardRef<HTMLDivElement, SketchResizableH
 
     const { boxRef, svgProps } = useSketchBox<HTMLDivElement>(
       (rc, { w, h }) => {
-        const line = {
-          roughness: roughness.line,
-          stroke: disabled ? colors.border : colors.fg,
-          strokeWidth: strokes.surface,
-        };
-        // The grip: a small tab on the line, in paper colour so the line stops at it. Every handle
-        // shows one; a disabled handle's is drawn in the faint line colour.
-        const [gw, gh] = horizontal ? [8, 28] : [28, 8];
+        const ink = disabled ? colors.muted : colors.fg;
+        const line = { roughness: roughness.line, stroke: ink, strokeWidth: strokes.interactive };
+        // The grip: a clear paper-coloured tab on the line with three short ridges across it, so
+        // it reads as something to take hold of. A disabled handle keeps its grip in muted ink.
+        const [gw, gh] = horizontal ? [16, 44] : [44, 16];
+        const gx = (w - gw) / 2;
+        const gy = (h - gh) / 2;
+        const ridge = { roughness: roughness.fine, stroke: ink, strokeWidth: strokes.surface };
+        const ridges = [-1, 0, 1].map((k) =>
+          horizontal
+            ? rc.line(gx + 4, gy + gh / 2 + k * 8, gx + gw - 4, gy + gh / 2 + k * 8, ridge)
+            : rc.line(gx + gw / 2 + k * 8, gy + 4, gx + gw / 2 + k * 8, gy + gh - 4, ridge),
+        );
         return [
           horizontal ? rc.line(w / 2, 2, w / 2, h - 2, line) : rc.line(2, h / 2, w - 2, h / 2, line),
-          rc.rectangle((w - gw) / 2, (h - gh) / 2, gw, gh, {
-              ...line,
-              roughness: roughness.fine,
-              fill: colors.bg,
-              fillStyle: "solid",
-            }),
+          rc.rectangle(gx, gy, gw, gh, { ...line, roughness: roughness.fine, fill: colors.bg, fillStyle: "solid" }),
+          ...ridges,
         ];
       },
       [horizontal, disabled],
@@ -305,7 +306,7 @@ export const SketchResizableHandle = forwardRef<HTMLDivElement, SketchResizableH
         }}
         style={{
           position: "relative",
-          flex: "0 0 14px",
+          flex: "0 0 20px",
           alignSelf: "stretch",
           outline: "none",
           touchAction: "none",

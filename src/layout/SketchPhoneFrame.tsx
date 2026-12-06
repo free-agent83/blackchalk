@@ -128,7 +128,7 @@ export const SketchPhoneFrame = forwardRef<HTMLElement, SketchPhoneFrameProps>(f
               : { position: "relative", borderRadius: CLIP_RADIUS, overflow: "hidden", margin: 2 }
           }
         >
-          <div style={{ padding: notch ? `${space[10]} ${padding} ${padding}` : padding }}>
+          <div style={{ padding: notch ? `calc(${ISLAND.top + ISLAND.h}px + ${space[4]}) ${padding} ${padding}` : padding }}>
             <SketchPortalProvider container={overlay}>{children}</SketchPortalProvider>
           </div>
         </div>

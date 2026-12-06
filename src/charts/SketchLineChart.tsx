@@ -57,14 +57,31 @@ export const SketchLineChart = forwardRef<HTMLDivElement, SketchLineChartProps>(
       const out = [
         line(PAD.left, PAD.top, PAD.left, PAD.top + chartH),
         line(PAD.left, PAD.top + chartH, PAD.left + chartW, PAD.top + chartH),
-        svgText(PAD.left - 8, PAD.top + 4, "end", colors.muted, formatValue(maxValue)),
-        svgText(PAD.left - 8, PAD.top + chartH + 4, "end", colors.muted, formatValue(minValue)),
+        svgText(PAD.left - 16, PAD.top + 4, "end", colors.muted, formatValue(maxValue)),
+        svgText(PAD.left - 16, PAD.top + chartH + 4, "end", colors.muted, formatValue(minValue)),
       ];
       if (area) {
         const baseY = PAD.top + chartH;
-        out.push(
-          rc.polygon([[points[0][0], baseY], ...points, [points[points.length - 1][0], baseY]], fillUnder(fills.faint, roughness.loose)),
-        );
+        // The area has no outline, so its closing edges are walked in short, nudged steps: the
+        // baseline and the two sides wander like a hand-drawn edge instead of running dead straight.
+        const first = points[0];
+        const last = points[points.length - 1];
+        const nudge = (i: number) => Math.sin(i * 12.9898 + 4.1) * 3.2;
+        const walk = (x1: number, y1: number, x2: number, y2: number): [number, number][] => {
+          const n = Math.max(2, Math.round(Math.hypot(x2 - x1, y2 - y1) / 18));
+          return Array.from({ length: n }, (_, k) => {
+            const t = (k + 1) / n;
+            const j = k + Math.round(x1 + y1);
+            return [x1 + (x2 - x1) * t + nudge(j + 7), y1 + (y2 - y1) * t + nudge(j)] as [number, number];
+          });
+        };
+        const ring: [number, number][] = [
+          ...points,
+          ...walk(last[0], last[1], last[0], baseY),
+          ...walk(last[0], baseY, first[0], baseY),
+          ...walk(first[0], baseY, first[0], first[1]),
+        ];
+        out.push(rc.polygon(ring, { ...fillUnder(fills.faint, roughness.line), preserveVertices: true }));
       }
       out.push(rc.linearPath(points, { roughness: roughness.surface, stroke: colors.fg, strokeWidth: strokes.interactive }));
       for (const [x, y] of points) {

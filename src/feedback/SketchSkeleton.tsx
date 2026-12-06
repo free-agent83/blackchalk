@@ -24,7 +24,7 @@ export interface SketchSkeletonProps extends ComponentPropsWithoutRef<"div"> {
 }
 
 const PULSE = {
-  animate: { opacity: [0.65, 1, 0.65] },
+  animate: { opacity: [0.75, 1, 0.75] },
   transition: { duration: 1.4, repeat: Infinity, ease: "easeInOut" as const },
 };
 
@@ -32,14 +32,14 @@ const Block = forwardRef<HTMLDivElement, { shape: SketchSkeletonShape; style: CS
   function Block({ shape, style, ...rest }, ref) {
     const { boxRef, svgProps } = useSketchBox<HTMLDivElement>(
       (rc, { w, h }) => {
-        const line = { roughness: roughness.surface, stroke: colors.border, strokeWidth: strokes.surface };
+        const line = { roughness: roughness.surface, stroke: colors.fg, strokeWidth: strokes.surface };
         if (shape === "circle") {
           return [
-            rc.ellipse(w / 2, h / 2, w - 4, h - 4, fillUnder(fills.faint, line.roughness)),
+            rc.ellipse(w / 2, h / 2, w - 4, h - 4, fillUnder(fills.light, line.roughness)),
             rc.ellipse(w / 2, h / 2, w - 4, h - 4, { fill: "none", ...line }),
           ];
         }
-        return drawnRect(rc, w, h, { fill: fills.faint, line });
+        return drawnRect(rc, w, h, { fill: fills.light, line });
       },
       [shape],
     );

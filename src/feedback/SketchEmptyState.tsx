@@ -40,7 +40,7 @@ export const SketchEmptyState = forwardRef<HTMLDivElement, SketchEmptyStateProps
         ...style,
       }}
     >
-      <SketchIcon name={icon} size={56} style={{ color: colors.fg, marginBottom: space[1] }} />
+      <SketchIcon name={icon} size={56} strokeWidth={3} style={{ color: colors.fg, marginBottom: space[1] }} />
       <div style={{ fontWeight: 700, fontSize: typography.size.md, color: colors.fg }}>{title}</div>
       {description && (
         <div style={{ color: colors.muted, fontSize: typography.size.md, maxWidth: 360, lineHeight: typography.leading.normal }}>

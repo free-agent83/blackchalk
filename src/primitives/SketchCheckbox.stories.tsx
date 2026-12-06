@@ -3,7 +3,7 @@ import { useState, type ComponentProps } from "react";
 import { SketchCheckbox } from "./SketchCheckbox";
 import { SketchLabel } from "./SketchLabel";
 import { space } from "../tokens";
-import { SketchFormField } from "../composed";
+import { SketchText } from "./SketchText";
 
 const meta: Meta<typeof SketchCheckbox> = {
   title: "Primitives/SketchCheckbox",
@@ -75,9 +75,10 @@ export const Invalid: Story = {
 export const WithForm: Story = {
   render: () => (
     <div style={{ width: 360 }}>
-      <SketchFormField label="I accept the terms" error="You must accept to continue">
-        <SketchCheckbox name="terms" />
-      </SketchFormField>
+      <Labelled name="terms" invalid aria-describedby="terms-error" text="I accept the terms" />
+      <SketchText id="terms-error" variant="caption" role="alert" style={{ marginTop: space[1.5] }}>
+        You must accept to continue
+      </SketchText>
     </div>
   ),
 };

@@ -34,7 +34,7 @@ export interface SketchProgressProps extends ComponentPropsWithoutRef<"div"> {
 const HEIGHT: Record<SketchProgressSize, number> = { sm: 20, md: 32, lg: 44 };
 const PAD = 2;
 /** Gap between the outline and the fill inside it, so the fill never reaches the line. */
-const INSET = 4;
+const INSET = 5;
 /** The indeterminate segment's share of the track. */
 const SEGMENT = 0.3;
 
@@ -52,7 +52,7 @@ export const SketchProgress = forwardRef<HTMLDivElement, SketchProgressProps>(fu
     (rc, { w, h: bh }) => {
       const innerW = Math.max(0, w - (PAD + INSET) * 2);
       const innerH = Math.max(0, bh - (PAD + INSET) * 2);
-      const fillOpts = { roughness: roughness.fine, stroke: "none", fill: fills.mid, fillStyle: "solid" as const };
+      const fillOpts = { roughness: 0.25, stroke: "none", fill: fills.strong, fillStyle: "solid" as const };
       // The track: a drawn, washed rectangle. The fill sits inside it with room all round.
       const out: (SVGElement | null | false)[] = [
         ...drawnRect(rc, w, bh, {
