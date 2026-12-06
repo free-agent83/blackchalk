@@ -1,191 +1,178 @@
 /**
- * Two rough.js text fields, minimum and maximum, separated by a dash, for typed numeric range entry.
- * Not for a draggable dual-handle slider over the same kind of range, use SketchRangeSlider instead.
- * Each field is uncontrolled unless both its `value` and its `onChange` are supplied; `unit` labels both fields.
+ * Two text fields, a minimum and a maximum, joined by a dash, for typed numeric range entry (a
+ * price filter, an age band). Each is a drawn field that behaves like a native `<input>`:
+ * `value`/`defaultValue` are a `[min, max]` pair of strings and `onValueChange([min, max])` fires
+ * on every edit (controlled when `value` is defined). `minName`/`maxName` make a form submit the
+ * two fields; `required`, `disabled`, `invalid`, `size` and `unit` apply to both.
+ * The ref reaches the minimum input (`maxRef` the maximum); `inputMode`, `placeholder` and the
+ * other input attributes go to both through `inputProps`, or to one through `minInputProps` and
+ * `maxInputProps`. Native `div` props (`id`, `aria-labelledby`, `data-*`) land on the
+ * `role="group"` wrapper, which a label can name.
+ * Not for a draggable pair (SketchRangeSlider) or a single value (SketchInput).
  */
-import { useRef, useEffect, useState } from "react";
-import { sketchSvg } from "../_rough/sketchSvg";
-import { colors, fills, strokes, roughness, space, typography } from "../tokens";
-import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
+import { forwardRef, type ComponentPropsWithoutRef, type InputHTMLAttributes, type Ref } from "react";
+import { TextFieldBox, fieldElementStyle } from "../primitives/_TextFieldBox";
+import { useControllable } from "../_util/useControllable";
+import { warnOnce } from "../_util/warnOnce";
+import { colors, control, space, typography, type SketchControlSize } from "../tokens";
 
-interface SketchRangeInputProps {
-  min?: string;
-  max?: string;
+export type SketchRangeInputSize = SketchControlSize;
+export type SketchRangeInputValue = [string, string];
+
+type CellInputProps = Omit<InputHTMLAttributes<HTMLInputElement>, "value" | "defaultValue" | "size" | "name" | "disabled" | "required">;
+
+export interface SketchRangeInputProps
+  extends Omit<ComponentPropsWithoutRef<"div">, "onChange" | "defaultValue" | "role"> {
+  /** The `[min, max]` pair of typed text. Controlled when defined. */
+  value?: SketchRangeInputValue;
+  /** The starting pair when uncontrolled. */
+  defaultValue?: SketchRangeInputValue;
+  /** Called with the new pair on every edit of either field. */
+  onValueChange?: (value: SketchRangeInputValue) => void;
+  /** Default "md". Compact density steps every size down. */
+  size?: SketchRangeInputSize;
+  /** Both fields are in error: a heavier dashed outline and `aria-invalid`. */
+  invalid?: boolean;
+  disabled?: boolean;
+  required?: boolean;
+  /** Shown after the text in both fields, e.g. "kg". */
   unit?: string;
   minPlaceholder?: string;
   maxPlaceholder?: string;
-  disabled?: boolean;
+  /** Native names of the two inputs, so a form submits them. */
+  minName?: string;
+  maxName?: string;
+  /** Attributes for both inputs (`inputMode`, `autoComplete`, `onBlur`…). */
+  inputProps?: CellInputProps;
+  minInputProps?: CellInputProps;
+  maxInputProps?: CellInputProps;
+  /** The ref of the maximum input; `ref` is the minimum's. */
+  maxRef?: Ref<HTMLInputElement>;
+  /** @deprecated Use `value`/`defaultValue`. The minimum text, for 0.x; removed at 1.0. */
+  min?: string;
+  /** @deprecated Use `value`/`defaultValue`. The maximum text, for 0.x; removed at 1.0. */
+  max?: string;
+  /** @deprecated Use `onValueChange`. Still called with the text for 0.x; removed at 1.0. */
   onMinChange?: (value: string) => void;
+  /** @deprecated Use `onValueChange`. Still called with the text for 0.x; removed at 1.0. */
   onMaxChange?: (value: string) => void;
-  style?: React.CSSProperties;
 }
 
-const RangeCell = ({
-  value,
-  placeholder,
-  unit,
-  disabled,
-  onChange,
-  ariaLabel,
-}: {
-  value?: string;
-  placeholder?: string;
-  unit?: string;
-  disabled?: boolean;
-  onChange?: (value: string) => void;
-  ariaLabel: string;
-}) => {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const svgRef = useRef<SVGSVGElement>(null);
-  const [size, setSize] = useState({ w: 0, h: 0 });
-  // Uncontrolled (typeable) unless both value and onChange are supplied.
-  const [internal, setInternal] = useState(value ?? "");
-  const isControlled = value !== undefined && onChange !== undefined;
-  const current = isControlled ? value : internal;
-  useEffect(() => {
-    if (isControlled) setInternal(value ?? "");
-  }, [value, isControlled]);
+const EMPTY: SketchRangeInputValue = ["", ""];
 
-  useEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
-    const ro = new ResizeObserver(([entry]) => {
-      setSize({ w: Math.round(entry.contentRect.width), h: Math.round(entry.contentRect.height) });
-    });
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-
-  useEffect(() => {
-    const svg = svgRef.current;
-    if (!svg || size.w === 0 || size.h === 0) return;
-    svg.innerHTML = "";
-    const rc = sketchSvg(svg);
-    svg.appendChild(
-      rc.rectangle(2, 2, size.w - 4, size.h - 4, {
-        roughness: roughness.interactive,
-        fill: fills.ghost,
-        fillStyle: "solid",
-        stroke: disabled ? colors.border : colors.fg,
-        strokeWidth: strokes.interactive,
-      })
-    );
-  }, [size.w, size.h, disabled]);
-
-  return (
-    <div
-      ref={containerRef}
-      className="sketch-field sketch-kb-focus"
-      style={{
-        position: "relative",
-        flex: 1,
-        minWidth: 0,
-        opacity: disabled ? 0.5 : 1,
-        cursor: disabled ? "not-allowed" : undefined,
-      }}
-    >
-      <svg
-        ref={svgRef}
-        width={size.w}
-        height={size.h}
-        style={{ position: "absolute", top: 0, left: 0, pointerEvents: "none" }}
-      />
-      {!disabled && <SketchFocusHalo overhang={4} />}
-      <div style={{ position: "relative", display: "flex", alignItems: "center" }}>
-        <input
-          value={current}
-          placeholder={placeholder}
-          aria-label={ariaLabel}
-          disabled={disabled}
-          type="text"
-          inputMode="numeric"
-          pattern="[0-9]*"
-          onChange={(e) => {
-            const v = e.target.value;
-            if (!isControlled) setInternal(v);
-            onChange?.(v);
-          }}
-          style={{
-            flex: 1,
-            minWidth: 0,
-            padding: unit ? `${space[2]} ${space[1]} ${space[2]} ${space[3]}` : `${space[2]} ${space[3]}`,
-            fontFamily: "inherit",
-            fontSize: typography.size.sm,
-            color: colors.fg,
-            background: "transparent",
-            border: "none",
-            outline: "none",
-            caretColor: colors.fg,
-            cursor: disabled ? "not-allowed" : "text",
-          }}
-        />
-        {unit && (
-          <span
-            style={{
-              paddingRight: space[2.5],
-              fontSize: typography.size.sm,
-              color: colors.border,
-              whiteSpace: "nowrap",
-              userSelect: "none",
-              pointerEvents: "none",
-            }}
-          >
-            {unit}
-          </span>
-        )}
-      </div>
-    </div>
+/* @__PURE__ */
+export const SketchRangeInput = forwardRef<HTMLInputElement, SketchRangeInputProps>(function SketchRangeInput(
+  {
+    value,
+    defaultValue,
+    onValueChange,
+    size = "md",
+    invalid,
+    disabled,
+    required,
+    unit,
+    minPlaceholder = "Min",
+    maxPlaceholder = "Max",
+    minName,
+    maxName,
+    inputProps,
+    minInputProps,
+    maxInputProps,
+    maxRef,
+    min,
+    max,
+    onMinChange,
+    onMaxChange,
+    style,
+    ...rest
+  },
+  ref,
+) {
+  const legacy = min !== undefined || max !== undefined || onMinChange || onMaxChange;
+  if (legacy) warnOnce("SketchRangeInput.legacy", "SketchRangeInput `min`, `max`, `onMinChange` and `onMaxChange` are deprecated; use `value`/`defaultValue` and `onValueChange`.");
+  // The old API was controlled by `min`/`max` together with a change handler, and only seeded without one.
+  const oldControlled = (min !== undefined && onMinChange) || (max !== undefined && onMaxChange);
+  const legacyPair: SketchRangeInputValue | undefined = legacy ? [min ?? "", max ?? ""] : undefined;
+  const [pair, setPair] = useControllable<SketchRangeInputValue>(
+    value ?? (oldControlled ? legacyPair : undefined),
+    defaultValue ?? (oldControlled ? undefined : legacyPair) ?? EMPTY,
+    onValueChange,
   );
-};
+  const sizing = control[size];
 
-export const SketchRangeInput = ({
-  min,
-  max,
-  unit,
-  minPlaceholder = "Min",
-  maxPlaceholder = "Max",
-  disabled,
-  onMinChange,
-  onMaxChange,
-  style,
-}: SketchRangeInputProps) => {
+  const edit = (which: 0 | 1) => (e: React.ChangeEvent<HTMLInputElement>) => {
+    const next: SketchRangeInputValue = which === 0 ? [e.target.value, pair[1]] : [pair[0], e.target.value];
+    setPair(next);
+    (which === 0 ? onMinChange : onMaxChange)?.(e.target.value);
+  };
+
+  const cell = (which: 0 | 1) => {
+    const own = which === 0 ? minInputProps : maxInputProps;
+    const isMin = which === 0;
+    return (
+      <TextFieldBox size={size} invalid={invalid} disabled={disabled} style={{ flex: 1, minWidth: 0, width: "auto" }}>
+        <div style={{ position: "relative", display: "flex", alignItems: "center" }}>
+          <input
+            type="text"
+            inputMode="numeric"
+            aria-label={isMin ? "Minimum" : "Maximum"}
+            placeholder={isMin ? minPlaceholder : maxPlaceholder}
+            {...inputProps}
+            {...own}
+            ref={isMin ? ref : maxRef}
+            name={isMin ? minName : maxName}
+            value={pair[which]}
+            disabled={disabled}
+            required={required}
+            aria-invalid={invalid || undefined}
+            onChange={(e) => {
+              inputProps?.onChange?.(e);
+              own?.onChange?.(e);
+              edit(which)(e);
+            }}
+            data-size={size}
+            data-invalid={invalid ? "" : undefined}
+            data-disabled={disabled ? "" : undefined}
+            style={{
+              ...fieldElementStyle(size, disabled),
+              minWidth: 0,
+              ...(unit ? { paddingRight: space[1] } : {}),
+            }}
+          />
+          {unit && (
+            <span
+              style={{
+                position: "relative",
+                paddingRight: sizing.paddingX,
+                fontSize: control[size].text,
+                color: colors.muted,
+                whiteSpace: "nowrap",
+                userSelect: "none",
+                pointerEvents: "none",
+              }}
+            >
+              {unit}
+            </span>
+          )}
+        </div>
+      </TextFieldBox>
+    );
+  };
+
   return (
     <div
-      style={{
-        display: "flex",
-        alignItems: "center",
-        gap: space[2],
-        width: "100%",
-        ...style,
-      }}
+      role="group"
+      {...rest}
+      data-size={size}
+      data-invalid={invalid ? "" : undefined}
+      data-disabled={disabled ? "" : undefined}
+      style={{ display: "flex", alignItems: "center", gap: space[2], width: "100%", ...style }}
     >
-      <RangeCell
-        value={min}
-        placeholder={minPlaceholder}
-        ariaLabel="Minimum"
-        unit={unit}
-        disabled={disabled}
-        onChange={onMinChange}
-      />
-      <span
-        aria-hidden="true"
-        style={{
-          fontSize: typography.size.md,
-          color: colors.border,
-          flexShrink: 0,
-          userSelect: "none",
-        }}
-      >
+      {cell(0)}
+      <span aria-hidden="true" style={{ fontSize: typography.size.md, color: colors.muted, flexShrink: 0, userSelect: "none" }}>
         –
       </span>
-      <RangeCell
-        value={max}
-        placeholder={maxPlaceholder}
-        ariaLabel="Maximum"
-        unit={unit}
-        disabled={disabled}
-        onChange={onMaxChange}
-      />
+      {cell(1)}
     </div>
   );
-};
+});

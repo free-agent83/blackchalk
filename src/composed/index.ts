@@ -54,9 +54,16 @@ export type { SketchBreadcrumbProps, SketchBreadcrumbItem } from "./SketchBreadc
 export { SketchScrollRow } from "./SketchScrollRow";
 export type { SketchScrollRowProps } from "./SketchScrollRow";
 export { SketchIconRadio, SketchIconRadioGroup } from "./SketchIconRadio";
+export type {
+  SketchIconRadioProps,
+  SketchIconRadioGroupProps,
+  SketchIconRadioOption,
+  SketchIconRadioSize,
+} from "./SketchIconRadio";
 export { SketchThemeToggle } from "./SketchThemeToggle";
 export { SketchButtonGroup } from "./SketchButtonGroup";
 export { SketchRangeInput } from "./SketchRangeInput";
+export type { SketchRangeInputProps, SketchRangeInputSize, SketchRangeInputValue } from "./SketchRangeInput";
 export { SketchStepper } from "./SketchStepper";
 export type { SketchStepperStep, SketchStepperProps, SketchStepperOrientation } from "./SketchStepper";
 export { SketchMetricTile } from "./SketchMetricTile";
@@ -78,5 +85,14 @@ export type {
   SketchComboboxSize,
 } from "./SketchCombobox";
 export { SketchDatePicker } from "./SketchDatePicker";
+export type {
+  SketchDatePickerProps,
+  SketchDatePickerSingleProps,
+  SketchDatePickerRangeProps,
+  SketchDatePickerSize,
+  SketchDateRange,
+} from "./SketchDatePicker";
+export { SketchDateField, SketchDateRangeField } from "./SketchDateField";
+export type { SketchDateFieldProps, SketchDateRangeFieldProps, SketchDateFieldSize } from "./SketchDateField";
 export { SketchPopover, SketchPopoverTrigger, SketchPopoverAnchor, SketchPopoverContent, SketchPopoverClose } from "./SketchPopover";
 export type { SketchPopoverProps, SketchPopoverTriggerProps, SketchPopoverContentProps } from "./SketchPopover";
