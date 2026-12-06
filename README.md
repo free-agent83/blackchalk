@@ -72,7 +72,7 @@ The [starter app](https://github.com/free-agent83/blackchalk-starter) has all of
 ## What is in it
 
 Components across text, form controls, overlays and menus, navigation, display, feedback, charts,
-page layout and commerce patterns. They behave like the elements they render: refs and native props
+page layout patterns. They behave like the elements they render: refs and native props
 pass through, so form libraries such as react-hook-form work directly, controls come in three sizes,
 and `data-density="compact"` tightens a whole screen for dense desktop UI. [CATALOG.md](CATALOG.md) lists them all; the
 [docs](https://blackchalk.design/docs) show each one live.
