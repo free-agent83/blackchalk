@@ -124,6 +124,12 @@ export const SketchScrollRow = forwardRef<HTMLDivElement, SketchScrollRowProps>(
     });
   }, [onClick]);
 
+  // Scroll by most of a screen, so the last item seen stays in view as a landmark.
+  const pageBy = useCallback((dir: 1 | -1) => {
+    const el = scrollRef.current;
+    if (el) el.scrollBy?.({ left: dir * el.clientWidth * 0.8, behavior: "smooth" });
+  }, []);
+
   const handleKeyDown = useCallback((e: KeyboardEvent<HTMLDivElement>) => {
     onKeyDown?.(e);
     const el = scrollRef.current;
@@ -201,7 +207,26 @@ export const SketchScrollRow = forwardRef<HTMLDivElement, SketchScrollRowProps>(
             zIndex: 2,
           }}
         >
-          <span style={{ color: colors.muted, fontSize: typography.size.lg, marginLeft: space[0.5] }}>&#8249;</span>
+          {/* Pages the row. Out of the tab order: the focused row already pages with the keys. */}
+          <button
+            type="button"
+            tabIndex={-1}
+            aria-label="Scroll left"
+            onClick={() => pageBy(-1)}
+            style={{
+              pointerEvents: "auto",
+              cursor: "pointer",
+              background: "none",
+              border: 0,
+              padding: 0,
+              font: "inherit",
+              color: colors.muted,
+              fontSize: typography.size.lg,
+              marginLeft: space[0.5],
+            }}
+          >
+            &#8249;
+          </button>
         </div>
       )}
 
@@ -221,7 +246,26 @@ export const SketchScrollRow = forwardRef<HTMLDivElement, SketchScrollRowProps>(
             zIndex: 2,
           }}
         >
-          <span style={{ color: colors.muted, fontSize: typography.size.lg, marginRight: space[0.5] }}>&#8250;</span>
+          {/* Pages the row. Out of the tab order: the focused row already pages with the keys. */}
+          <button
+            type="button"
+            tabIndex={-1}
+            aria-label="Scroll right"
+            onClick={() => pageBy(1)}
+            style={{
+              pointerEvents: "auto",
+              cursor: "pointer",
+              background: "none",
+              border: 0,
+              padding: 0,
+              font: "inherit",
+              color: colors.muted,
+              fontSize: typography.size.lg,
+              marginRight: space[0.5],
+            }}
+          >
+            &#8250;
+          </button>
         </div>
       )}
     </div>

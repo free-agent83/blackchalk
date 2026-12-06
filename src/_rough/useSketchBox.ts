@@ -55,7 +55,9 @@ export function useSketchBox<T extends Element>(
 ) {
   const seed = useSketchSeed();
   const nodeRef = useRef<T | null>(null);
-  const svgRef = useRef<SVGSVGElement>(null);
+  // State, not a ref: an svg that unmounts and comes back (a checkbox's tick, an active tab's
+  // underline) is a new, empty element at the same size, and must be drawn again.
+  const [svg, setSvg] = useState<SVGSVGElement | null>(null);
   const [size, setSize] = useState<SketchBoxSize>({ w: 0, h: 0 });
   const roRef = useRef<ResizeObserver | null>(null);
 
@@ -81,16 +83,15 @@ export function useSketchBox<T extends Element>(
   useEffect(() => () => roRef.current?.disconnect(), []);
 
   useEffect(() => {
-    const svg = svgRef.current;
     if (!svg || size.w === 0 || size.h === 0) return;
     svg.replaceChildren();
     const out = draw(sketchSvg(svg, seed), size);
     for (const el of Array.isArray(out) ? out : [out]) if (el) svg.appendChild(el);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [size.w, size.h, seed, ...deps]);
+  }, [svg, size.w, size.h, seed, ...deps]);
 
   const svgProps = {
-    ref: svgRef,
+    ref: setSvg,
     width: size.w,
     height: size.h,
     "aria-hidden": true as const,

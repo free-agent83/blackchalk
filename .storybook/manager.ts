@@ -8,6 +8,10 @@ const prefersDark =
   typeof window !== "undefined" && window.matchMedia?.("(prefers-color-scheme: dark)").matches;
 
 addons.setConfig({
+  // Storybook's single-key shortcuts (F for full screen, S for sidebar…) fire from keys the
+  // stories pass on, such as a select's type-to-find on a focused button, and threw the
+  // workshop into full screen mid-review. The stories are full of keyboard behaviour; off.
+  enableShortcuts: false,
   theme: create({
     base: prefersDark ? "dark" : "light",
     brandTitle: `blackchalk · v${pkg.version}`,

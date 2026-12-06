@@ -16,20 +16,20 @@ needs the owner's OK first; *bug* is behaviour, not look; *decision* is the owne
 | SketchTooltip | The "wider than the room to its right" example runs off the edge. | owner 0:08 | local | open |
 | SketchButton (secondary) | Border reads as nearly transparent; hard to see at all. | owner 0:19 | local | open |
 | SketchCheckbox | The check mark is tiny, in the corner of the box. | owner 1:14 | local | open |
-| SketchCheckbox (Controlled story) | Clicking unchecks it, but it never checks again. | owner 1:19 | bug | open |
+| SketchCheckbox (Controlled story) | Clicking unchecks it, but it never checks again. | owner 1:19 | bug | done: a remounted tick drew blank; `useSketchBox` now redraws a new svg (test added) |
 | SketchToggle | The label text gets a hover state; switches don't usually. Follow switch best practice. | owner 1:28 | local | open |
 | SketchInput | Text field still a bit small. | owner 2:19 | local | open |
 | SketchPaper story | Dotted grid paper sits on the page's own grid, so nothing shows. | owner 2:59 | local (story) | open |
-| SketchTabs (controlled) | Keyboard doesn't move between tabs. | owner 3:13 | bug | open |
-| SketchTab (standalone) | Pointer cursor, but clicking does nothing. | owner 3:45 | bug | open |
+| SketchTabs (controlled) | Keyboard doesn't move between tabs. | owner 3:13 | bug | done: keys worked; the active underline drew blank after moving (same `useSketchBox` fix) |
+| SketchTab (standalone) | Pointer cursor, but clicking does nothing. | owner 3:45 | bug | done: the lone-tab stories are now a working pair |
 | SketchTab (Tab Row) | Tabs grow in size clunkily when clicked. | owner 4:17 | local | open |
 | SketchShape | Unclear purpose (circle, triangle, square); border thinner than every other border. | owner 4:43 | local | open |
-| Sweep page | Storybook jumped to full size and glitched while clicking around. | owner 5:30 | bug | open |
-| SketchSidebar (collapsed) / phone bottom sheet / select | Clicking Search in the collapsed sidebar lost the sidebar and froze scrolling; a bottom sheet froze the screen; a floating Apple/Apricot/Banana list sat bottom-right over other menus. Overlays on the sweep page lock or leak. | owner 5:56 | bug | open |
+| Sweep page | Storybook jumped to full size and glitched while clicking around. | owner 5:30 | bug | done: Storybook's single-key shortcuts are off (a select's type-to-find sent F) |
+| SketchSidebar (collapsed) / phone bottom sheet / select | Clicking Search in the collapsed sidebar lost the sidebar and froze scrolling; a bottom sheet froze the screen; a floating Apple/Apricot/Banana list sat bottom-right over other menus. Overlays on the sweep page lock or leak. | owner 5:56 | bug | done: each sweep story is its own component, and its overlays portal into its own cell |
 | SketchDropdownMenu, SketchDrawer triggers | No sign the trigger is active while its menu or drawer is open. Follow best practice. | owner 7:08 | local | open |
 | SketchAlert (error) | Error alert shows an X that reads as a second close button; use a warning icon (triangle with !). | owner 7:46 | local | open |
 | SketchSpinner | "A bit weird, but I'll live with it." | owner 8:09 | local | open, low |
-| SketchScrollRow | The arrow buttons don't scroll. | owner 9:33 | bug | open |
+| SketchScrollRow | The arrow buttons don't scroll. | owner 9:33 | bug | done: the edge chevrons are buttons that page the row (test added) |
 | SketchDatePicker | Looks different from the date picker seen earlier on the page. | owner 9:41 | local | open |
 | SketchBarChart, SketchLineChart | Axis labels overlap when squashed (months, weekdays). Thin or rotate labels to fit. | owner 10:25 | local | open |
 | SketchStackedBarChart | One outline per segment; expected one outline per column with shades inside and no dividing lines. | owner 11:06 | local | open |

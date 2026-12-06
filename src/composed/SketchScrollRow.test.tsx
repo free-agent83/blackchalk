@@ -65,4 +65,22 @@ describe("SketchScrollRow", () => {
     expect(warn.mock.calls.filter((c) => String(c[0]).includes("SketchScrollRow"))).toHaveLength(1);
     warn.mockRestore();
   });
+
+  it("pages the row when its edge arrow is clicked", async () => {
+    const sizes = { clientWidth: 300, scrollWidth: 1000 };
+    const saved = Object.keys(sizes).map((k) => [k, Object.getOwnPropertyDescriptor(HTMLElement.prototype, k)] as const);
+    for (const [k, v] of Object.entries(sizes)) Object.defineProperty(HTMLElement.prototype, k, { configurable: true, get: () => v });
+    const scrollBy = vi.fn();
+    try {
+      render(<SketchScrollRow><span>a</span></SketchScrollRow>);
+      const row = screen.getByRole("group");
+      row.scrollBy = scrollBy;
+      fireEvent.scroll(row);
+      await userEvent.click(await screen.findByRole("button", { name: "Scroll right" }));
+      expect(scrollBy).toHaveBeenCalledWith({ left: 240, behavior: "smooth" });
+    } finally {
+      for (const [k, d] of saved) if (d) Object.defineProperty(HTMLElement.prototype, k, d);
+      else delete (HTMLElement.prototype as unknown as Record<string, unknown>)[k];
+    }
+  });
 });
