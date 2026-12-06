@@ -102,7 +102,7 @@ export const SketchToggleGroup = forwardRef<HTMLDivElement, SketchToggleGroupPro
       display: "inline-flex",
       alignItems: "stretch",
       maxWidth: "100%",
-      padding: space[0.5],
+      padding: space[1],
       ...style,
     },
   };
@@ -173,7 +173,7 @@ const Segment = /* @__PURE__ */ forwardRef<HTMLButtonElement, SegmentProps>(func
   const { boxRef, svgProps } = useSketchBox<HTMLButtonElement>(
     (rc, { w, h }) =>
       on
-        ? rc.rectangle(2, 2, w - 4, h - 4, {
+        ? rc.rectangle(3, 3, w - 6, h - 6, {
             roughness: roughness.interactive,
             fill: disabled ? fills.light : fills.strong,
             fillStyle: "solid",

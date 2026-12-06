@@ -76,7 +76,7 @@ export const SketchHoverCardContent = forwardRef<HTMLDivElement, SketchHoverCard
       <HoverCard.Portal container={target as HTMLElement | null}>
         <PortalThemeScope>
           <HoverCard.Content asChild side={side} align={align} sideOffset={sideOffset} collisionPadding={8}>
-            <SketchFloatingPanel ref={ref} padding={padding} style={{ zIndex: floatingZIndex, ...style }} {...rest}>
+            <SketchFloatingPanel ref={ref} padding={padding} style={{ zIndex: floatingZIndex, minWidth: 240, maxWidth: 360, ...style }} {...rest}>
               {children}
             </SketchFloatingPanel>
           </HoverCard.Content>

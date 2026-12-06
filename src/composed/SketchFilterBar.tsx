@@ -55,7 +55,18 @@ function ChipButton({ label, active, onClick }: SketchFilterChip) {
     >
       <svg {...svgProps} />
       <SketchFocusHalo overhang={3} />
-      <span style={{ position: "relative", display: "inline-block", padding: `${space[1.5]} ${space[3.5]}`, fontWeight: active ? 700 : 400 }}>
+      <span
+        style={{
+          position: "relative",
+          display: "inline-flex",
+          alignItems: "center",
+          // One height for on and off: the bold label must not make its chip taller.
+          height: "2.2em",
+          lineHeight: typography.leading.snug,
+          padding: `0 ${space[3.5]}`,
+          fontWeight: active ? 700 : 400,
+        }}
+      >
         {label}
       </span>
     </button>

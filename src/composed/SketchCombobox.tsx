@@ -116,8 +116,8 @@ function Chip({ label, onRemove, disabled }: { label: string; onRemove: () => vo
         position: "relative",
         display: "inline-flex",
         alignItems: "center",
-        gap: space[1],
-        padding: `0 ${space[1.5]} 0 ${space[2]}`,
+        gap: space[2],
+        padding: `${space[0.5]} ${space[1.5]} ${space[0.5]} ${space[2.5]}`,
         fontSize: typography.size.sm,
         color: colors.fg,
         maxWidth: "100%",
@@ -134,7 +134,7 @@ function Chip({ label, onRemove, disabled }: { label: string; onRemove: () => vo
           onClick={onRemove}
           style={{ position: "relative", display: "inline-flex", padding: 0, border: "none", background: "none", color: "inherit", cursor: "pointer" }}
         >
-          <SketchIcon name="close" size={12} />
+          <SketchIcon name="close" size={18} />
         </button>
       )}
     </span>
@@ -348,7 +348,7 @@ export const SketchCombobox = forwardRef<HTMLInputElement, SketchComboboxProps>(
                 display: "flex",
                 flexWrap: "wrap",
                 alignItems: "center",
-                gap: space[1.5],
+                gap: space[2],
                 padding: `${sizing.paddingY} ${sizing.paddingX}`,
                 cursor: disabled ? "not-allowed" : "text",
               }}

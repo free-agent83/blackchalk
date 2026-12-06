@@ -55,7 +55,7 @@ export const SketchSortSelect = forwardRef<HTMLButtonElement, SketchSortSelectPr
         ...style,
       }}
     >
-      <span id={labelId} style={{ fontSize: typography.size.md, color: colors.muted, whiteSpace: "nowrap" }}>
+      <span id={labelId} style={{ fontSize: typography.size.md, color: colors.muted, whiteSpace: "nowrap", lineHeight: typography.leading.snug, paddingBottom: space[1] }}>
         {label}
       </span>
       <SketchSelect
@@ -71,6 +71,7 @@ export const SketchSortSelect = forwardRef<HTMLButtonElement, SketchSortSelectPr
         size={size}
         disabled={disabled}
         aria-labelledby={labelId}
+        style={{ minWidth: "10em" }}
       />
     </div>
   );

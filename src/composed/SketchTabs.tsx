@@ -126,7 +126,7 @@ export const SketchTabs = forwardRef<HTMLDivElement, SketchTabsProps>(function S
               data-state="active"
               data-orientation={orientation}
               tabIndex={0}
-              style={{ padding: `${space[4]} 0`, overflow: "hidden", outline: "none", flex: vertical ? 1 : undefined, minWidth: 0 }}
+              style={{ padding: vertical ? `${space[1.5]} 0 ${space[4]}` : `${space[4]} 0`, overflow: "hidden", outline: "none", flex: vertical ? 1 : undefined, minWidth: 0 }}
             >
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div
@@ -224,7 +224,7 @@ export const SketchTabsContent = forwardRef<HTMLDivElement, SketchTabsContentPro
       tabIndex={0}
       className={className}
       {...rest}
-      style={{ padding: `${space[4]} 0`, outline: "none", flex: ctx?.orientation === "vertical" ? 1 : undefined, minWidth: 0, ...style }}
+      style={{ padding: ctx?.orientation === "vertical" ? `${space[1.5]} 0 ${space[4]}` : `${space[4]} 0`, outline: "none", flex: ctx?.orientation === "vertical" ? 1 : undefined, minWidth: 0, ...style }}
     >
       {children}
     </div>

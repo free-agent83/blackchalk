@@ -18,8 +18,9 @@ import {
   SketchDialogClose,
   SketchDialogCloseButton,
 } from "../_behaviour/SketchDialogParts";
-import { SketchCard } from "../primitives";
-import { colors, space } from "../tokens";
+import { useSketchBox } from "../_rough/useSketchBox";
+import { fillUnder } from "../_rough/drawnSurface";
+import { colors, roughness, space, strokes, typography } from "../tokens";
 
 export type SketchDrawerSide = "left" | "right" | "bottom";
 
@@ -62,6 +63,55 @@ const panelPos = (side: SketchDrawerSide, size: number): CSSProperties => {
   return { top: 0, right: 0, bottom: 0, width: size, maxWidth: "90vw" };
 };
 
+const BLEED = 8;
+const CORNER = 18;
+
+/**
+ * The drawer's panel, drawn. A side drawer sits against a screen edge, so only its inner edge
+ * gets a line; the fill runs past the outer edges (the svg overflows) so no sliver of backdrop
+ * shows and no line is cut or doubled against the screen. A bottom sheet gets rounded top corners
+ * and a line along the top and sides, with its bottom running off the screen.
+ */
+function DrawerSurface({ side, children }: { side: SketchDrawerSide; children: ReactNode }) {
+  const { boxRef, svgProps } = useSketchBox<HTMLDivElement>(
+    (rc, { w, h }) => {
+      const line = { roughness: roughness.surface, stroke: colors.fg, strokeWidth: strokes.interactive, fill: "none", disableMultiStroke: true };
+      if (side === "bottom") {
+        const r = CORNER;
+        const top = `M 2 ${h + BLEED} L 2 ${r + 2} Q 2 2 ${r + 2} 2 L ${w - r - 2} 2 Q ${w - 2} 2 ${w - 2} ${r + 2} L ${w - 2} ${h + BLEED}`;
+        return [rc.path(`${top} Z`, fillUnder(colors.bg, 0)), rc.path(top, line)];
+      }
+      const edge = side === "left" ? w - 2 : 2;
+      const far = side === "left" ? -BLEED : w + BLEED;
+      return [
+        rc.path(`M ${far} ${-BLEED} L ${edge} ${-BLEED} L ${edge} ${h + BLEED} L ${far} ${h + BLEED} Z`, fillUnder(colors.bg, 0)),
+        rc.line(edge, 0, edge, h, line),
+      ];
+    },
+    [side],
+  );
+  return (
+    <div
+      ref={boxRef}
+      style={{ position: "relative", width: "100%", height: "100%", boxSizing: "border-box", color: colors.fg, fontFamily: typography.fontFamily }}
+    >
+      <svg {...svgProps} />
+      <div
+        style={{
+          position: "relative",
+          width: "100%",
+          height: "100%",
+          boxSizing: "border-box",
+          padding: side === "bottom" ? `${space[6]} ${space[5]} ${space[5]}` : space[5],
+          overflow: "auto",
+        }}
+      >
+        {children}
+      </div>
+    </div>
+  );
+}
+
 /* @__PURE__ */
 export const SketchDrawer = forwardRef<HTMLDivElement, SketchDrawerProps>(function SketchDrawer(
   { side = "right", size = 360, title, children, ...rest },
@@ -77,12 +127,7 @@ export const SketchDrawer = forwardRef<HTMLDivElement, SketchDrawerProps>(functi
       data-side={side}
       {...rest}
     >
-      <SketchCard
-        surface
-        block
-        padding={space[5]}
-        style={{ width: "100%", height: "100%", boxSizing: "border-box", overflow: "auto" }}
-      >
+      <DrawerSurface side={side}>
         {title && (
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: space[4] }}>
             <SketchDialogTitle>{title}</SketchDialogTitle>
@@ -90,7 +135,7 @@ export const SketchDrawer = forwardRef<HTMLDivElement, SketchDrawerProps>(functi
           </div>
         )}
         {children}
-      </SketchCard>
+      </DrawerSurface>
     </SketchDialogLayer>
   );
 });

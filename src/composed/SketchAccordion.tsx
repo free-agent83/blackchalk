@@ -6,7 +6,8 @@
  */
 import { forwardRef, useId, type ComponentPropsWithoutRef, type KeyboardEvent, type ReactNode } from "react";
 import { motion } from "motion/react";
-import { SketchIcon, SketchDivider } from "../primitives";
+import { SketchIcon } from "../primitives";
+import { InkRule } from "./_InkRule";
 import { colors, control, space, typography, type SketchControlSize } from "../tokens";
 import { sketchPanelSpring } from "../animations";
 import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
@@ -141,7 +142,7 @@ export const SketchAccordion = forwardRef<HTMLDivElement, SketchAccordionProps>(
         const state = isOpen ? "open" : "closed";
         return (
           <div key={v} data-state={state} data-disabled={item.disabled ? "" : undefined}>
-            {i > 0 && <SketchDivider />}
+            {i > 0 && <InkRule />}
             <button
               type="button"
               id={`${baseId}-header-${i}`}
@@ -178,7 +179,7 @@ export const SketchAccordion = forwardRef<HTMLDivElement, SketchAccordionProps>(
                 transition={sketchPanelSpring}
                 style={{ display: "inline-flex", flexShrink: 0 }}
               >
-                <SketchIcon name="chevron-down" size={18} aria-hidden />
+                <SketchIcon name="chevron-down" size={size === "sm" ? 20 : size === "lg" ? 28 : 24} aria-hidden />
               </motion.span>
             </button>
             <motion.div

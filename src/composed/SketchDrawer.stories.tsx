@@ -11,13 +11,22 @@ const meta: Meta<typeof SketchDrawer> = {
 export default meta;
 type Story = StoryObj<typeof SketchDrawer>;
 
+/** Realistic panel content: a short list of filters. */
+const FilterList = () => (
+  <ul style={{ margin: 0, padding: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: space[2] }}>
+    <li>Status: open</li>
+    <li>Assigned to: me</li>
+    <li>Updated: last 7 days</li>
+  </ul>
+);
+
 const Demo = ({ side }: { side?: "left" | "right" | "bottom" }) => {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(true);
   return (
     <div style={{ padding: space[6] }}>
       <SketchButton onClick={() => setOpen(true)}>Open {side ?? "right"} drawer</SketchButton>
       <SketchDrawer open={open} onClose={() => setOpen(false)} side={side} title="Filters">
-        <p style={{ marginTop: 0 }}>Drawer content goes here — filters, details, or mobile navigation.</p>
+        <FilterList />
       </SketchDrawer>
     </div>
   );
@@ -31,7 +40,7 @@ export const Bottom: Story = { render: () => <Demo side="bottom" /> };
 export const OpenRight: Story = {
   render: () => (
     <SketchDrawer defaultOpen title="Filters">
-      <p style={{ marginTop: 0 }}>Filters, details or navigation.</p>
+      <FilterList />
     </SketchDrawer>
   ),
 };
@@ -39,7 +48,7 @@ export const OpenRight: Story = {
 export const OpenBottom: Story = {
   render: () => (
     <SketchDrawer defaultOpen side="bottom" size={280} title="Share">
-      <p style={{ marginTop: 0 }}>A bottom sheet.</p>
+      <p style={{ marginTop: 0 }}>Anyone with the link can view this board. Copy the link to share it.</p>
     </SketchDrawer>
   ),
 };
@@ -48,8 +57,8 @@ export const OpenBottom: Story = {
 export const WithParts: Story = {
   render: () => (
     <SketchDrawer trigger={<SketchButton>Open details</SketchButton>} side="left">
-      <SketchDrawerTitle>Order #1042</SketchDrawerTitle>
-      <SketchDrawerDescription>Placed 3 March, shipping to Dublin.</SketchDrawerDescription>
+      <SketchDrawerTitle>Invoice #1042</SketchDrawerTitle>
+      <SketchDrawerDescription>Issued 3 March, due in 14 days.</SketchDrawerDescription>
       <SketchDrawerClose>
         <SketchButton>Close</SketchButton>
       </SketchDrawerClose>

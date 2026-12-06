@@ -22,10 +22,10 @@ function Example({ defaultOpen }: { defaultOpen?: boolean }) {
               Sam Reed
             </a>
           </SketchHoverCardTrigger>
-          <SketchHoverCardContent align="start" style={{ width: 280 }}>
+          <SketchHoverCardContent align="start" style={{ width: 340 }}>
             <div style={{ display: "flex", gap: space[3] }}>
               <SketchAvatar name="Sam Reed" />
-              <SketchText variant="caption">Designs the boards. Joined in March.</SketchText>
+              <SketchText variant="caption">Designs the boards and keeps the team's drawing library tidy. Joined in March 2024.</SketchText>
             </div>
           </SketchHoverCardContent>
         </SketchHoverCard>

@@ -27,9 +27,9 @@ export const Clickable: Story = {
   render: () => (
     <div style={{ maxWidth: 320 }}>
       <SketchList>
-        <SketchListItem onClick={() => alert("Inbox")}>Inbox</SketchListItem>
-        <SketchListItem onClick={() => alert("Sent")}>Sent</SketchListItem>
-        <SketchListItem onClick={() => alert("Trash")}>Trash</SketchListItem>
+        <SketchListItem onClick={() => {}}>Inbox</SketchListItem>
+        <SketchListItem onClick={() => {}}>Sent</SketchListItem>
+        <SketchListItem onClick={() => {}}>Trash</SketchListItem>
       </SketchList>
     </div>
   ),

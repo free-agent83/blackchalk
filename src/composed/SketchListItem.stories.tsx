@@ -10,15 +10,15 @@ export default meta;
 type Story = StoryObj<typeof SketchListItem>;
 
 export const Default: Story = {
-  render: () => <SketchListItem>A plain list item</SketchListItem>,
+  render: () => <SketchListItem>Weekly planning notes</SketchListItem>,
 };
 
 export const Active: Story = {
-  render: () => <SketchListItem active>An active list item</SketchListItem>,
+  render: () => <SketchListItem active>Q3 roadmap review</SketchListItem>,
 };
 
 export const Clickable: Story = {
   render: () => (
-    <SketchListItem onClick={() => alert("Clicked")}>Click me</SketchListItem>
+    <SketchListItem onClick={() => {}}>Open the onboarding checklist</SketchListItem>
   ),
 };

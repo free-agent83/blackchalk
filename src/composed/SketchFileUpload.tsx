@@ -11,6 +11,7 @@
  * `className` and `style` go on the root.
  * Not for typing a path or a URL (SketchInput).
  */
+import { FieldError } from "./_FieldError";
 import {
   forwardRef,
   useEffect,
@@ -324,11 +325,11 @@ export const SketchFileUpload = forwardRef<HTMLButtonElement, SketchFileUploadPr
         style={hiddenStyle}
       />
 
-      <div role="alert" style={{ fontSize: text, fontWeight: 700, color: colors.fg, textDecoration: "underline" }}>
+      <div role="alert">
         {rejections.map((r, i) => (
-          <div key={i}>
+          <FieldError key={i} style={{ fontSize: text }}>
             {r.file.name} {why(r)}
-          </div>
+          </FieldError>
         ))}
       </div>
 

@@ -20,6 +20,7 @@ import { floatingZIndex } from "../_behaviour/layers";
 import { useResolvedPortalContainer } from "../_portal/PortalContainerContext";
 import { PortalThemeScope } from "../theme/PortalThemeScope";
 import { useSketchBox, mergeRefs } from "../_rough/useSketchBox";
+import { drawnRect } from "../_rough/drawnSurface";
 import { colors, fills, roughness, space, strokes, typography } from "../tokens";
 
 const InProviderContext = createContext(false);
@@ -66,12 +67,9 @@ export interface SketchTooltipProps extends Omit<ComponentPropsWithoutRef<"div">
 const Callout = forwardRef<HTMLDivElement, ComponentPropsWithoutRef<"div">>(function Callout({ style, children, ...rest }, ref) {
   const { boxRef, svgProps } = useSketchBox<HTMLDivElement>(
     (rc, { w, h }) =>
-      rc.rectangle(2, 2, w - 4, h - 4, {
-        roughness: roughness.interactive,
+      drawnRect(rc, w, h, {
         fill: fills.strong,
-        fillStyle: "solid",
-        stroke: colors.fg,
-        strokeWidth: strokes.surface,
+        line: { roughness: roughness.interactive, stroke: colors.fg, strokeWidth: strokes.surface },
       }),
     [],
   );

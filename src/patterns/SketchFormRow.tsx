@@ -5,6 +5,7 @@
  * `labelWidth` (default 200) sets the fixed left-column width. The ref and native `div` props
  * reach the root. Not for the label above the control (SketchFormField).
  */
+import { FieldError } from "../composed/_FieldError";
 import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from "react";
 import { colors, space, typography } from "../tokens";
 import { useFieldIds, wireControl } from "../_forms/wireControl";
@@ -12,7 +13,7 @@ import { useFieldIds, wireControl } from "../_forms/wireControl";
 export interface SketchFormRowProps extends Omit<ComponentPropsWithoutRef<"div">, "children"> {
   label: ReactNode;
   description?: ReactNode;
-  /** An error message, shown underlined below the control; sets `invalid` on it. */
+  /** An error message, shown below, after a warning mark, the control; sets `invalid` on it. */
   error?: ReactNode;
   required?: boolean;
   children: ReactNode;
@@ -62,14 +63,7 @@ export const SketchFormRow = forwardRef<HTMLDivElement, SketchFormRowProps>(func
       </div>
       <div style={{ flex: 1, minWidth: 0 }}>
         {node}
-        {hasError && (
-          <span
-            id={ids.errorId}
-            style={{ display: "block", marginTop: space[1], fontSize: typography.size.sm, fontWeight: 700, color: colors.fg, textDecoration: "underline", fontFamily: "inherit" }}
-          >
-            {error}
-          </span>
-        )}
+        {hasError && <FieldError id={ids.errorId}>{error}</FieldError>}
       </div>
     </div>
   );

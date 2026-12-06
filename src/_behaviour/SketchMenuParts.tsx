@@ -14,6 +14,7 @@ import {
   type FocusEvent,
   type ReactNode,
 } from "react";
+import type { RoughSVG } from "roughjs/bin/svg";
 import type { Menu } from "./index";
 import { SketchFloatingPanel } from "./SketchFloatingPanel";
 import { floatingZIndex } from "./layers";
@@ -100,18 +101,22 @@ export const MenuContent = forwardRef<HTMLDivElement, SketchMenuContentProps>(fu
 
 /* ------------------------------------------------------------------ rows */
 
+/** The wash laid behind an active row or bar item: inset so its wobbly edge is never cut by the box. */
+const WASH_INSET = 2;
+function drawWash(rc: Parameters<Parameters<typeof useSketchBox>[0]>[0], w: number, h: number) {
+  return rc.rectangle(WASH_INSET, WASH_INSET, w - WASH_INSET * 2, h - WASH_INSET * 2, {
+    roughness: roughness.wash,
+    fill: fills.ghost,
+    fillStyle: "solid",
+    stroke: "none",
+  });
+}
+
 /** Shared by every row: a drawn wash while the row is the active one (hovered or arrowed to). */
 function useRow(onFocus?: (e: FocusEvent<HTMLDivElement>) => void, onBlur?: (e: FocusEvent<HTMLDivElement>) => void) {
   const [active, setActive] = useState(false);
   const { boxRef, svgProps } = useSketchBox<HTMLDivElement>(
-    (rc, { w, h }) =>
-      active &&
-      rc.rectangle(1, 1, w - 2, h - 2, {
-        roughness: roughness.wash,
-        fill: fills.ghost,
-        fillStyle: "solid",
-        stroke: "none",
-      }),
+    (rc, { w, h }) => active && drawWash(rc, w, h),
     [active],
   );
   return {
@@ -152,20 +157,22 @@ function Mark({ kind }: { kind: "check" | "dot" }) {
   const { boxRef, svgProps } = useSketchBox<HTMLSpanElement>(
     (rc, { w, h }) =>
       kind === "check"
-        ? rc.linearPath(
+        ? // The same tick SketchCheckbox draws, filling most of the slot so it reads at menu size.
+          rc.linearPath(
             [
-              [w * 0.2, h * 0.55],
-              [w * 0.42, h * 0.78],
-              [w * 0.82, h * 0.22],
+              [w * 0.18, h * 0.53],
+              [w * 0.41, h * 0.77],
+              [w * 0.82, h * 0.23],
             ],
-            { roughness: roughness.interactive, stroke: colors.fg, strokeWidth: strokes.interactive },
+            { roughness: roughness.line, stroke: colors.fg, strokeWidth: strokes.interactive },
           )
-        : rc.circle(w / 2, h / 2, Math.min(w, h) * 0.5, {
-            roughness: roughness.interactive,
+        : // A small, even dot: low wobble so a filled shape this size stays round.
+          rc.circle(w / 2, h / 2, Math.min(w, h) * 0.5, {
+            roughness: roughness.line * 0.4,
             fill: colors.fg,
             fillStyle: "solid",
             stroke: colors.fg,
-            strokeWidth: strokes.surface,
+            strokeWidth: strokes.interactive,
           }),
     [kind],
   );
@@ -453,9 +460,7 @@ export const MenuSubContent = forwardRef<HTMLDivElement, SketchMenuSubContentPro
  */
 export function useWash<T extends Element>(on: boolean) {
   return useSketchBox<T>(
-    (rc, { w, h }) =>
-      on &&
-      rc.rectangle(1, 1, w - 2, h - 2, { roughness: roughness.wash, fill: fills.ghost, fillStyle: "solid", stroke: "none" }),
+    (rc, { w, h }) => on && drawWash(rc, w, h),
     [on],
   );
 }

@@ -4,7 +4,7 @@
  * page carries `aria-current="page"`. Not for a location trail, use SketchBreadcrumb.
  */
 import { forwardRef, type ComponentPropsWithoutRef } from "react";
-import { colors, fills, space, type SketchControlSize } from "../tokens";
+import { colors, space, type SketchControlSize } from "../tokens";
 import { SketchButton } from "../primitives";
 import { useControllable } from "../_util/useControllable";
 import { warnOnce } from "../_util/warnOnce";
@@ -63,7 +63,7 @@ export const SketchPagination = forwardRef<HTMLElement, SketchPaginationProps>(f
       data-size={size}
       className={className}
       {...rest}
-      style={{ display: "flex", alignItems: "center", gap: space[1], fontFamily: "inherit", ...style }}
+      style={{ display: "flex", alignItems: "center", gap: space[2], fontFamily: "inherit", ...style }}
     >
       <SketchButton size={size} aria-label="Previous page" disabled={current <= 1} onClick={() => goTo(current - 1)} style={{ minWidth: MIN_WIDTH }}>
         &lsaquo;
@@ -79,7 +79,7 @@ export const SketchPagination = forwardRef<HTMLElement, SketchPaginationProps>(f
             key={page}
             size={size}
             onClick={() => goTo(page)}
-            fill={page === current ? fills.mid : undefined}
+            variant={page === current ? "primary" : "secondary"}
             aria-label={`Page ${page}`}
             aria-current={page === current ? "page" : undefined}
             data-state={page === current ? "active" : "inactive"}

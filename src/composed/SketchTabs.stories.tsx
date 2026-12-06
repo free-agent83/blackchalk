@@ -53,11 +53,11 @@ export const ShortLabels: Story = {
 export const MultiWordLabels: Story = {
   render: () => (
     <SketchTabs
-      aria-label="Account"
+      aria-label="Workspace"
       tabs={[
-        { label: "Order history", content: <p>Your past orders.</p> },
-        { label: "Saved", content: <p>Items you saved.</p> },
-        { label: "Payment methods", content: <p>Cards on file.</p> },
+        { label: "Team members", content: <p>Everyone with access to this workspace.</p> },
+        { label: "Billing", content: <p>Plan, invoices and usage.</p> },
+        { label: "Access tokens", content: <p>Keys for the API and integrations.</p> },
       ]}
     />
   ),

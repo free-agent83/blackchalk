@@ -53,20 +53,22 @@ function RadioMark({ checked, invalid, size }: { checked: boolean; invalid?: boo
       const d = Math.min(w, h);
       return [
         rc.circle(w / 2, h / 2, d - 4, {
-          roughness: roughness.surface,
+          // The same line at every size; a small circle gets less wobble so it stays round.
+          roughness: size === "sm" ? roughness.line : roughness.surface,
           fill: fills.ghost,
           fillStyle: "solid",
           stroke: colors.fg,
-          strokeWidth: invalid ? strokes.interactive + 0.75 : strokes.interactive,
-          ...(invalid ? { strokeLineDash: [6, 4] } : {}),
+          strokeWidth: size === "sm" ? strokes.surface : strokes.interactive,
+          // Invalid is a dashed ring, as on SketchCheckbox, with dashes long enough to read at this size.
+          ...(invalid ? { strokeLineDash: [Math.round(d / 3), Math.round(d / 6)] } : {}),
         }),
         checked &&
-          rc.circle(w / 2, h / 2, (d - 4) / 2, {
-            roughness: roughness.line,
+          rc.circle(w / 2, h / 2, (d - 4) * 0.45, {
+            roughness: roughness.line * 0.5,
             fill: colors.fg,
             fillStyle: "solid",
             stroke: colors.fg,
-            strokeWidth: strokes.surface,
+            strokeWidth: 1,
           }),
       ];
     },

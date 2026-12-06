@@ -19,8 +19,8 @@ export const Default: Story = {
       return (
         <div>
           <SketchButton onClick={() => setOpen(true)}>Open modal</SketchButton>
-          <SketchModal open={open} onClose={() => setOpen(false)} title="Confirm action">
-            <p style={{ marginTop: 0 }}>Are you sure you want to continue?</p>
+          <SketchModal open={open} onClose={() => setOpen(false)} title="Archive project?">
+            <p style={{ marginTop: 0 }}>This archives the project and hides it from everyone on the team.</p>
             <div style={{ display: "flex", gap: space[2], justifyContent: "flex-end" }}>
               <SketchButton onClick={() => setOpen(false)}>Cancel</SketchButton>
               <SketchButton variant="primary" onClick={() => setOpen(false)}>
@@ -36,7 +36,7 @@ export const Default: Story = {
 };
 
 /**
- * `lockScroll={false}` — the modal does NOT freeze `document.body` scroll. For embeds
+ * `lockScroll={false}`: the modal does not freeze `document.body` scroll, for embeds
  * that shouldn't touch the host page's scrolling. Default (`lockScroll` omitted) locks.
  */
 export const NoScrollLock: Story = {
@@ -46,9 +46,11 @@ export const NoScrollLock: Story = {
       return (
         <div>
           <SketchButton onClick={() => setOpen(true)}>Open modal</SketchButton>
-          <SketchModal open={open} onClose={() => setOpen(false)} lockScroll={false} title="Scroll stays free">
-            <p style={{ marginTop: 0 }}>The page behind this modal can still scroll.</p>
-            <SketchButton onClick={() => setOpen(false)}>Close</SketchButton>
+          <SketchModal open={open} onClose={() => setOpen(false)} lockScroll={false} title="Rename workspace">
+            <p style={{ marginTop: 0 }}>The new name shows in the sidebar and in invite emails.</p>
+            <div style={{ display: "flex", justifyContent: "flex-end" }}>
+              <SketchButton onClick={() => setOpen(false)}>Close</SketchButton>
+            </div>
           </SketchModal>
         </div>
       );
@@ -65,7 +67,7 @@ export const NoTitle: Story = {
         <div>
           <SketchButton onClick={() => setOpen(true)}>Open modal</SketchButton>
           <SketchModal open={open} onClose={() => setOpen(false)}>
-            <p style={{ margin: 0 }}>A bare modal with no header.</p>
+            <p style={{ margin: 0 }}>Your changes were saved. You can close this window.</p>
           </SketchModal>
         </div>
       );

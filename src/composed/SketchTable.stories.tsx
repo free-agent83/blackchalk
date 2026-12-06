@@ -87,7 +87,7 @@ const memberColumns: SketchTableColumn<Member>[] = [
     label: "Member",
     render: (m) => (
       <span style={{ display: "inline-flex", alignItems: "center", gap: space[2] }}>
-        <SketchAvatar name={m.name} size="sm" />
+        <SketchAvatar name={m.name} size="md" />
         {m.name}
       </span>
     ),
@@ -194,7 +194,7 @@ export const RowActions: Story = {
         <SketchDropdownMenu>
           <SketchDropdownMenuTrigger aria-label={`Actions for ${m.name}`}>
             <SketchButton size="sm" variant="tertiary">
-              <SketchIcon name="more-vertical" size={16} />
+              <SketchIcon name="more-vertical" size={24} />
             </SketchButton>
           </SketchDropdownMenuTrigger>
           <SketchDropdownMenuContent align="end">
