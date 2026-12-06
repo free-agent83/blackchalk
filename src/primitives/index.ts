@@ -9,12 +9,33 @@ export { SketchCheckbox } from "./SketchCheckbox";
 export type { SketchCheckboxProps, SketchCheckboxSize } from "./SketchCheckbox";
 export { SketchToggle } from "./SketchToggle";
 export type { SketchToggleProps, SketchToggleSize } from "./SketchToggle";
-export { SketchSelect } from "./SketchSelect";
+export {
+  SketchSelect,
+  SketchSelectTrigger,
+  SketchSelectContent,
+  SketchSelectItem,
+  SketchSelectGroup,
+  SketchSelectLabel,
+  SketchSelectSeparator,
+} from "./SketchSelect";
+export type {
+  SketchSelectProps,
+  SketchSelectOption,
+  SketchSelectSize,
+  SketchSelectTriggerProps,
+  SketchSelectContentProps,
+  SketchSelectItemProps,
+  SketchSelectGroupProps,
+  SketchSelectLabelProps,
+  SketchSelectSeparatorProps,
+} from "./SketchSelect";
 export { SketchDivider } from "./SketchDivider";
 export { SketchVerticalDivider } from "./SketchVerticalDivider";
 export { SketchProgress } from "./SketchProgress";
 export { SketchSlider } from "./SketchSlider";
+export type { SketchSliderProps, SketchSliderSize } from "./SketchSlider";
 export { SketchRangeSlider } from "./SketchRangeSlider";
+export type { SketchRangeSliderProps, SketchRangeSliderSize, SketchRangeValue } from "./SketchRangeSlider";
 export { SketchSpinner } from "./SketchSpinner";
 export { SketchSearchInput } from "./SketchSearchInput";
 export type { SketchSearchInputProps, SketchSearchInputSize } from "./SketchSearchInput";
