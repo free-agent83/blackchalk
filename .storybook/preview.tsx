@@ -16,11 +16,14 @@ const withSketchPaper: Decorator = (Story, ctx) => {
     else el.removeAttribute("data-theme");
     return () => el.removeAttribute("data-theme");
   }, [dark]);
+  // `parameters.sketchPaper: false` drops the dotted grid (the SketchPaper stories, which
+  // would otherwise sit paper on paper and show nothing).
+  const paper = ctx.parameters.sketchPaper !== false;
   return (
     <div
       data-theme={dark ? "dark" : undefined}
-      className="sketch-paper"
-      style={{ minHeight: "100vh", padding: 40 }}
+      className={paper ? "sketch-paper" : undefined}
+      style={{ minHeight: "100vh", padding: 40, ...(paper ? {} : { background: "var(--sketch-bg)", color: "var(--sketch-fg)" }) }}
     >
       <Story />
     </div>

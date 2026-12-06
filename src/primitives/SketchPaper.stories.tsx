@@ -2,9 +2,13 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { SketchPaper } from "./SketchPaper";
 import { space } from "../tokens";
 
+// Storybook's canvas is itself dotted paper, so the sheet would vanish into it. These stories
+// turn the canvas grid off (`sketchPaper: false`): the plain area is the page, the dotted
+// sheet is SketchPaper.
 const meta: Meta<typeof SketchPaper> = {
   title: "Primitives/SketchPaper",
   component: SketchPaper,
+  parameters: { sketchPaper: false },
 };
 export default meta;
 

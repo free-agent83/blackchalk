@@ -141,11 +141,11 @@ function Gallery() {
         const stories = Object.keys(mod).filter((k) => k !== "default");
         return (
           <div key={mi}>
-            <div style={{ fontSize: 13, fontWeight: 700, opacity: 0.6, marginBottom: 8, borderBottom: "1px dashed currentColor", paddingBottom: 2 }}>{title}</div>
+            <div style={{ fontSize: 18, fontWeight: 700, opacity: 0.85, marginBottom: 10 }}>{title.split("/").pop()}<span style={{ fontSize: 13, fontWeight: 400, opacity: 0.6, marginLeft: 8 }}>{title.split("/").slice(0, -1).join(" / ")}</span></div>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 20, alignItems: "flex-start" }}>
               {stories.slice(0, 1).map((name) => (
                 <div key={name} style={{ minWidth: 180 }}>
-                  <div style={{ fontSize: 10, opacity: 0.45, marginBottom: 4 }}>{name}</div>
+                  <div style={{ fontSize: 13, opacity: 0.6, marginBottom: 6 }}>{name.replace(/([a-z])([A-Z])/g, "$1 $2")}</div>
                   <Boundary label={\`\${title}/\${name}\`}><Cell mod={mod} name={name} /></Boundary>
                 </div>
               ))}

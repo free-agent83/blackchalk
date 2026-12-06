@@ -87,8 +87,11 @@ function RootNodeAssertion({ shadow }: { shadow: ShadowRoot }) {
   );
 }
 
+// A test harness, not a component: hidden from the sidebar ("!dev") but still in the story
+// index, so the a11y sweep keeps checking blackchalk inside a shadow root.
 const meta: Meta = {
   title: "Embed/ShadowRoot",
+  tags: ["!dev", "!autodocs"],
   parameters: { layout: "fullscreen" },
 };
 export default meta;
