@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { SketchCard } from "./SketchCard";
-import { colors } from "../tokens";
+import { colors, space, typography } from "../tokens";
 
 const meta: Meta<typeof SketchCard> = {
   title: "Primitives/SketchCard (de-wire target)",
@@ -13,7 +13,7 @@ type Story = StoryObj<typeof SketchCard>;
 export const Basic: Story = {
   render: () => (
     <SketchCard style={{ maxWidth: 320 }}>
-      <h3 style={{ margin: "0 0 8px" }}>Card title</h3>
+      <h3 style={{ margin: `0 0 ${space[2]}` }}>Card title</h3>
       <p style={{ margin: 0 }}>A hand-drawn card. The border + paper grid should show through.</p>
     </SketchCard>
   ),
@@ -21,7 +21,7 @@ export const Basic: Story = {
 
 export const Grid: Story = {
   render: () => (
-    <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 16 }}>
+    <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: space[4] }}>
       {["One", "Two", "Three"].map((t) => (
         <SketchCard key={t}>
           <strong>{t}</strong>
@@ -36,14 +36,14 @@ export const Grid: Story = {
 // only the `inverted` prop differs.
 export const Inverted: Story = {
   render: () => (
-    <div style={{ display: "flex", gap: 16 }}>
-      <SketchCard inverted block style={{ flex: 1, padding: 20 }}>
-        <div style={{ fontSize: "1.8rem", fontWeight: 900, color: colors.fg }}>4.1 kWh</div>
-        <div style={{ fontSize: "0.85rem", color: colors.muted, marginTop: 4 }}>Energy Usage</div>
+    <div style={{ display: "flex", gap: space[4] }}>
+      <SketchCard inverted block style={{ flex: 1, padding: space[5] }}>
+        <div style={{ fontSize: typography.size["3xl"], fontWeight: 900, color: colors.fg }}>4.1 kWh</div>
+        <div style={{ fontSize: typography.size.sm, color: colors.muted, marginTop: space[1] }}>Energy Usage</div>
       </SketchCard>
-      <SketchCard block style={{ flex: 1, padding: 20 }}>
-        <div style={{ fontSize: "1.8rem", fontWeight: 900, color: colors.fg }}>71 °F</div>
-        <div style={{ fontSize: "0.85rem", color: colors.muted, marginTop: 4 }}>Avg Temp</div>
+      <SketchCard block style={{ flex: 1, padding: space[5] }}>
+        <div style={{ fontSize: typography.size["3xl"], fontWeight: 900, color: colors.fg }}>71 °F</div>
+        <div style={{ fontSize: typography.size.sm, color: colors.muted, marginTop: space[1] }}>Avg Temp</div>
       </SketchCard>
     </div>
   ),

@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { SketchButton } from "./SketchButton";
+import { space } from "../tokens";
 
 const meta: Meta<typeof SketchButton> = {
   title: "Primitives/SketchButton",
@@ -20,7 +21,7 @@ export const Tertiary: Story = { args: { variant: "tertiary" } };
 export const Disabled: Story = { args: { disabled: true } };
 export const AllVariants: Story = {
   render: () => (
-    <div style={{ display: "flex", gap: 16, alignItems: "center" }}>
+    <div style={{ display: "flex", gap: space[4], alignItems: "center" }}>
       <SketchButton variant="primary">Primary</SketchButton>
       <SketchButton variant="secondary">Secondary</SketchButton>
       <SketchButton variant="tertiary">Tertiary</SketchButton>

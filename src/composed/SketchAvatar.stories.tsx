@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { SketchAvatar } from "./SketchAvatar";
+import { space } from "../tokens";
 
 const meta: Meta<typeof SketchAvatar> = {
   title: "Composed/SketchAvatar",
@@ -19,7 +20,7 @@ export const Large: Story = {
 
 export const Group: Story = {
   render: () => (
-    <div style={{ display: "flex", gap: 8 }}>
+    <div style={{ display: "flex", gap: space[2] }}>
       <SketchAvatar initials="AL" />
       <SketchAvatar initials="AT" />
       <SketchAvatar initials="GH" />

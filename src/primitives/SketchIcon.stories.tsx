@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { SketchIcon } from "./SketchIcon";
 import { ICON_NAMES } from "./icon-paths";
+import { space, typography } from "../tokens";
 
 const meta: Meta<typeof SketchIcon> = {
   title: "Primitives/SketchIcon",
@@ -25,11 +26,11 @@ export const UnknownFallback: Story = {
 export const Gallery: Story = {
   name: `Gallery (all ${ICON_NAMES.length})`,
   render: () => (
-    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(96px, 1fr))", gap: 20 }}>
+    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(96px, 1fr))", gap: space[5] }}>
       {ICON_NAMES.map((name) => (
-        <div key={name} style={{ textAlign: "center", fontFamily: "inherit", fontSize: 11 }}>
+        <div key={name} style={{ textAlign: "center", fontFamily: "inherit", fontSize: typography.size.xs }}>
           <SketchIcon name={name} size={28} />
-          <div style={{ marginTop: 6, opacity: 0.7 }}>{name}</div>
+          <div style={{ marginTop: space[1.5], opacity: 0.7 }}>{name}</div>
         </div>
       ))}
     </div>

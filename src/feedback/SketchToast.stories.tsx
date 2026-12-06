@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
 import { SketchToast } from "./SketchToast";
 import { SketchButton } from "../primitives";
+import { space } from "../tokens";
 
 const meta: Meta<typeof SketchToast> = {
   title: "Feedback/SketchToast",
@@ -20,7 +21,7 @@ export const Triggered: Story = {
     const Demo = () => {
       const [visible, setVisible] = useState(false);
       return (
-        <div style={{ padding: 24 }}>
+        <div style={{ padding: space[6] }}>
           <SketchButton onClick={() => setVisible(true)}>Show toast</SketchButton>
           <SketchToast
             message="Your draft has been published."

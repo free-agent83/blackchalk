@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
 import { SketchRangeSlider } from "./SketchRangeSlider";
+import { space } from "../tokens";
 
 const meta: Meta<typeof SketchRangeSlider> = {
   title: "Primitives/SketchRangeSlider",
@@ -34,7 +35,7 @@ export const Controlled: Story = {
     return (
       <div style={{ width: 320 }}>
         <SketchRangeSlider value={value} min={0} max={100} onChange={setValue} />
-        <p style={{ fontFamily: "inherit", marginTop: 8 }}>
+        <p style={{ fontFamily: "inherit", marginTop: space[2] }}>
           Range: {value[0]} – {value[1]}
         </p>
       </div>

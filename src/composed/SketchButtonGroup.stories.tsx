@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { SketchButtonGroup } from "./SketchButtonGroup";
 import { SketchButton } from "../primitives";
+import { space } from "../tokens";
 
 const meta: Meta<typeof SketchButtonGroup> = {
   title: "Composed/SketchButtonGroup",
@@ -23,7 +24,7 @@ export const Default: Story = {
 
 export const Capped: Story = {
   render: () => (
-    <SketchButtonGroup maxWidth={240} gap={4}>
+    <SketchButtonGroup maxWidth={240} gap={space[1]}>
       <SketchButton>One</SketchButton>
       <SketchButton>Two</SketchButton>
       <SketchButton>Three</SketchButton>

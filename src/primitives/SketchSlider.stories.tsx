@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
 import { SketchSlider } from "./SketchSlider";
+import { space } from "../tokens";
 
 const meta: Meta<typeof SketchSlider> = {
   title: "Primitives/SketchSlider",
@@ -34,7 +35,7 @@ export const Controlled: Story = {
     return (
       <div style={{ width: 320 }}>
         <SketchSlider value={value} min={0} max={100} onChange={setValue} aria-label="Volume" />
-        <p style={{ fontFamily: "inherit", marginTop: 8 }}>Value: {value}</p>
+        <p style={{ fontFamily: "inherit", marginTop: space[2] }}>Value: {value}</p>
       </div>
     );
   },

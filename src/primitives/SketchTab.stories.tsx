@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
 import { SketchTab } from "./SketchTab";
+import { space } from "../tokens";
 
 const meta: Meta<typeof SketchTab> = {
   title: "Primitives/SketchTab",
@@ -61,7 +62,7 @@ export const GappedRow: Story = {
     const tabs = ["Open", "Closed", "Mine", "Archived"];
     const [active, setActive] = useState(0);
     return (
-      <div role="tablist" aria-label="Issues" style={{ display: "flex", width: "max-content", gap: 24 }}>
+      <div role="tablist" aria-label="Issues" style={{ display: "flex", width: "max-content", gap: space[6] }}>
         {tabs.map((label, i) => (
           <SketchTab
             key={label}

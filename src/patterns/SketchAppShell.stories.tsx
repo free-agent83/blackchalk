@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { SketchAppShell } from "./SketchAppShell";
 import { SketchCard } from "../primitives";
+import { space } from "../tokens";
 
 const meta: Meta<typeof SketchAppShell> = {
   title: "Patterns/SketchAppShell",
@@ -11,9 +12,9 @@ export default meta;
 type Story = StoryObj<typeof SketchAppShell>;
 
 const Sidebar = () => (
-  <SketchCard style={{ width: 200, height: "100%", padding: 16 }}>
-    <div style={{ fontWeight: 700, marginBottom: 12 }}>Menu</div>
-    <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+  <SketchCard style={{ width: 200, height: "100%", padding: space[4] }}>
+    <div style={{ fontWeight: 700, marginBottom: space[3] }}>Menu</div>
+    <div style={{ display: "flex", flexDirection: "column", gap: space[2] }}>
       <span>Dashboard</span>
       <span>Projects</span>
       <span>Settings</span>
@@ -22,7 +23,7 @@ const Sidebar = () => (
 );
 
 const TopBar = () => (
-  <SketchCard style={{ padding: "12px 24px", marginBottom: 8 }}>
+  <SketchCard style={{ padding: `${space[3]} ${space[6]}`, marginBottom: space[2] }}>
     <strong>Acme Studio</strong>
   </SketchCard>
 );
@@ -30,7 +31,7 @@ const TopBar = () => (
 export const Default: Story = {
   render: () => (
     <SketchAppShell sidebar={<Sidebar />}>
-      <div style={{ padding: 24 }}>
+      <div style={{ padding: space[6] }}>
         <h1 style={{ marginTop: 0 }}>Main content</h1>
         <p>The app shell arranges an optional sidebar and top bar around the page.</p>
       </div>
@@ -41,7 +42,7 @@ export const Default: Story = {
 export const WithTopBar: Story = {
   render: () => (
     <SketchAppShell topBar={<TopBar />} sidebar={<Sidebar />}>
-      <div style={{ padding: 24 }}>
+      <div style={{ padding: space[6] }}>
         <h1 style={{ marginTop: 0 }}>Main content</h1>
         <p>With both a top bar and a sidebar.</p>
       </div>

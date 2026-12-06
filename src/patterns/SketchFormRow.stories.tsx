@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { SketchFormRow } from "./SketchFormRow";
 import { SketchInput } from "../primitives";
+import { space } from "../tokens";
 
 const meta: Meta<typeof SketchFormRow> = {
   title: "Patterns/SketchFormRow",
@@ -20,7 +21,7 @@ export const Default: Story = {
 
 export const WithDescription: Story = {
   render: () => (
-    <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: space[6] }}>
       <SketchFormRow
         label="Email"
         description="We'll never share your email."

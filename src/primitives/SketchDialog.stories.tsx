@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
 import { SketchDialog } from "./SketchDialog";
 import { SketchButton } from "./SketchButton";
+import { space } from "../tokens";
 
 const meta: Meta<typeof SketchDialog> = {
   title: "Primitives/SketchDialog",
@@ -12,10 +13,10 @@ export default meta;
 type Story = StoryObj<typeof SketchDialog>;
 
 const DialogBody = ({ onClose }: { onClose: () => void }) => (
-  <div style={{ padding: 24, width: 320, fontFamily: "inherit" }}>
+  <div style={{ padding: space[6], width: 320, fontFamily: "inherit" }}>
     <h3 style={{ marginTop: 0 }}>Delete item?</h3>
     <p>This action cannot be undone.</p>
-    <div style={{ display: "flex", gap: 12, justifyContent: "flex-end", marginTop: 16 }}>
+    <div style={{ display: "flex", gap: space[3], justifyContent: "flex-end", marginTop: space[4] }}>
       <SketchButton variant="tertiary" onClick={onClose}>
         Cancel
       </SketchButton>

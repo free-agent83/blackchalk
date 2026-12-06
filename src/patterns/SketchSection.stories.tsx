@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { SketchSection } from "./SketchSection";
 import { SketchCard } from "../primitives";
+import { space } from "../tokens";
 
 const meta: Meta<typeof SketchSection> = {
   title: "Patterns/SketchSection",
@@ -16,7 +17,7 @@ export const Default: Story = {
       title="Notifications"
       description="Choose how you want to be notified."
     >
-      <SketchCard style={{ padding: 24 }}>Section body content.</SketchCard>
+      <SketchCard style={{ padding: space[6] }}>Section body content.</SketchCard>
     </SketchSection>
   ),
 };
@@ -24,7 +25,7 @@ export const Default: Story = {
 export const TitleOnly: Story = {
   render: () => (
     <SketchSection title="Danger zone">
-      <SketchCard style={{ padding: 24 }}>Delete this workspace.</SketchCard>
+      <SketchCard style={{ padding: space[6] }}>Delete this workspace.</SketchCard>
     </SketchSection>
   ),
 };

@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { SketchShape } from "./SketchShape";
+import { space } from "../tokens";
 
 const meta: Meta<typeof SketchShape> = {
   title: "Primitives/SketchShape",
@@ -26,7 +27,7 @@ export const Rectangle: Story = {
 
 export const AllShapes: Story = {
   render: () => (
-    <div style={{ display: "flex", gap: 24, alignItems: "flex-end" }}>
+    <div style={{ display: "flex", gap: space[6], alignItems: "flex-end" }}>
       <SketchShape shape="circle" size={48} />
       <SketchShape shape="triangle" size={48} />
       <SketchShape shape="rectangle" size={48} />
