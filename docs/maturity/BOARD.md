@@ -26,8 +26,8 @@ merged.
 
 | P2-G cleanup (orchestrator) | One controllable-state hook: fold `_util/useControllable`, `_behaviour/useOpenState` and `_forms/helpers` together; sidebar icons follow control size (16px reads small beside 24px labels) | merged |
 
-| P2-H agent docs (orchestrator, release gate) | Bring `AGENTS.md`, `skills/blackchalk/SKILL.md` and `README.md` up to the contract: value props (`onValueChange`…), sizes and compact density, compound parts, `toast()`, Radix inside, the commands (`npm test`, `check:boundaries`), and drop "no unit test runner". Add `check:agents` so the commands listed in `AGENTS.md` match `package.json` scripts and every component `AGENTS.md`/`SKILL.md` names is exported. | todo |
-| P2-R release 0.6.0 | Changelog with the migration notes from `docs/contract.md`; owner approves the npm publish | todo |
+| P2-H agent docs (orchestrator, release gate) | Bring `AGENTS.md`, `skills/blackchalk/SKILL.md` and `README.md` up to the contract: value props (`onValueChange`…), sizes and compact density, compound parts, `toast()`, Radix inside, the commands (`npm test`, `check:boundaries`), and drop "no unit test runner". Add `check:agents` so the commands listed in `AGENTS.md` match `package.json` scripts and every component `AGENTS.md`/`SKILL.md` names is exported. | merged `7f37d92` |
+| P2-R release 0.6.0 | Changelog with the migration notes from `docs/contract.md`; owner approves the npm publish | draft ready (`release-0.6.0.md`), awaiting owner |
 
 ## Phase 3+: see PLAN.md section 4. Tickets are cut when phase 2 lands.
 
