@@ -72,11 +72,12 @@ export const SketchButton = forwardRef<HTMLElement, SketchButtonProps>(function 
   const Tag: ElementType = as ?? "button";
   const isButton = Tag === "button";
   const inert = disabled || loading;
-  // An open overlay's trigger (Radix sets aria-expanded / data-state="open" on it) reads as pressed.
-  const open =
-    rest["aria-expanded"] === true ||
-    rest["aria-expanded"] === "true" ||
-    (rest as Record<string, unknown>)["data-state"] === "open";
+  // An open overlay's trigger (Radix sets aria-expanded + aria-haspopup, or data-state="open", on
+  // it) reads as pressed. A plain disclosure button (aria-expanded alone, such as a sidebar's
+  // collapse button) does not: being expanded is its resting state, not a press.
+  const expanded = rest["aria-expanded"] === true || rest["aria-expanded"] === "true";
+  const popup = rest["aria-haspopup"] !== undefined && rest["aria-haspopup"] !== false && rest["aria-haspopup"] !== "false";
+  const open = (expanded && popup) || (rest as Record<string, unknown>)["data-state"] === "open";
   const drawn = variant !== "tertiary" || open;
 
   const { boxRef, svgProps } = useSketchBox<HTMLElement>(

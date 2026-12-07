@@ -79,14 +79,14 @@ export const SketchToast = forwardRef<HTMLDivElement, SketchToastProps>(function
       >
         <span>{message}</span>
         {onClose && (
-          <div style={{ position: "absolute", top: 4, right: 6 }}>
+          <div style={{ position: "absolute", top: space[1.5], right: space[1.5] }}>
             <SketchButton
               variant="tertiary"
               onClick={onClose}
               aria-label="Dismiss"
-              style={{ display: "flex", alignItems: "center", padding: space[2] }}
+              style={{ display: "flex", alignItems: "center", padding: space[1.5] }}
             >
-              <SketchIcon name="close" size={16} />
+              <SketchIcon name="close" size={20} />
             </SketchButton>
           </div>
         )}
@@ -280,15 +280,15 @@ function ToastView({ entry, duration }: { entry: ToastEntry; duration: number })
             )}
           </div>
         </div>
-        <div style={{ position: "absolute", top: 4, right: 6 }}>
+        <div style={{ position: "absolute", top: space[1.5], right: space[1.5] }}>
           <SketchButton
             variant="tertiary"
             size="sm"
             onClick={() => dismiss(id)}
             aria-label="Dismiss"
-            style={{ display: "flex", alignItems: "center", padding: space[2] }}
+            style={{ display: "flex", alignItems: "center", padding: space[1.5] }}
           >
-            <SketchIcon name="close" size={16} />
+            <SketchIcon name="close" size={20} />
           </SketchButton>
         </div>
       </SketchCard>

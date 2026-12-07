@@ -81,11 +81,14 @@ describe("SketchButton", () => {
   });
 
   it("looks pressed while the overlay it opens is open", () => {
-    const { rerender } = render(<SketchButton aria-expanded="false">Menu</SketchButton>);
+    const { rerender } = render(<SketchButton aria-haspopup="menu" aria-expanded="false">Menu</SketchButton>);
     const b = screen.getByRole("button", { name: "Menu" });
     expect(b.hasAttribute("data-pressed")).toBe(false);
-    rerender(<SketchButton aria-expanded="true">Menu</SketchButton>);
+    rerender(<SketchButton aria-haspopup="menu" aria-expanded="true">Menu</SketchButton>);
     expect(b.hasAttribute("data-pressed")).toBe(true);
+    // A disclosure button (no popup) stays unpressed while expanded.
+    rerender(<SketchButton aria-expanded="true">Menu</SketchButton>);
+    expect(b.hasAttribute("data-pressed")).toBe(false);
     rerender(<SketchButton data-state="open">Menu</SketchButton>);
     expect(b.hasAttribute("data-pressed")).toBe(true);
     rerender(<SketchButton data-state="closed">Menu</SketchButton>);
