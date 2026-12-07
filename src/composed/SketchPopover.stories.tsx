@@ -16,7 +16,7 @@ const Body = () => (
   <div style={{ display: "flex", flexDirection: "column", gap: space[2], width: 240 }}>
     <SketchText variant="heading" size="md">Rename project</SketchText>
     <SketchInput aria-label="Project name" value="Untitled" />
-    <div style={{ display: "flex", justifyContent: "flex-end", gap: space[2] }}>
+    <div style={{ display: "flex", justifyContent: "flex-end", gap: space[3], marginTop: space[2] }}>
       <SketchPopoverClose><SketchButton size="sm">Cancel</SketchButton></SketchPopoverClose>
       <SketchPopoverClose><SketchButton size="sm" variant="primary">Save</SketchButton></SketchPopoverClose>
     </div>

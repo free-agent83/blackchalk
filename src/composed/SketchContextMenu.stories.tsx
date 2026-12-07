@@ -33,14 +33,14 @@ function Example({ openOnMount }: { openOnMount?: boolean }) {
     const el = area.current;
     if (!openOnMount || !el) return;
     const r = el.getBoundingClientRect();
-    el.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, clientX: r.right - 24, clientY: r.bottom - 14 }));
+    el.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, clientX: r.left + r.width * 0.8, clientY: r.top + r.height * 0.75 }));
   }, [openOnMount]);
   return (
     <div style={{ padding: space[6], paddingBottom: space[10], minHeight: 460 }}>
       <SketchContextMenu modal={!openOnMount}>
         <SketchContextMenuTrigger ref={area}>
           <div style={{ width: 280 }}>
-            <SketchOutline style={{ padding: space[8], textAlign: "center" }}>Right-click this file</SketchOutline>
+            <SketchOutline style={{ display: "block", padding: space[8], textAlign: "center" }}>Right-click this file</SketchOutline>
           </div>
         </SketchContextMenuTrigger>
         <SketchContextMenuContent aria-label="File actions">

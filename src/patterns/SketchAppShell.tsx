@@ -88,10 +88,11 @@ export const SketchAppShell = forwardRef<HTMLDivElement, SketchAppShellProps>(fu
             {typeof sidebar === "function" ? sidebar({ collapsed }) : sidebar}
             {collapsible && (
               <SketchButton
-                variant="secondary"
+                variant="tertiary"
                 size="sm"
                 aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-                aria-expanded={!collapsed}
+                // No aria-expanded: SketchButton draws an expanded trigger as pressed (a heavy wash),
+                // and this one should stay a quiet icon. The label already says which way it goes.
                 aria-controls={sidebarId}
                 onClick={() => setCollapsed(!collapsed)}
                 style={{ alignSelf: collapsed ? "center" : "flex-start" }}

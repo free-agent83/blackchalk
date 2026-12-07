@@ -49,13 +49,14 @@ export const SketchSortSelect = forwardRef<HTMLButtonElement, SketchSortSelectPr
       {...rest}
       style={{
         display: "inline-flex",
-        alignItems: "center",
+        // Baseline, so the label and the select's own text sit on one line.
+        alignItems: "baseline",
         gap: space[2],
         fontFamily: "inherit",
         ...style,
       }}
     >
-      <span id={labelId} style={{ fontSize: typography.size.md, color: colors.muted, whiteSpace: "nowrap", lineHeight: typography.leading.snug, paddingBottom: space[1] }}>
+      <span id={labelId} style={{ fontSize: typography.size.md, color: colors.muted, whiteSpace: "nowrap", lineHeight: typography.leading.snug }}>
         {label}
       </span>
       <SketchSelect

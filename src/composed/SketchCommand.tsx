@@ -50,7 +50,7 @@ import { optionLabelStyle, optionRowStyle, useActiveWash } from "../_forms/optio
 import { mergeRefs, useSketchBox } from "../_rough/useSketchBox";
 import { drawnRect } from "../_rough/drawnSurface";
 import { SketchCard } from "../primitives/SketchCard";
-import { SketchDivider } from "../primitives/SketchDivider";
+import { DrawnRule } from "../_behaviour/DrawnRule";
 import { SketchIcon } from "../primitives/SketchIcon";
 import { SketchKbd } from "../primitives/SketchKbd";
 import { SketchText } from "../primitives/SketchText";
@@ -342,7 +342,7 @@ export const SketchCommandList = forwardRef<HTMLDivElement, SketchCommandListPro
   const setRef = useMemo(() => mergeRefs(command.listRef, ref), [command.listRef, ref]);
   return (
     <>
-      <SketchDivider decorative />
+      <DrawnRule role="presentation" aria-hidden="true" />
       <div
         ref={setRef}
         aria-label={rest["aria-labelledby"] ? undefined : command.label}
@@ -438,7 +438,7 @@ export const SketchCommandSeparator = forwardRef<HTMLDivElement, SketchCommandSe
   function SketchCommandSeparator(props, ref) {
     const command = useCommand("SketchCommandSeparator");
     if (command.query) return null;
-    return <SketchDivider ref={ref} {...props} decorative />;
+    return <DrawnRule ref={ref} {...props} role="presentation" aria-hidden="true" />;
   },
 );
 

@@ -119,4 +119,21 @@ describe("SketchTabs", () => {
     expect(await screen.findByText("first-b")).toBeTruthy();
     expect(await screen.findByText("second-b")).toBeTruthy();
   });
+
+  it("draws the strip's underside in the parts form too, so both forms read the same", () => {
+    const { container } = render(
+      <SketchTabs defaultValue="a">
+        <SketchTabsList aria-label="Parts">
+          <SketchTab value="a">A</SketchTab>
+        </SketchTabsList>
+        <SketchTabsContent value="a">panel</SketchTabsContent>
+      </SketchTabs>,
+    );
+    expect(container.querySelector('[role="separator"]')).toBeTruthy();
+  });
+
+  it("has no underside rule when vertical", () => {
+    const { container } = render(<SketchTabs orientation="vertical" tabs={tabs} />);
+    expect(container.querySelector('[role="separator"]')).toBeNull();
+  });
 });

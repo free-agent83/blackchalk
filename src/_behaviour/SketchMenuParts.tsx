@@ -18,6 +18,7 @@ import type { RoughSVG } from "roughjs/bin/svg";
 import type { Menu } from "./index";
 import { SketchFloatingPanel } from "./SketchFloatingPanel";
 import { floatingZIndex } from "./layers";
+import { DrawnRule } from "./DrawnRule";
 import { useResolvedPortalContainer } from "../_portal/PortalContainerContext";
 import { PortalThemeScope } from "../theme/PortalThemeScope";
 import { SketchIcon } from "../primitives/SketchIcon";
@@ -373,15 +374,11 @@ export type SketchMenuSeparatorProps = ComponentPropsWithoutRef<"div">;
 export const MenuSeparator = forwardRef<HTMLDivElement, SketchMenuSeparatorProps>(
   function MenuSeparator({ style, ...rest }, ref) {
     const kit = useMenuKit();
-    const { boxRef, svgProps } = useSketchBox<HTMLDivElement>(
-      (rc, { w, h }) =>
-        rc.line(0, h / 2, w, h / 2, { roughness: roughness.line, stroke: colors.border, strokeWidth: strokes.surface }),
-      [],
-    );
-    const setRef = useMemo(() => mergeRefs(boxRef, ref), [boxRef, ref]);
     return (
-      <kit.Separator ref={setRef} {...rest} style={{ position: "relative", height: 8, margin: `${space[1]} 0`, ...style }}>
-        <svg {...svgProps} />
+      <kit.Separator ref={ref} {...rest} style={{ position: "relative", height: 8, margin: `${space[1]} 0`, ...style }}>
+        <div style={{ position: "absolute", left: 0, right: 0, top: "50%" }}>
+          <DrawnRule />
+        </div>
       </kit.Separator>
     );
   },

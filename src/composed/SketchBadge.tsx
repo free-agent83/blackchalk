@@ -8,6 +8,7 @@
  */
 import { forwardRef, useMemo, type ComponentPropsWithoutRef, type MouseEvent, type ReactNode } from "react";
 import { useSketchBox, mergeRefs } from "../_rough/useSketchBox";
+import { drawnRect } from "../_rough/drawnSurface";
 import { colors, fills, strokes, roughness, space, typography } from "../tokens";
 import { SketchIcon } from "../primitives/SketchIcon";
 import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
@@ -38,16 +39,15 @@ export const SketchBadge = forwardRef<HTMLSpanElement, SketchBadgeProps>(functio
   const textColor = variant === "muted" ? colors.muted : colors.fg;
 
   const { boxRef, svgProps } = useSketchBox<HTMLSpanElement>(
-    (rc, { w, h }) => [
-      rc.rectangle(1, 1, w - 2, h - 2, {
-        roughness: roughness.surface,
+    (rc, { w, h }) =>
+      // A clear ink line (full ink for the default badge, the muted ink for a muted one), with the
+      // wash drawn under it.
+      drawnRect(rc, w, h, {
+        inset: 1,
         fill,
-        fillStyle: "solid",
-        stroke: colors.border,
-        strokeWidth: strokes.surface,
+        line: { roughness: roughness.surface, stroke: variant === "muted" ? colors.muted : colors.fg, strokeWidth: strokes.surface },
       }),
-    ],
-    [fill],
+    [fill, variant],
   );
   const setRef = useMemo(() => mergeRefs(boxRef, ref), [boxRef, ref]);
   const name = removeLabel ?? (typeof children === "string" ? `Remove ${children}` : "Remove");

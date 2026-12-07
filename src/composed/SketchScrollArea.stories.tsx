@@ -1,7 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { SketchScrollArea } from "./SketchScrollArea";
 import { SketchText } from "../primitives/SketchText";
-import { SketchOutline } from "../primitives/SketchOutline";
 import { space } from "../tokens";
 
 const meta: Meta<typeof SketchScrollArea> = {
@@ -15,15 +14,13 @@ const rows = Array.from({ length: 20 }, (_, i) => `Entry ${i + 1}: the nightly e
 
 export const Vertical: Story = {
   render: () => (
-    <SketchOutline style={{ maxWidth: 360, padding: space[3] }}>
-      <SketchScrollArea aria-label="Activity log" style={{ height: 220 }}>
-        {rows.map((row) => (
-          <SketchText key={row} variant="body">
-            {row}
-          </SketchText>
-        ))}
-      </SketchScrollArea>
-    </SketchOutline>
+    <SketchScrollArea aria-label="Activity log" style={{ maxWidth: 360, height: 220 }}>
+      {rows.map((row) => (
+        <SketchText key={row} variant="body">
+          {row}
+        </SketchText>
+      ))}
+    </SketchScrollArea>
   ),
 };
 
@@ -46,7 +43,7 @@ export const Both: Story = {
     <SketchScrollArea orientation="both" aria-label="Wide log" style={{ maxWidth: 320, maxHeight: 200 }}>
       <div style={{ width: 640 }}>
         {rows.map((row) => (
-          <SketchText key={row} variant="body">
+          <SketchText key={row} variant="body" style={{ whiteSpace: "nowrap" }}>
             {row}, with every file checked against the one before
           </SketchText>
         ))}

@@ -143,7 +143,8 @@ export const SketchRangeInput = forwardRef<HTMLInputElement, SketchRangeInputPro
             <span
               style={{
                 position: "relative",
-                paddingRight: sizing.paddingX,
+                // Clear of the field's drawn edge at every density.
+                paddingRight: `calc(${sizing.paddingX} + ${space[1]})`,
                 fontSize: control[size].text,
                 color: colors.muted,
                 whiteSpace: "nowrap",

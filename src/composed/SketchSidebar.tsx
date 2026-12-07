@@ -58,6 +58,9 @@ function resolveIcon(icon: ReactNode | IconName, size: SketchSidebarSize, collap
   return icon;
 }
 
+/** How far the active wash sits in from the row's left and right edges, in px. */
+const WASH_X = 4;
+
 const HIDDEN: React.CSSProperties = {
   position: "absolute",
   width: 1,
@@ -90,7 +93,9 @@ function SidebarRow({ item, depth, size, collapsed, isActive, select }: RowProps
   const { boxRef, svgProps } = useSketchBox<HTMLElement>(
     (rc, { w, h }) =>
       active
-        ? rc.rectangle(3, 3, w - 6, h - 6, { roughness: roughness.loose, fill: fills.ghost, fillStyle: "solid", stroke: "none" })
+        ? // A highlighter stroke: inset on every side, so the wash never reaches the row's edge
+          // (or, with the list's own padding, the sidebar's).
+          rc.rectangle(WASH_X, 3, Math.max(0, w - WASH_X * 2), Math.max(0, h - 6), { roughness: roughness.loose, fill: fills.ghost, fillStyle: "solid", stroke: "none" })
         : null,
     [active],
   );
@@ -127,10 +132,11 @@ function SidebarRow({ item, depth, size, collapsed, isActive, select }: RowProps
           alignItems: "center",
           justifyContent: collapsed ? "center" : undefined,
           gap: space[2.5],
-          width: "100%",
+          // A nested row is indented whole, wash and all, so Profile and Billing line up.
+          width: collapsed || depth === 0 ? "100%" : `calc(100% - ${depth} * ${space[4]})`,
+          marginLeft: collapsed || depth === 0 ? undefined : `calc(${depth} * ${space[4]})`,
           boxSizing: "border-box",
           padding: `${sizing.paddingY} ${sizing.paddingX}`,
-          paddingLeft: collapsed || depth === 0 ? undefined : `calc(${sizing.paddingX} + ${depth} * ${space[4]})`,
           background: "none",
           border: "none",
           textAlign: "left",

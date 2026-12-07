@@ -343,7 +343,9 @@ function SketchTableInner<T>(
     <SketchCard
       ref={ref as Ref<HTMLElement>}
       block
-      padding={0}
+      // A little room inside the frame, so stripes, the sticky header's backing and the rows stay
+      // within the drawn line instead of covering it.
+      padding={space[1.5]}
       role="table"
       aria-labelledby={labelledBy ?? (caption ? captionId : undefined)}
       aria-rowcount={loading ? undefined : data.length + 1}

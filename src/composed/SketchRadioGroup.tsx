@@ -9,6 +9,7 @@
  */
 import { forwardRef, useId, useState, type ComponentPropsWithoutRef, type Ref } from "react";
 import { useSketchBox } from "../_rough/useSketchBox";
+import { fillUnder } from "../_rough/drawnSurface";
 import { colors, control, fills, strokes, roughness, space, type SketchControlSize } from "../tokens";
 import { useKeyboardFocus } from "../_focus/useKeyboardFocus";
 import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
@@ -51,20 +52,25 @@ function RadioMark({ checked, invalid, size }: { checked: boolean; invalid?: boo
   const { boxRef, svgProps } = useSketchBox<HTMLSpanElement>(
     (rc, { w, h }) => {
       const d = Math.min(w, h);
+      const ring = d - 4;
+      // Circles take little wobble, so they read as circles at every size; the fill sits under the
+      // line, and the dot shares the ring's exact centre.
+      const circ = Math.PI * ring;
+      const line = {
+        roughness: roughness.fine,
+        stroke: colors.fg,
+        fill: "none",
+        strokeWidth: size === "sm" ? strokes.surface : strokes.interactive,
+        // Invalid is a dashed ring, as on SketchCheckbox: a few long dashes scaled to the circle,
+        // drawn in one pass so they don't fragment.
+        ...(invalid ? { strokeLineDash: [circ / 7, circ / 14], disableMultiStroke: true } : {}),
+      };
       return [
-        rc.circle(w / 2, h / 2, d - 4, {
-          // The same line at every size; a small circle gets less wobble so it stays round.
-          roughness: size === "sm" ? roughness.line : roughness.surface,
-          fill: fills.ghost,
-          fillStyle: "solid",
-          stroke: colors.fg,
-          strokeWidth: size === "sm" ? strokes.surface : strokes.interactive,
-          // Invalid is a dashed ring, as on SketchCheckbox, with dashes long enough to read at this size.
-          ...(invalid ? { strokeLineDash: [Math.round(d / 3), Math.round(d / 6)] } : {}),
-        }),
+        rc.circle(w / 2, h / 2, ring, fillUnder(fills.ghost, roughness.fine)),
+        rc.circle(w / 2, h / 2, ring, line),
         checked &&
-          rc.circle(w / 2, h / 2, (d - 4) * 0.45, {
-            roughness: roughness.line * 0.5,
+          rc.circle(w / 2, h / 2, ring * 0.45, {
+            roughness: 0,
             fill: colors.fg,
             fillStyle: "solid",
             stroke: colors.fg,
@@ -72,7 +78,7 @@ function RadioMark({ checked, invalid, size }: { checked: boolean; invalid?: boo
           }),
       ];
     },
-    [checked, invalid],
+    [checked, invalid, size],
   );
   return (
     <span ref={boxRef} aria-hidden style={{ position: "relative", display: "inline-block", width: dim, height: dim }}>

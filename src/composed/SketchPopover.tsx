@@ -55,17 +55,17 @@ export interface SketchPopoverContentProps extends Omit<ComponentPropsWithoutRef
   side?: "top" | "right" | "bottom" | "left";
   /** Alignment against the trigger. Default "center". */
   align?: "start" | "center" | "end";
-  /** Gap between trigger and panel, in px. Default 6. */
+  /** Gap between trigger and panel, in px. Default 12. */
   sideOffset?: number;
   /** Portal target; defaults to the nearest SketchPortalProvider, then document.body. */
   container?: Element | null;
-  /** Inner padding. Default space[3]. */
+  /** Inner padding. Default space[4]. */
   padding?: string;
 }
 
 /* @__PURE__ */
 export const SketchPopoverContent = forwardRef<HTMLDivElement, SketchPopoverContentProps>(function SketchPopoverContent(
-  { side = "bottom", align = "center", sideOffset = 8, container, padding = space[3], children, ...rest },
+  { side = "bottom", align = "center", sideOffset = 12, container, padding = space[4], children, ...rest },
   ref,
 ) {
   const target = useResolvedPortalContainer(container);

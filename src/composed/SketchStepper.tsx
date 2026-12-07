@@ -8,6 +8,7 @@
 import { forwardRef, useMemo, type ComponentPropsWithoutRef, type CSSProperties } from "react";
 import type { RoughSVG } from "roughjs/bin/svg";
 import { useSketchBox, mergeRefs } from "../_rough/useSketchBox";
+import { fillUnder } from "../_rough/drawnSurface";
 import { colors, fills, strokes, roughness, space, typography } from "../tokens";
 
 export interface SketchStepperStep {
@@ -29,30 +30,26 @@ const NODE_R = 14;
 const ROW_HEIGHT = 56;
 const HORIZONTAL_HEIGHT = 56;
 
-function nodeFill(index: number, currentStep: number) {
-  // Complete and current share one solid look; the current one also gets a ring (see drawNode).
-  if (index <= currentStep) return { fill: fills.strong, stroke: colors.fg };
-  return { fill: colors.bg, stroke: colors.muted };
-}
-
 const stateOf = (i: number, current: number) => (i < current ? "complete" : i === current ? "active" : "inactive");
 
-/** One node: its circle, then a number or a dot inside it. */
+/** One node: its circle, then a number or a dot inside it. Even, quiet circles: complete is a
+ *  solid ink disc, the current step is paper with a bold ink line, the rest a muted line. */
 function drawNode(rc: RoughSVG, cx: number, cy: number, i: number, currentStep: number, nodeContent: "dot" | "number"): SVGElement[] {
   const out: SVGElement[] = [];
-  const { fill, stroke } = nodeFill(i, currentStep);
+  const solid = i < currentStep;
+  const active = i === currentStep;
+  const stroke = i <= currentStep ? colors.fg : colors.muted;
+  // The fill sits under the line and wobbles less, so no halo shows past the stroke.
+  out.push(rc.circle(cx, cy, NODE_R * 2, fillUnder(solid ? fills.strong : colors.bg, roughness.fine)));
   out.push(
     rc.circle(cx, cy, NODE_R * 2, {
       stroke,
-      strokeWidth: strokes.interactive,
-      fill,
-      fillStyle: "solid",
-      roughness: roughness.interactive,
+      strokeWidth: active ? strokes.bold : strokes.interactive,
+      fill: "none",
+      roughness: roughness.fine,
     }),
   );
-  if (i === currentStep) {
-    out.push(rc.circle(cx, cy, (NODE_R + 4) * 2, { stroke: colors.fg, strokeWidth: strokes.surface, fill: "none", roughness: roughness.interactive }));
-  }
+  const ink = solid ? colors.bg : stroke;
   if (nodeContent === "number") {
     const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
     text.setAttribute("x", String(cx));
@@ -61,20 +58,12 @@ function drawNode(rc: RoughSVG, cx: number, cy: number, i: number, currentStep: 
     // SVG attribute values don't resolve CSS vars: set via style so --sketch-font cascades.
     text.style.fontFamily = "var(--sketch-font)";
     text.style.fontSize = typography.size.xs;
-    text.setAttribute("fill", i <= currentStep ? colors.bg : colors.fg);
+    text.setAttribute("fill", ink);
     text.textContent = String(i + 1);
     out.push(text);
   } else {
     const dotR = 5;
-    out.push(
-      rc.circle(cx, cy, dotR * 2, {
-        stroke: i <= currentStep ? colors.bg : stroke,
-        strokeWidth: strokes.surface,
-        fill: i <= currentStep ? colors.bg : stroke,
-        fillStyle: "solid",
-        roughness: roughness.fine,
-      }),
-    );
+    out.push(rc.circle(cx, cy, dotR * 2, { stroke: ink, strokeWidth: strokes.surface, fill: ink, fillStyle: "solid", roughness: roughness.fine }));
   }
   return out;
 }
@@ -100,7 +89,7 @@ export const SketchStepper = forwardRef<HTMLDivElement, SketchStepperProps>(func
         steps.forEach((_, i) => {
           const cy = i * ROW_HEIGHT + NODE_R + 8;
           if (i < steps.length - 1) {
-            els.push(connector(rc, cx, cy + NODE_R + 4, cx, (i + 1) * ROW_HEIGHT + NODE_R + 8 - NODE_R - 4, i < currentStep));
+            els.push(connector(rc, cx, cy + NODE_R + 1, cx, cy + ROW_HEIGHT - NODE_R - 1, i < currentStep));
           }
           els.push(...drawNode(rc, cx, cy, i, currentStep, nodeContent));
         });
@@ -109,7 +98,7 @@ export const SketchStepper = forwardRef<HTMLDivElement, SketchStepperProps>(func
         const spacing = steps.length > 1 ? (w - NODE_R * 2 - 20) / (steps.length - 1) : 0;
         steps.forEach((_, i) => {
           const cx = NODE_R + 10 + i * spacing;
-          if (i < steps.length - 1) els.push(connector(rc, cx + NODE_R + 4, cy, cx + spacing - NODE_R - 4, cy, i < currentStep));
+          if (i < steps.length - 1) els.push(connector(rc, cx + NODE_R + 1, cy, cx + spacing - NODE_R - 1, cy, i < currentStep));
           els.push(...drawNode(rc, cx, cy, i, currentStep, nodeContent));
         });
       }
