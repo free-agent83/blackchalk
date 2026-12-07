@@ -130,3 +130,14 @@ describe("commerce behaviour", () => {
     expect(onClick).toHaveBeenCalled();
   });
 });
+
+describe("SketchSplitLayout panes", () => {
+  it("grow from a zero basis in the given ratio, with a minimum width that makes them stack", () => {
+    const { container } = render(<SketchSplitLayout ratio={[2, 1]} left="wide" right="narrow" />);
+    const [left, right] = Array.from(container.firstElementChild!.children) as HTMLElement[];
+    expect(left.style.flex).toBe("2 1 0px");
+    expect(right.style.flex).toBe("1 1 0px");
+    expect(left.style.minWidth).toBe("min(280px, 100%)");
+    expect(right.style.minWidth).toBe("min(280px, 100%)");
+  });
+});

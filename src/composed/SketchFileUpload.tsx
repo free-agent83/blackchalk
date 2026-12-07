@@ -336,7 +336,11 @@ export const SketchFileUpload = forwardRef<HTMLButtonElement, SketchFileUploadPr
       {files.length > 0 && (
         <ul ref={list} aria-label="Chosen files" style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: space[1] }}>
           {files.map((file, i) => (
-            <li key={`${file.name}-${file.size}-${file.lastModified}-${i}`} style={{ display: "flex", alignItems: "center", gap: space[2], fontSize: text, color: colors.fg }}>
+            <li
+              key={`${file.name}-${file.size}-${file.lastModified}-${i}`}
+              // A disabled upload's list is as quiet as its drop zone, remove buttons included.
+              style={{ display: "flex", alignItems: "center", gap: space[2], fontSize: text, color: colors.fg, opacity: disabled ? 0.5 : 1 }}
+            >
               <span style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{file.name}</span>
               <span style={{ color: colors.muted, whiteSpace: "nowrap" }}>{formatSize(file.size)}</span>
               <RemoveButton label={`Remove ${file.name}`} disabled={disabled} onRemove={() => remove(i)} />

@@ -12,18 +12,20 @@ export default meta;
 
 type Story = StoryObj<typeof SketchScrollRow>;
 
+const TEMPLATES = ["Roadmap", "Sprint", "Retro", "Standup", "Kanban", "Backlog", "Launch", "Hiring", "Budget", "OKRs", "Research", "Handbook"];
+
 export const Default: Story = {
   render: () => (
     <div style={{ maxWidth: 360 }}>
       <SketchScrollRow>
-        {Array.from({ length: 12 }).map((_, i) => (
-          <div key={i} style={{ marginRight: space[3] }}>
+        {TEMPLATES.map((name) => (
+          <div key={name} style={{ marginRight: space[3] }}>
             {/* whiteSpace:nowrap keeps every card a single line so the row is a
                 uniform height — otherwise two-digit labels wrap and the taller
                 cards make the scroll region (and its focus halo) overhang the
                 shorter ones. */}
             <SketchCard style={{ width: 120, padding: space[6], textAlign: "center", whiteSpace: "nowrap" }}>
-              Card {i + 1}
+              {name}
             </SketchCard>
           </div>
         ))}
@@ -50,10 +52,10 @@ export const FullBleed: Story = {
         // any padded container out to the full viewport width.
         <div style={{ width: "100vw", position: "relative", left: "50%", marginLeft: "-50vw" }}>
           <SketchScrollRow fullBleed ref={ref} aria-label="Full-bleed carousel">
-            {Array.from({ length: 16 }).map((_, i) => (
-              <div key={i} style={{ marginRight: space[3], marginLeft: i === 0 ? 0 : undefined }}>
+            {[...TEMPLATES, "Q1 goals", "Q2 goals", "Q3 goals", "Q4 goals"].map((name, i) => (
+              <div key={name} style={{ marginRight: space[3], marginLeft: i === 0 ? 0 : undefined }}>
                 <SketchCard style={{ width: 160, padding: space[8], textAlign: "center", whiteSpace: "nowrap" }}>
-                  Slide {i + 1}
+                  {name}
                 </SketchCard>
               </div>
             ))}

@@ -11,11 +11,22 @@ export default meta;
 
 type Story = StoryObj<typeof SketchCardGrid>;
 
+const METRICS = [
+  ["Active users", "1,284"],
+  ["New sign-ups", "96"],
+  ["Open issues", "37"],
+  ["Avg. response", "2.4 h"],
+  ["Uptime", "99.9%"],
+  ["Storage used", "64 GB"],
+  ["API calls", "412k"],
+  ["Paid seats", "58"],
+];
+
 const cards = (n: number) =>
-  Array.from({ length: n }, (_, i) => (
-    <SketchCard key={i} style={{ padding: space[6] }}>
-      <div style={{ fontWeight: 700, marginBottom: space[2] }}>Metric {i + 1}</div>
-      <div style={{ fontSize: typography.size["3xl"] }}>{(i + 1) * 137}</div>
+  METRICS.slice(0, n).map(([label, value]) => (
+    <SketchCard key={label} block style={{ padding: space[6] }}>
+      <div style={{ fontWeight: 700, marginBottom: space[2] }}>{label}</div>
+      <div style={{ fontSize: typography.size["3xl"] }}>{value}</div>
     </SketchCard>
   ));
 

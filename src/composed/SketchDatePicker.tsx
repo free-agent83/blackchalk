@@ -83,7 +83,7 @@ const MONTHS = [
 ];
 const WIDTH = { sm: 252, md: 280, lg: 320 } as const;
 /** Padding of the panel round the calendar, standalone or in a field. */
-const PANEL_PADDING = space[2];
+const PANEL_PADDING = space[3];
 const EMPTY_RANGE: SketchDateRange = { from: null, to: null };
 
 type CellState = "none" | "edge" | "inside";

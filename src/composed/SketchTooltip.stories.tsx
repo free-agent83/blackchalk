@@ -14,8 +14,8 @@ type Story = StoryObj<typeof SketchTooltip>;
 export const Default: Story = {
   render: () => (
     <div style={{ padding: space[10] }}>
-      <SketchTooltip content="This saves your changes">
-        <SketchButton>Hover me</SketchButton>
+      <SketchTooltip content="Saves your changes">
+        <SketchButton>Save</SketchButton>
       </SketchTooltip>
     </div>
   ),
@@ -25,7 +25,7 @@ export const Default: Story = {
 export const Open: Story = {
   render: () => (
     <div style={{ padding: space[10] }}>
-      <SketchTooltip content="This saves your changes" open>
+      <SketchTooltip content="Saves your changes" open>
         <SketchButton>Save</SketchButton>
       </SketchTooltip>
     </div>
@@ -34,7 +34,7 @@ export const Open: Story = {
 
 export const Sides: Story = {
   render: () => (
-    <div style={{ padding: space[20], minHeight: 360, display: "grid", gridTemplateColumns: "repeat(2, max-content)", alignItems: "start", justifyItems: "start", gap: `${space[20]} 260px` }}>
+    <div style={{ padding: `${space[10]} ${space[6]}`, display: "grid", gridTemplateColumns: "repeat(2, max-content)", alignItems: "start", justifyItems: "start", gap: `${space[20]} 160px` }}>
       <SketchTooltip content="Above" side="top" open>
         <SketchButton>Top</SketchButton>
       </SketchTooltip>
@@ -55,8 +55,8 @@ export const Sides: Story = {
 export const AtTheEdge: Story = {
   render: () => (
     <div style={{ display: "flex", justifyContent: "flex-end", padding: space[2] }}>
-      <SketchTooltip content="This tooltip is wider than the room to its right" side="right" open>
-        <SketchButton>Edge</SketchButton>
+      <SketchTooltip content="Copy a link anyone in this workspace can open" side="right" open>
+        <SketchButton>Share</SketchButton>
       </SketchTooltip>
     </div>
   ),
@@ -67,11 +67,11 @@ export const LongTextInNarrowRoom: Story = {
   render: () => (
     <div style={{ display: "flex", justifyContent: "flex-end", padding: `${space[2]} ${space[2]} ${space[20]}` }}>
       <SketchTooltip
-        content="A longer explanation that needs several lines: it wraps inside the screen and never runs past either edge of it."
+        content="Exports every project in this workspace as CSV files. A large workspace can take a few minutes, and we email you a link when it is ready."
         side="bottom"
         open
       >
-        <SketchButton>Narrow</SketchButton>
+        <SketchButton>Export</SketchButton>
       </SketchTooltip>
     </div>
   ),

@@ -435,10 +435,20 @@ export type SketchCommandSeparatorProps = ComponentPropsWithoutRef<"div">;
 /** A drawn line between groups. Decorative, and gone while the list is being filtered. */
 /* @__PURE__ */
 export const SketchCommandSeparator = forwardRef<HTMLDivElement, SketchCommandSeparatorProps>(
-  function SketchCommandSeparator(props, ref) {
+  function SketchCommandSeparator({ style, ...props }, ref) {
     const command = useCommand("SketchCommandSeparator");
     if (command.query) return null;
-    return <DrawnRule ref={ref} {...props} role="presentation" aria-hidden="true" />;
+    // Even room above and below, as a menu's separator has, so the line sits between the
+    // groups and not on the last row.
+    return (
+      <DrawnRule
+        ref={ref}
+        {...props}
+        role="presentation"
+        aria-hidden="true"
+        style={{ margin: `${space[1.5]} 0 ${space[0.5]}`, ...style }}
+      />
+    );
   },
 );
 

@@ -15,8 +15,8 @@ export const Default: Story = {
   render: () => (
     <SketchPageContainer>
       <h1 style={{ marginTop: 0 }}>Settings</h1>
-      <SketchCard style={{ padding: space[6] }}>
-        Centred, max-width content with consistent page padding.
+      <SketchCard block style={{ padding: space[6] }}>
+        Workspace name, default language and the time zone used for reports.
       </SketchCard>
     </SketchPageContainer>
   ),
@@ -26,7 +26,7 @@ export const Narrow: Story = {
   render: () => (
     <SketchPageContainer maxWidth={560}>
       <h1 style={{ marginTop: 0 }}>Onboarding</h1>
-      <SketchCard style={{ padding: space[6] }}>A narrower reading width.</SketchCard>
+      <SketchCard block style={{ padding: space[6] }}>Three short steps and your workspace is ready.</SketchCard>
     </SketchPageContainer>
   ),
 };

@@ -414,11 +414,11 @@ export const SketchCombobox = forwardRef<HTMLInputElement, SketchComboboxProps>(
                   cursor: disabled ? "not-allowed" : "text",
                 }}
               />
-              {!disabled && (
-                <span aria-hidden="true" style={{ position: "relative", display: "inline-flex", flexShrink: 0, color: colors.muted }}>
-                  <SketchIcon name="chevron-down" size={14} />
-                </span>
-              )}
+              {/* Kept when disabled, as a disabled select and date field keep theirs: the field
+                  stays recognisable as a picker, only quieter. */}
+              <span aria-hidden="true" style={{ position: "relative", display: "inline-flex", flexShrink: 0, color: colors.muted }}>
+                <SketchIcon name="chevron-down" size={14} />
+              </span>
             </div>
           </TextFieldBox>
           {name &&

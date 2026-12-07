@@ -1,8 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { SketchDrawer, SketchDrawerTitle, SketchDrawerDescription, SketchDrawerClose } from "./SketchDrawer";
-import { SketchButton } from "../primitives";
-import { space } from "../tokens";
+import { SketchButton, SketchCheckbox, SketchInput, SketchLabel, SketchText } from "../primitives";
+import { SketchRadioGroup } from "./SketchRadioGroup";
+import { SketchFormField } from "./SketchFormField";
+import { SketchInputGroup, SketchInputGroupButton } from "./SketchInputGroup";
+import { space, typography } from "../tokens";
 
 const meta: Meta<typeof SketchDrawer> = {
   title: "Composed/SketchDrawer",
@@ -11,13 +14,37 @@ const meta: Meta<typeof SketchDrawer> = {
 export default meta;
 type Story = StoryObj<typeof SketchDrawer>;
 
-/** Realistic panel content: a short list of filters. */
+/** Realistic panel content: the filters for an issue list, with a footer to apply them. */
 const FilterList = () => (
-  <ul style={{ margin: 0, padding: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: space[2] }}>
-    <li>Status: open</li>
-    <li>Assigned to: me</li>
-    <li>Updated: last 7 days</li>
-  </ul>
+  <div style={{ display: "flex", flexDirection: "column", gap: space[6] }}>
+    <SketchFormField label="Status">
+      <SketchRadioGroup
+        name="status"
+        defaultValue="open"
+        options={[
+          { label: "Open", value: "open" },
+          { label: "Closed", value: "closed" },
+          { label: "Any", value: "any" },
+        ]}
+      />
+    </SketchFormField>
+    <div role="group" aria-labelledby="drawer-show" style={{ display: "flex", flexDirection: "column", gap: space[3] }}>
+      {/* The same heading style as the Status field's label above. */}
+      <span id="drawer-show" style={{ fontSize: typography.size.md, fontWeight: 600 }}>
+        Show
+      </span>
+      {["Assigned to me", "Updated in the last 7 days", "Has attachments"].map((text, i) => (
+        <SketchLabel key={text} style={{ display: "inline-flex", alignItems: "center", gap: space[2.5], cursor: "pointer" }}>
+          <SketchCheckbox defaultChecked={i < 2} />
+          {text}
+        </SketchLabel>
+      ))}
+    </div>
+    <div style={{ display: "flex", gap: space[3], justifyContent: "flex-end" }}>
+      <SketchButton>Reset</SketchButton>
+      <SketchButton variant="primary">Apply</SketchButton>
+    </div>
+  </div>
 );
 
 const Demo = ({ side }: { side?: "left" | "right" | "bottom" }) => {
@@ -48,7 +75,13 @@ export const OpenRight: Story = {
 export const OpenBottom: Story = {
   render: () => (
     <SketchDrawer defaultOpen side="bottom" size={280} title="Share">
-      <p style={{ marginTop: 0 }}>Anyone with the link can view this board. Copy the link to share it.</p>
+      <div style={{ display: "flex", flexDirection: "column", gap: space[4], maxWidth: 520 }}>
+        <SketchText variant="body" style={{ margin: 0 }}>Anyone with the link can view this board.</SketchText>
+        <SketchInputGroup>
+          <SketchInput aria-label="Share link" readOnly defaultValue="https://example.com/b/roadmap-q3" />
+          <SketchInputGroupButton>Copy link</SketchInputGroupButton>
+        </SketchInputGroup>
+      </div>
     </SketchDrawer>
   ),
 };

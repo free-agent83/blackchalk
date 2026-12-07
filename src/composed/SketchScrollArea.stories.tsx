@@ -10,7 +10,23 @@ const meta: Meta<typeof SketchScrollArea> = {
 export default meta;
 type Story = StoryObj<typeof SketchScrollArea>;
 
-const rows = Array.from({ length: 20 }, (_, i) => `Entry ${i + 1}: the nightly export finished`);
+const EVENTS = [
+  "Nightly export finished",
+  "Maya invited two teammates",
+  "Billing plan changed to Team",
+  "API key rotated",
+  "Backup completed",
+  "Webhook delivery retried",
+  "New project: Website refresh",
+  "Weekly report sent",
+  "Sam joined the workspace",
+  "Storage at 80% of the limit",
+];
+const rows = Array.from({ length: 20 }, (_, i) => {
+  const minutes = 9 * 60 + 5 + i * 17;
+  const time = `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+  return `${time}  ${EVENTS[i % EVENTS.length]}`;
+});
 
 export const Vertical: Story = {
   render: () => (
@@ -44,7 +60,7 @@ export const Both: Story = {
       <div style={{ width: 640 }}>
         {rows.map((row) => (
           <SketchText key={row} variant="body" style={{ whiteSpace: "nowrap" }}>
-            {row}, with every file checked against the one before
+            {row}, recorded by the audit log with the full request details
           </SketchText>
         ))}
       </div>

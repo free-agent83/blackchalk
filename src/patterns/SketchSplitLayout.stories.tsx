@@ -15,15 +15,15 @@ export const Default: Story = {
   render: () => (
     <SketchSplitLayout
       left={
-        <SketchCard style={{ padding: space[6] }}>
+        <SketchCard block style={{ padding: space[6] }}>
           <h3 style={{ marginTop: 0 }}>Edit</h3>
-          <SketchInput placeholder="Title" />
+          <SketchInput aria-label="Title" defaultValue="Spring launch" />
         </SketchCard>
       }
       right={
-        <SketchCard style={{ padding: space[6] }}>
+        <SketchCard block style={{ padding: space[6] }}>
           <h3 style={{ marginTop: 0 }}>Preview</h3>
-          <p>Live preview of the form on the left.</p>
+          <p style={{ marginBottom: 0 }}>Spring launch: the announcement as your readers will see it.</p>
         </SketchCard>
       }
     />
@@ -35,9 +35,9 @@ export const WeightedRatio: Story = {
     <SketchSplitLayout
       ratio={[2, 1]}
       left={
-        <SketchCard style={{ padding: space[6] }}>Wide content (2fr)</SketchCard>
+        <SketchCard block style={{ padding: space[6] }}>Release notes for version 4.2, with the full list of changes.</SketchCard>
       }
-      right={<SketchCard style={{ padding: space[6] }}>Sidebar (1fr)</SketchCard>}
+      right={<SketchCard block style={{ padding: space[6] }}>Contributors and links</SketchCard>}
     />
   ),
 };

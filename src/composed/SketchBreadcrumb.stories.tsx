@@ -18,7 +18,7 @@ export const Default: Story = {
         items={[
           { label: "Home", onClick: () => toast("Go to Home") },
           { label: "Projects", onClick: () => toast("Go to Projects") },
-          { label: "Blackchalk" },
+          { label: "Website redesign" },
         ]}
       />
     </>
@@ -28,7 +28,7 @@ export const Default: Story = {
 export const PlainLabels: Story = {
   render: () => (
     <SketchBreadcrumb
-      items={[{ label: "Docs" }, { label: "Components" }, { label: "Breadcrumb" }]}
+      items={[{ label: "Settings" }, { label: "Members" }, { label: "Roles" }]}
     />
   ),
 };
@@ -39,7 +39,7 @@ export const WithLinks: Story = {
       items={[
         { label: "Home", href: "#home" },
         { label: "Projects", href: "#projects" },
-        { label: "Blackchalk" },
+        { label: "Website redesign" },
       ]}
     />
   ),

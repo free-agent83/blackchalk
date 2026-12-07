@@ -11,23 +11,23 @@ export default meta;
 type Story = StoryObj<typeof SketchSortSelect>;
 
 const options = [
-  { value: "featured", label: "Featured" },
-  { value: "price-asc", label: "Price: Low to High" },
-  { value: "price-desc", label: "Price: High to Low" },
-  { value: "newest", label: "Newest" },
-  { value: "rating", label: "Top Rated" },
+  { value: "updated", label: "Last updated" },
+  { value: "created", label: "Date created" },
+  { value: "name", label: "Name (A to Z)" },
+  { value: "owner", label: "Owner" },
+  { value: "size", label: "Size" },
 ];
 
 export const Default: Story = {
   args: {
     options,
-    selected: "featured",
+    selected: "updated",
   },
 };
 
 export const Interactive: Story = {
   render: () => {
-    const [selected, setSelected] = useState("featured");
+    const [selected, setSelected] = useState("updated");
     return (
       <SketchSortSelect
         options={options}

@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { SketchModal, SketchModalTitle, SketchModalDescription, SketchModalClose } from "./SketchModal";
-import { SketchButton } from "../primitives";
+import { SketchButton, SketchInput } from "../primitives";
+import { SketchFormField } from "./SketchFormField";
 import { space } from "../tokens";
 
 const meta: Meta<typeof SketchModal> = {
@@ -18,13 +19,13 @@ export const Default: Story = {
       const [open, setOpen] = useState(true);
       return (
         <div>
-          <SketchButton onClick={() => setOpen(true)}>Open modal</SketchButton>
+          <SketchButton onClick={() => setOpen(true)}>Archive project</SketchButton>
           <SketchModal open={open} onClose={() => setOpen(false)} title="Archive project?">
             <p style={{ marginTop: 0 }}>This archives the project and hides it from everyone on the team.</p>
             <div style={{ display: "flex", gap: space[2], justifyContent: "flex-end" }}>
               <SketchButton onClick={() => setOpen(false)}>Cancel</SketchButton>
               <SketchButton variant="primary" onClick={() => setOpen(false)}>
-                Confirm
+                Archive
               </SketchButton>
             </div>
           </SketchModal>
@@ -45,11 +46,17 @@ export const NoScrollLock: Story = {
       const [open, setOpen] = useState(true);
       return (
         <div>
-          <SketchButton onClick={() => setOpen(true)}>Open modal</SketchButton>
+          <SketchButton onClick={() => setOpen(true)}>Rename workspace</SketchButton>
           <SketchModal open={open} onClose={() => setOpen(false)} lockScroll={false} title="Rename workspace">
             <p style={{ marginTop: 0 }}>The new name shows in the sidebar and in invite emails.</p>
-            <div style={{ display: "flex", justifyContent: "flex-end" }}>
-              <SketchButton onClick={() => setOpen(false)}>Close</SketchButton>
+            <SketchFormField label="Workspace name">
+              <SketchInput defaultValue="Product team" />
+            </SketchFormField>
+            <div style={{ display: "flex", gap: space[2], justifyContent: "flex-end", marginTop: space[6] }}>
+              <SketchButton onClick={() => setOpen(false)}>Cancel</SketchButton>
+              <SketchButton variant="primary" onClick={() => setOpen(false)}>
+                Save
+              </SketchButton>
             </div>
           </SketchModal>
         </div>
@@ -65,7 +72,7 @@ export const NoTitle: Story = {
       const [open, setOpen] = useState(true);
       return (
         <div>
-          <SketchButton onClick={() => setOpen(true)}>Open modal</SketchButton>
+          <SketchButton onClick={() => setOpen(true)}>Save changes</SketchButton>
           <SketchModal open={open} onClose={() => setOpen(false)}>
             <p style={{ margin: 0 }}>Your changes were saved. You can close this window.</p>
             <div style={{ display: "flex", justifyContent: "flex-end", marginTop: space[4] }}>
@@ -87,7 +94,10 @@ export const WithParts: Story = {
     <SketchModal defaultOpen>
       <SketchModalTitle>Invite a teammate</SketchModalTitle>
       <SketchModalDescription>They will get an email with a link to join this workspace.</SketchModalDescription>
-      <div style={{ display: "flex", gap: space[2], justifyContent: "flex-end" }}>
+      <SketchFormField label="Email address">
+        <SketchInput type="email" placeholder="name@example.com" />
+      </SketchFormField>
+      <div style={{ display: "flex", gap: space[2], justifyContent: "flex-end", marginTop: space[6] }}>
         <SketchModalClose>
           <SketchButton>Cancel</SketchButton>
         </SketchModalClose>
@@ -102,8 +112,8 @@ export const WithParts: Story = {
 /** Uncontrolled: it opens from its own `trigger`, and focus returns to it on close. */
 export const WithTrigger: Story = {
   render: () => (
-    <SketchModal trigger={<SketchButton>Open modal</SketchButton>} title="Opened from a trigger">
-      <p style={{ marginTop: 0 }}>Press Escape or the close button, and focus goes back to the trigger.</p>
+    <SketchModal trigger={<SketchButton>View shortcuts</SketchButton>} title="Keyboard shortcuts">
+      <p style={{ marginTop: 0 }}>Press ? anywhere to open this list, and Escape to close it.</p>
     </SketchModal>
   ),
 };

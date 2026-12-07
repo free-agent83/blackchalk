@@ -32,7 +32,7 @@ export const WithFiles: Story = {
           accept=".pdf,.csv,image/*"
           maxSize={5 * 1024 * 1024}
           hint="PDF, CSV or images, up to 5 MB each"
-          defaultFiles={[sample("invoice-march.pdf", 183500), sample("a-very-long-export-name-from-the-billing-page.csv", 912)]}
+          defaultFiles={[sample("invoice-march.pdf", 183500), sample("customer-usage-export-2026-11-30-all-workspaces.csv", 48_912)]}
         />
       </SketchFormField>
     </div>
@@ -55,7 +55,9 @@ export const InvalidAndDisabled: Story = {
       <SketchFormField label="Receipt" error="Add a receipt to continue">
         <SketchFileUpload />
       </SketchFormField>
-      <SketchFileUpload disabled defaultFiles={[sample("locked.pdf", 2048)]} />
+      <SketchFormField label="Signed agreement" description="Locked once the agreement is approved.">
+        <SketchFileUpload disabled defaultFiles={[sample("agreement-signed.pdf", 184_320)]} />
+      </SketchFormField>
     </div>
   ),
 };

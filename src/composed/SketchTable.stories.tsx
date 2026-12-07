@@ -33,9 +33,9 @@ const columns = [
 
 const data = [
   { name: "Ada Lovelace", role: "Engineer", status: "Active" },
-  { name: "Alan Turing", role: "Researcher", status: "Active" },
-  { name: "Grace Hopper", role: "Admiral", status: "Away" },
-  { name: "Katherine Johnson", role: "Mathematician", status: "Active" },
+  { name: "Alan Turing", role: "Designer", status: "Active" },
+  { name: "Grace Hopper", role: "Product manager", status: "Away" },
+  { name: "Katherine Johnson", role: "Support", status: "Active" },
 ];
 
 export const Default: Story = {

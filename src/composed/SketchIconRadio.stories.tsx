@@ -12,11 +12,12 @@ export default meta;
 
 type Story = StoryObj<typeof SketchIconRadio>;
 
-const layouts = [
-  { icon: <SketchIcon name="grid" size={22} />, label: "Grid", value: "grid" },
-  { icon: <SketchIcon name="list" size={22} />, label: "List", value: "list" },
-  { icon: <SketchIcon name="layout" size={22} />, label: "Cards", value: "cards" },
+const layoutsAt = (px: number) => [
+  { icon: <SketchIcon name="grid" size={px} />, label: "Grid", value: "grid" },
+  { icon: <SketchIcon name="list" size={px} />, label: "List", value: "list" },
+  { icon: <SketchIcon name="layout" size={px} />, label: "Cards", value: "cards" },
 ];
+const layouts = layoutsAt(22);
 
 // A single, standalone tile. Tab to focus, Space to choose.
 export const Single: Story = {
@@ -53,14 +54,14 @@ export const GridLayout: Story = {
   render: () => (
     <div style={{ width: 360 }}>
       <SketchIconRadioGroup
-        aria-label="Size"
+        aria-label="Instance size"
         grid
-        defaultValue="xs"
+        defaultValue="1"
         options={[
-          { label: "Small", value: "xs" },
-          { label: "Medium", value: "s" },
-          { label: "Large", value: "m" },
-          { label: "Huge", value: "l" },
+          { label: "1 vCPU", value: "1" },
+          { label: "2 vCPU", value: "2" },
+          { label: "4 vCPU", value: "4" },
+          { label: "8 vCPU", value: "8" },
         ]}
       />
     </div>
@@ -72,9 +73,9 @@ const col = { display: "flex", flexDirection: "column", gap: space[4] } as const
 export const Sizes: Story = {
   render: () => (
     <div style={col}>
-      <SketchIconRadioGroup size="sm" aria-label="Small" defaultValue="grid" options={layouts} />
-      <SketchIconRadioGroup size="md" aria-label="Medium" defaultValue="grid" options={layouts} />
-      <SketchIconRadioGroup size="lg" aria-label="Large" defaultValue="grid" options={layouts} />
+      <SketchIconRadioGroup size="sm" aria-label="Small" defaultValue="grid" options={layoutsAt(18)} />
+      <SketchIconRadioGroup size="md" aria-label="Medium" defaultValue="grid" options={layoutsAt(22)} />
+      <SketchIconRadioGroup size="lg" aria-label="Large" defaultValue="grid" options={layoutsAt(26)} />
     </div>
   ),
 };

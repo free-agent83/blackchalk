@@ -40,16 +40,16 @@ function Example({ openOnMount }: { openOnMount?: boolean }) {
       <SketchContextMenu modal={!openOnMount}>
         <SketchContextMenuTrigger ref={area}>
           <div style={{ width: 280 }}>
-            <SketchOutline style={{ display: "block", padding: space[8], textAlign: "center" }}>Right-click this file</SketchOutline>
+            <SketchOutline style={{ display: "block", padding: space[8], textAlign: "center" }}>Shared files · 24 items</SketchOutline>
           </div>
         </SketchContextMenuTrigger>
-        <SketchContextMenuContent aria-label="File actions">
-          <SketchContextMenuLabel>File</SketchContextMenuLabel>
+        <SketchContextMenuContent aria-label="Folder actions">
+          <SketchContextMenuLabel>Folder</SketchContextMenuLabel>
           <SketchContextMenuItem shortcut="⌘C">Copy</SketchContextMenuItem>
           <SketchContextMenuItem disabled>Paste</SketchContextMenuItem>
           <SketchContextMenuSeparator />
           <SketchContextMenuCheckboxItem checked={hidden} onCheckedChange={setHidden}>
-            Hidden
+            Show hidden files
           </SketchContextMenuCheckboxItem>
           <SketchContextMenuRadioGroup value={view} onValueChange={setView} aria-label="View">
             <SketchContextMenuRadioItem value="grid">Grid</SketchContextMenuRadioItem>

@@ -11,12 +11,12 @@ export default meta;
 type Story = StoryObj<typeof SketchCombobox>;
 
 const options = [
-  { label: "Apple", value: "apple" },
-  { label: "Apricot", value: "apricot" },
-  { label: "Banana", value: "banana" },
-  { label: "Blackberry", value: "blackberry" },
-  { label: "Cherry", value: "cherry", disabled: true },
-  { label: "Grapefruit", value: "grapefruit" },
+  { label: "Bug", value: "bug" },
+  { label: "Design", value: "design" },
+  { label: "Docs", value: "docs" },
+  { label: "Feature", value: "feature" },
+  { label: "Legacy", value: "legacy", disabled: true },
+  { label: "Research", value: "research" },
 ];
 
 const col = { display: "flex", flexDirection: "column", gap: space[4], width: 300 } as const;
@@ -26,7 +26,7 @@ export const Default: Story = {
     const [v, setV] = useState("");
     return (
       <div style={{ width: 280 }}>
-        <SketchCombobox options={options} value={v} onValueChange={setV} placeholder="Search fruit…" aria-label="Fruit" />
+        <SketchCombobox options={options} value={v} onValueChange={setV} placeholder="Search labels…" aria-label="Label" />
       </div>
     );
   },
@@ -34,10 +34,10 @@ export const Default: Story = {
 
 export const Multiple: Story = {
   render: () => {
-    const [v, setV] = useState(["apple", "banana"]);
+    const [v, setV] = useState(["bug", "docs"]);
     return (
       <div style={{ width: 320 }}>
-        <SketchCombobox multiple options={options} value={v} onValueChange={setV} placeholder="Add fruit…" aria-label="Fruit" />
+        <SketchCombobox multiple options={options} value={v} onValueChange={setV} placeholder="Add labels…" aria-label="Label" />
       </div>
     );
   },
@@ -46,7 +46,7 @@ export const Multiple: Story = {
 export const Disabled: Story = {
   render: () => (
     <div style={{ width: 280 }}>
-      <SketchCombobox options={options} defaultValue="apple" disabled aria-label="Fruit" />
+      <SketchCombobox options={options} defaultValue="bug" disabled aria-label="Label" />
     </div>
   ),
 };
@@ -54,9 +54,9 @@ export const Disabled: Story = {
 export const Sizes: Story = {
   render: () => (
     <div style={col}>
-      <SketchCombobox size="sm" options={options} defaultValue="apple" aria-label="Small" />
-      <SketchCombobox size="md" options={options} defaultValue="apple" aria-label="Medium" />
-      <SketchCombobox size="lg" options={options} defaultValue="apple" aria-label="Large" />
+      <SketchCombobox size="sm" options={options} defaultValue="bug" aria-label="Small" />
+      <SketchCombobox size="md" options={options} defaultValue="bug" aria-label="Medium" />
+      <SketchCombobox size="lg" options={options} defaultValue="bug" aria-label="Large" />
     </div>
   ),
 };
@@ -64,8 +64,8 @@ export const Sizes: Story = {
 export const Invalid: Story = {
   render: () => (
     <div style={col}>
-      <SketchCombobox invalid options={options} aria-label="Fruit" />
-      <SketchCombobox invalid multiple options={options} defaultValue={["apple"]} aria-label="Fruits" />
+      <SketchCombobox invalid options={options} aria-label="Label" />
+      <SketchCombobox invalid multiple options={options} defaultValue={["bug"]} aria-label="Labels" />
     </div>
   ),
 };
@@ -73,8 +73,8 @@ export const Invalid: Story = {
 export const Compact: Story = {
   render: () => (
     <div data-density="compact" style={col}>
-      <SketchCombobox options={options} defaultValue="apple" aria-label="Fruit" />
-      <SketchCombobox multiple options={options} defaultValue={["apple", "banana"]} aria-label="Fruits" />
+      <SketchCombobox options={options} defaultValue="bug" aria-label="Label" />
+      <SketchCombobox multiple options={options} defaultValue={["bug", "docs"]} aria-label="Labels" />
     </div>
   ),
 };
@@ -83,7 +83,7 @@ export const Compact: Story = {
 export const Open: Story = {
   render: () => (
     <div style={{ width: 300, minHeight: 300 }}>
-      <SketchCombobox multiple defaultOpen options={options} defaultValue={["banana"]} aria-label="Fruit" />
+      <SketchCombobox multiple defaultOpen options={options} defaultValue={["docs"]} aria-label="Label" />
     </div>
   ),
 };
@@ -93,7 +93,7 @@ export const AtTheEdge: Story = {
   parameters: { layout: "fullscreen" },
   render: () => (
     <div style={{ position: "fixed", right: space[2], bottom: space[2], width: 220 }}>
-      <SketchCombobox defaultOpen options={options} aria-label="Fruit" />
+      <SketchCombobox defaultOpen options={options} aria-label="Label" />
     </div>
   ),
 };
@@ -101,7 +101,7 @@ export const AtTheEdge: Story = {
 export const NoMatches: Story = {
   render: () => (
     <div style={{ width: 280, minHeight: 140 }}>
-      <SketchCombobox defaultOpen options={[]} emptyText="Nothing to pick" aria-label="Fruit" />
+      <SketchCombobox defaultOpen options={[]} emptyText="No labels yet" aria-label="Label" />
     </div>
   ),
 };
