@@ -63,6 +63,26 @@ export interface SketchPopoverContentProps extends Omit<ComponentPropsWithoutRef
   padding?: string;
 }
 
+/** Focus the first thing inside on open, like Radix, but with the caret at the end of a text field instead of its text selected. */
+function focusFirst(e: Event) {
+  e.preventDefault();
+  const panel = e.currentTarget as HTMLElement | null;
+  const first = panel?.querySelector<HTMLElement>('input:not([disabled]):not([type="hidden"]), textarea:not([disabled]), select:not([disabled]), button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])');
+  if (!first) {
+    panel?.focus();
+    return;
+  }
+  first.focus();
+  if (first instanceof HTMLTextAreaElement || (first instanceof HTMLInputElement && /^(text|search|url|tel|email|password|number)?$/.test(first.type))) {
+    try {
+      const end = first.value.length;
+      first.setSelectionRange(end, end);
+    } catch {
+      /* number and email inputs have no selection */
+    }
+  }
+}
+
 /* @__PURE__ */
 export const SketchPopoverContent = forwardRef<HTMLDivElement, SketchPopoverContentProps>(function SketchPopoverContent(
   { side = "bottom", align = "center", sideOffset = 12, container, padding = space[4], children, ...rest },
@@ -72,7 +92,7 @@ export const SketchPopoverContent = forwardRef<HTMLDivElement, SketchPopoverCont
   return (
     <Popover.Portal container={target as HTMLElement | null}>
       <PortalThemeScope>
-        <Popover.Content asChild side={side} align={align} sideOffset={sideOffset} collisionPadding={8}>
+        <Popover.Content asChild side={side} align={align} sideOffset={sideOffset} collisionPadding={8} onOpenAutoFocus={focusFirst}>
           <SketchFloatingPanel ref={ref} padding={padding} {...rest}>
             {children}
           </SketchFloatingPanel>

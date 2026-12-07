@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { useState } from "react";
 import { SketchSidebar } from "./SketchSidebar";
 
 const meta: Meta<typeof SketchSidebar> = {
@@ -10,33 +11,42 @@ export default meta;
 type Story = StoryObj<typeof SketchSidebar>;
 
 const items = [
-  { icon: "home" as const, label: "Dashboard", active: true, onClick: () => {} },
-  { icon: "search" as const, label: "Explore", onClick: () => {} },
-  { icon: "user" as const, label: "Profile", onClick: () => {} },
-  { icon: "settings" as const, label: "Settings", onClick: () => {} },
+  { icon: "home" as const, label: "Dashboard", value: "dashboard" },
+  { icon: "search" as const, label: "Explore", value: "explore" },
+  { icon: "user" as const, label: "Profile", value: "profile" },
+  { icon: "settings" as const, label: "Settings", value: "settings" },
 ];
 
+/** Controlled: the active marker follows the clicks. */
 export const Default: Story = {
-  render: () => (
-    <div style={{ height: 320, display: "flex" }}>
-      <SketchSidebar items={items} />
-    </div>
-  ),
+  render: () => {
+    const [value, setValue] = useState("dashboard");
+    return (
+      <div style={{ height: 320, display: "flex" }}>
+        <SketchSidebar items={items} value={value} onValueChange={setValue} />
+      </div>
+    );
+  },
 };
 
 export const WideNoIcons: Story = {
-  render: () => (
-    <div style={{ height: 320, display: "flex" }}>
-      <SketchSidebar
-        width={280}
-        items={[
-          { label: "Overview", active: true, onClick: () => {} },
-          { label: "Activity", onClick: () => {} },
-          { label: "Reports", onClick: () => {} },
-        ]}
-      />
-    </div>
-  ),
+  render: () => {
+    const [value, setValue] = useState("overview");
+    return (
+      <div style={{ height: 320, display: "flex" }}>
+        <SketchSidebar
+          width={280}
+          value={value}
+          onValueChange={setValue}
+          items={[
+            { label: "Overview", value: "overview" },
+            { label: "Activity", value: "activity" },
+            { label: "Reports", value: "reports" },
+          ]}
+        />
+      </div>
+    );
+  },
 };
 
 const nav = [

@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { SketchDatePicker, type SketchDateRange } from "./SketchDatePicker";
 import { SketchDateField, SketchDateRangeField } from "./SketchDateField";
+import { SketchText } from "../primitives/SketchText";
 import { space } from "../tokens";
 
 const meta: Meta<typeof SketchDatePicker> = {
@@ -24,7 +25,13 @@ export const Default: Story = {
 export const Range: Story = {
   render: () => {
     const [value, setValue] = useState<SketchDateRange>({ from: d(11, 8), to: d(11, 14) });
-    return <SketchDatePicker mode="range" value={value} onValueChange={setValue} />;
+    const fmt = (date: Date | null | undefined) => (date ? date.toLocaleDateString("en", { month: "short", day: "numeric" }) : "…");
+    return (
+      <div style={{ display: "flex", flexDirection: "column", gap: space[3], alignItems: "flex-start" }}>
+        <SketchDatePicker mode="range" value={value} onValueChange={setValue} />
+        <SketchText variant="label">{`Selected: ${fmt(value?.from)} to ${fmt(value?.to)}`}</SketchText>
+      </div>
+    );
   },
 };
 

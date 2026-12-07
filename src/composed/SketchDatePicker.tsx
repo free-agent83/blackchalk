@@ -111,9 +111,12 @@ function DayCell({
   onKeyDown: (e: KeyboardEvent<HTMLButtonElement>) => void;
   cellRef: (el: HTMLButtonElement | null) => void;
 }) {
+  // A plain day shows the same ghost wash as a menu item while the pointer is on it.
+  const [hover, setHover] = useState(false);
+  const wash = state === "none" && hover && !blocked;
   const { boxRef, svgProps } = useSketchBox<HTMLButtonElement>(
     (rc, { w, h }) =>
-      state !== "none" &&
+      (state !== "none" || wash) &&
       rc.rectangle(2, 2, w - 4, h - 4, {
         roughness: state === "edge" ? roughness.interactive : roughness.loose,
         fill: state === "edge" ? fills.light : fills.ghost,
@@ -121,7 +124,7 @@ function DayCell({
         stroke: state === "edge" ? colors.fg : "none",
         strokeWidth: strokes.surface,
       }),
-    [state],
+    [state, wash],
   );
   const setRef = useMemo(() => mergeRefs(boxRef, cellRef), [boxRef, cellRef]);
   return (
@@ -138,6 +141,8 @@ function DayCell({
       className="sketch-interactive sketch-kb-focus"
       onClick={() => !blocked && onPick(date)}
       onKeyDown={onKeyDown}
+      onPointerEnter={() => setHover(true)}
+      onPointerLeave={() => setHover(false)}
       style={{
         position: "relative",
         width: "100%",

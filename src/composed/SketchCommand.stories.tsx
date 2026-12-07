@@ -13,6 +13,7 @@ import {
 } from "./SketchCommand";
 import { SketchButton } from "../primitives/SketchButton";
 import { SketchIcon } from "../primitives/SketchIcon";
+import { SketchToaster, toast } from "../feedback";
 
 const meta: Meta<typeof SketchCommand> = {
   title: "Composed/SketchCommand",
@@ -22,17 +23,23 @@ export default meta;
 
 type Story = StoryObj<typeof SketchCommand>;
 
-const Parts = () => (
+/** Picking an option runs it (a toast stands in for the action) and clears the search. */
+const Parts = ({ query, onQueryChange }: { query?: string; onQueryChange?: (q: string) => void }) => {
+  const run = (name: string) => () => {
+    toast(name);
+    onQueryChange?.("");
+  };
+  return (
   <>
-    <SketchCommandInput placeholder="Type a command…" />
+    <SketchCommandInput placeholder="Type a command…" {...(query !== undefined ? { value: query, onValueChange: onQueryChange } : {})} />
     <SketchCommandList>
       <SketchCommandEmpty>No results.</SketchCommandEmpty>
       <SketchCommandGroup heading="Project">
-        <SketchCommandItem shortcut="⌘N" keywords={["create", "add"]}>
+        <SketchCommandItem shortcut="⌘N" keywords={["create", "add"]} onSelect={run("New project created")}>
           <SketchIcon name="plus" size={22} />
           New project
         </SketchCommandItem>
-        <SketchCommandItem shortcut="⌘O">
+        <SketchCommandItem shortcut="⌘O" onSelect={run("Opening project")}>
           <SketchIcon name="folder-open" size={22} />
           Open project
         </SketchCommandItem>
@@ -43,24 +50,31 @@ const Parts = () => (
       </SketchCommandGroup>
       <SketchCommandSeparator />
       <SketchCommandGroup heading="Account">
-        <SketchCommandItem keywords={["preferences"]}>
+        <SketchCommandItem keywords={["preferences"]} onSelect={run("Opening settings")}>
           <SketchIcon name="settings" size={22} />
           Settings
         </SketchCommandItem>
-        <SketchCommandItem keywords={["sign out"]}>
+        <SketchCommandItem keywords={["sign out"]} onSelect={run("Logged out")}>
           <SketchIcon name="logout" size={22} />
           Log out
         </SketchCommandItem>
       </SketchCommandGroup>
     </SketchCommandList>
   </>
-);
+  );
+};
 
-const Inline = ({ size }: { size?: SketchCommandSize }) => (
-  <SketchCommand size={size} label={size ? `Commands, ${size}` : "Commands"} style={{ width: 360 }}>
-    <Parts />
-  </SketchCommand>
-);
+const Inline = ({ size }: { size?: SketchCommandSize }) => {
+  const [query, setQuery] = useState("");
+  return (
+    <>
+      <SketchToaster />
+      <SketchCommand size={size} label={size ? `Commands, ${size}` : "Commands"} style={{ width: 360 }}>
+        <Parts query={query} onQueryChange={setQuery} />
+      </SketchCommand>
+    </>
+  );
+};
 
 export const Default: Story = { render: () => <Inline /> };
 export const Small: Story = { render: () => <Inline size="sm" /> };
@@ -95,6 +109,7 @@ export const Dialog: Story = {
       }, []);
       return (
         <>
+          <SketchToaster />
           <SketchButton onClick={() => setOpen(true)}>Open commands (⌘K)</SketchButton>
           <SketchCommandDialog open={open} onOpenChange={setOpen}>
             <Parts />

@@ -10,12 +10,15 @@ import {
   forwardRef,
   useId,
   type ComponentPropsWithoutRef,
+  type FocusEvent,
   type KeyboardEvent,
+  type PointerEvent,
   type ReactNode,
 } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { motion } from "motion/react";
 import { SketchTab, SketchDivider } from "../primitives";
-import { sketchPanelSpring } from "../animations";
+import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
+import { useKeyboardFocus } from "../_focus/useKeyboardFocus";
 import { space } from "../tokens";
 import { useControllable } from "../_util/useControllable";
 import { warnOnce } from "../_util/warnOnce";
@@ -48,6 +51,43 @@ export interface SketchTabsProps extends Omit<ComponentPropsWithoutRef<"div">, "
   /** @deprecated Use `onValueChange`. */
   onChange?: (index: number) => void;
 }
+
+/** A tab panel: focusable, and shows the drawn halo (not an outline) when keyboard focus lands on it. */
+const TabPanel = forwardRef<HTMLDivElement, ComponentPropsWithoutRef<"div">>(function TabPanel(
+  { style, children, onFocus, onBlur, onKeyDown, onPointerDown, ...rest },
+  ref,
+) {
+  const { keyboardFocus, focusBind, revealFocus } = useKeyboardFocus();
+  // Focus on something inside the panel is that thing's to show.
+  const own = (e: { target: EventTarget; currentTarget: EventTarget }) => e.target === e.currentTarget;
+  return (
+    <div
+      ref={ref}
+      tabIndex={0}
+      {...rest}
+      onFocus={(e: FocusEvent<HTMLDivElement>) => {
+        if (own(e)) focusBind.onFocus();
+        onFocus?.(e);
+      }}
+      onBlur={(e: FocusEvent<HTMLDivElement>) => {
+        if (own(e)) focusBind.onBlur();
+        onBlur?.(e);
+      }}
+      onKeyDown={(e: KeyboardEvent<HTMLDivElement>) => {
+        if (own(e)) revealFocus();
+        onKeyDown?.(e);
+      }}
+      onPointerDown={(e: PointerEvent<HTMLDivElement>) => {
+        focusBind.onPointerDown();
+        onPointerDown?.(e);
+      }}
+      style={{ position: "relative", outline: "none", ...style }}
+    >
+      <SketchFocusHalo overhang={4} visible={keyboardFocus} />
+      {children}
+    </div>
+  );
+});
 
 const valueOf = (tab: SketchTabItem, i: number) => tab.value ?? String(i);
 
@@ -118,27 +158,19 @@ export const SketchTabs = forwardRef<HTMLDivElement, SketchTabsProps>(function S
                 </SketchTab>
               ))}
             </SketchTabsList>
-            <div
+            <TabPanel
               role="tabpanel"
               id={current !== undefined ? tabDomId(baseId, "panel", current) : undefined}
               aria-labelledby={current !== undefined ? tabDomId(baseId, "tab", current) : undefined}
               data-state="active"
               data-orientation={orientation}
-              tabIndex={0}
-              style={{ padding: vertical ? `${space[1.5]} 0 ${space[4]} ${space[2]}` : `${space[4]} 0`, overflow: "hidden", outline: "none", flex: vertical ? 1 : undefined, minWidth: 0 }}
+              style={{ padding: vertical ? `${space[1.5]} 0 ${space[4]} ${space[2]}` : `${space[4]} 0`, flex: vertical ? 1 : undefined, minWidth: 0 }}
             >
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.div
-                  key={current}
-                  initial={{ opacity: 0, y: 8, scale: 0.99 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: -6, scale: 0.995 }}
-                  transition={sketchPanelSpring}
-                >
-                  {tabs.find((t, i) => valueOf(t, i) === current)?.content}
-                </motion.div>
-              </AnimatePresence>
-            </div>
+              {/* The new panel shows at once: no exit, only a quick fade-in. */}
+              <motion.div key={current} initial={{ opacity: 0.35 }} animate={{ opacity: 1 }} transition={{ duration: 0.12 }}>
+                {tabs.find((t, i) => valueOf(t, i) === current)?.content}
+              </motion.div>
+            </TabPanel>
           </>
         ) : (
           children
@@ -216,7 +248,7 @@ export const SketchTabsContent = forwardRef<HTMLDivElement, SketchTabsContentPro
   const active = ctx?.value === value;
   if (!active && !keepMounted) return null;
   return (
-    <div
+    <TabPanel
       ref={ref}
       role="tabpanel"
       id={ctx ? tabDomId(ctx.baseId, "panel", value) : undefined}
@@ -224,12 +256,11 @@ export const SketchTabsContent = forwardRef<HTMLDivElement, SketchTabsContentPro
       data-state={active ? "active" : "inactive"}
       data-orientation={ctx?.orientation ?? "horizontal"}
       hidden={!active}
-      tabIndex={0}
       className={className}
       {...rest}
-      style={{ padding: ctx?.orientation === "vertical" ? `${space[1.5]} 0 ${space[4]} ${space[2]}` : `${space[4]} 0`, outline: "none", flex: ctx?.orientation === "vertical" ? 1 : undefined, minWidth: 0, ...style }}
+      style={{ padding: ctx?.orientation === "vertical" ? `${space[1.5]} 0 ${space[4]} ${space[2]}` : `${space[4]} 0`, flex: ctx?.orientation === "vertical" ? 1 : undefined, minWidth: 0, ...style }}
     >
       {children}
-    </div>
+    </TabPanel>
   );
 });
