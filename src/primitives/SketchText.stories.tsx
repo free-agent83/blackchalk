@@ -18,21 +18,6 @@ export default meta;
 
 type Story = StoryObj<typeof SketchText>;
 
-export const Body: Story = {
-  args: { variant: "body", children: "Sketch the screen first, so the team argues about the idea, not the pixels." },
-};
-
-const SAMPLES: [SketchTextVariant, string][] = [
-  ["label", "For product teams"],
-  ["display", "Plan the product in sketches"],
-  ["title", "One board, the whole flow"],
-  ["heading", "This week"],
-  ["lead", "Draw the flow, share the link, and collect comments before anyone opens a design tool."],
-  ["body", "Every comment is pinned to the part of the sketch it is about, so feedback stays in context."],
-  ["caption", "Free for three boards, then £29 a month."],
-  ["note", "the button stays pinned once the hero scrolls away"],
-];
-
 /** Every style, in the order a page usually uses them. */
 export const AllStyles: Story = {
   render: () => (
@@ -50,6 +35,21 @@ export const AllStyles: Story = {
     </div>
   ),
 };
+
+export const Body: Story = {
+  args: { variant: "body", children: "Sketch the screen first, so the team argues about the idea, not the pixels." },
+};
+
+const SAMPLES: [SketchTextVariant, string][] = [
+  ["label", "For product teams"],
+  ["display", "Plan the product in sketches"],
+  ["title", "One board, the whole flow"],
+  ["heading", "This week"],
+  ["lead", "Draw the flow, share the link, and collect comments before anyone opens a design tool."],
+  ["body", "Every comment is pinned to the part of the sketch it is about, so feedback stays in context."],
+  ["caption", "Free for three boards, then £29 a month."],
+  ["note", "the button stays pinned once the hero scrolls away"],
+];
 
 /**
  * A hero, built by hand from the styles: the case the type scale's display steps exist for.

@@ -15,6 +15,16 @@ export default meta;
 
 type Story = StoryObj<typeof SketchShape>;
 
+export const AllShapes: Story = {
+  render: () => (
+    <div style={{ display: "flex", gap: space[6], alignItems: "flex-end" }}>
+      <SketchShape shape="circle" size={48} />
+      <SketchShape shape="triangle" size={48} />
+      <SketchShape shape="rectangle" size={48} />
+    </div>
+  ),
+};
+
 export const Circle: Story = {
   args: { shape: "circle", size: 48 },
 };
@@ -25,16 +35,6 @@ export const Triangle: Story = {
 
 export const Rectangle: Story = {
   args: { shape: "rectangle", size: 48 },
-};
-
-export const AllShapes: Story = {
-  render: () => (
-    <div style={{ display: "flex", gap: space[6], alignItems: "flex-end" }}>
-      <SketchShape shape="circle" size={48} />
-      <SketchShape shape="triangle" size={48} />
-      <SketchShape shape="rectangle" size={48} />
-    </div>
-  ),
 };
 
 /**

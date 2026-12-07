@@ -8,16 +8,6 @@ const meta: Meta<typeof SketchSkeleton> = {
 export default meta;
 type Story = StoryObj<typeof SketchSkeleton>;
 
-export const Line: Story = {
-  render: () => <SketchSkeleton width={240} />,
-};
-export const Paragraph: Story = {
-  render: () => <SketchSkeleton lines={4} width={320} />,
-};
-export const Block: Story = {
-  render: () => <SketchSkeleton width={200} height={120} />,
-};
-
 export const Shapes: Story = {
   render: () => (
     <div style={{ display: "flex", gap: 16, alignItems: "flex-start", width: 420 }}>
@@ -28,4 +18,14 @@ export const Shapes: Story = {
       </div>
     </div>
   ),
+};
+
+export const Line: Story = {
+  render: () => <SketchSkeleton width={240} />,
+};
+export const Paragraph: Story = {
+  render: () => <SketchSkeleton lines={4} width={320} />,
+};
+export const Block: Story = {
+  render: () => <SketchSkeleton width={200} height={120} />,
 };

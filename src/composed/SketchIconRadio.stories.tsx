@@ -19,6 +19,10 @@ const layoutsAt = (px: number) => [
 ];
 const layouts = layoutsAt(22);
 
+export const Group: Story = {
+  render: () => <SketchIconRadioGroup aria-label="Layout" name="layout" defaultValue="grid" options={layouts} />,
+};
+
 // A single, standalone tile. Tab to focus, Space to choose.
 export const Single: Story = {
   render: () => (
@@ -44,10 +48,6 @@ export const Pair: Story = {
       />
     );
   },
-};
-
-export const Group: Story = {
-  render: () => <SketchIconRadioGroup aria-label="Layout" name="layout" defaultValue="grid" options={layouts} />,
 };
 
 export const GridLayout: Story = {

@@ -142,28 +142,44 @@ function Cell({ mod, name }: { mod: Record<string, any>; name: string }) {
   );
 }
 
+// The page's own labels are chrome, not the library: plain system type, so they never read as a
+// component. Each names the component, its group and the story shown, and links to that story.
+const CHROME_FONT = 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif';
+const CHROME_ROW: React.CSSProperties = { display: "flex", alignItems: "baseline", gap: 10, marginBottom: 8, fontFamily: CHROME_FONT, lineHeight: 1.3 };
+const CHROME_MUTED: React.CSSProperties = { fontSize: 12, opacity: 0.6 };
+const CHROME_LINK: React.CSSProperties = { marginLeft: "auto", fontSize: 12, color: "inherit", opacity: 0.8, textUnderlineOffset: 3 };
+
+// The words of an export name, as Storybook shows it ("ShowMore" → "Show More").
+const storyLabel = (name: string) =>
+  name.replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/([A-Z])([A-Z][a-z])/g, "$1 $2").replace(/([a-zA-Z])([0-9])/g, "$1 $2");
+// Storybook's story id: the title and the story name, lowercased with dashes ("Composed/SketchTabs" + "ShowMore" → "composed-sketchtabs--show-more").
+const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+const storyId = (title: string, name: string) => slug(title) + "--" + slug(storyLabel(name));
+
 function Gallery() {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
       {MODULES.map((mod, mi) => {
         const meta = mod.default;
         const title = meta?.title ?? \`Module \${mi}\`;
-        // The file's first story (Storybook records the source order; a module's own keys are
-        // alphabetical), skipping full-screen ones: they pin themselves to the viewport and
-        // would land on the card's title.
+        // The file's first story: by Storybook convention a file's primary story, so each file
+        // puts its most representative story first. Storybook records the source order (a
+        // module's own keys are alphabetical). Full-screen stories are skipped: they pin
+        // themselves to the viewport.
         const order: string[] = mod.__namedExportsOrder ?? Object.keys(mod).filter((k) => k !== "default" && !k.startsWith("__"));
         const stories = order.filter((k) => mod[k] && mod[k].parameters?.layout !== "fullscreen");
         return (
           <div key={mi}>
-            <div style={{ fontSize: 18, fontWeight: 700, opacity: 0.85, marginBottom: 10 }}>{title.split("/").pop()}<span style={{ fontSize: 13, fontWeight: 400, opacity: 0.6, marginLeft: 8 }}>{title.split("/").slice(0, -1).join(" / ")}</span></div>
-            <div>
-              {stories.slice(0, 1).map((name) => (
-                <div key={name} style={{ width: "100%" }}>
-                  <div style={{ fontSize: 13, opacity: 0.6, marginBottom: 6 }}>{name.replace(/([a-z])([A-Z])/g, "$1 $2")}</div>
-                  <Boundary label={\`\${title}/\${name}\`}><Cell mod={mod} name={name} /></Boundary>
+            {stories.slice(0, 1).map((name) => (
+              <div key={name}>
+                <div style={CHROME_ROW}>
+                  <span style={{ fontWeight: 600, fontSize: 14 }}>{title.split("/").pop()}</span>
+                  <span style={CHROME_MUTED}>{title.split("/").slice(0, -1).join(" / ")} · {storyLabel(name)}</span>
+                  <a href={"/?path=/story/" + storyId(title, name)} target="_top" style={CHROME_LINK}>Open in Storybook →</a>
                 </div>
-              ))}
-            </div>
+                <Boundary label={title + "/" + name}><Cell mod={mod} name={name} /></Boundary>
+              </div>
+            ))}
           </div>
         );
       })}
