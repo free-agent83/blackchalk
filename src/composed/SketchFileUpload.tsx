@@ -228,7 +228,7 @@ export const SketchFileUpload = forwardRef<HTMLButtonElement, SketchFileUploadPr
         roughness: roughness.surface,
         fill: dragging ? fills.faint : fills.ghost,
         fillStyle: "solid",
-        stroke: disabled ? colors.border : colors.fg,
+        stroke: colors.fg,
         strokeWidth: invalid ? INVALID_STROKE : dragging ? strokes.interactive : strokes.surface,
         ...(invalid ? { strokeLineDash: INVALID_DASH } : {}),
       }),

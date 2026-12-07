@@ -20,7 +20,7 @@ export interface SketchSearchInputProps extends Omit<ComponentPropsWithoutRef<"i
   onValueChange?: (value: string) => void;
 }
 
-const ICON = { sm: 12, md: 14, lg: 16 } as const;
+const ICON = { sm: 16, md: 18, lg: 22 } as const;
 
 /* @__PURE__ */
 export const SketchSearchInput = forwardRef<HTMLInputElement, SketchSearchInputProps>(function SketchSearchInput(

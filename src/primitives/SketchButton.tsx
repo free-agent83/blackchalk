@@ -91,7 +91,7 @@ export const SketchButton = forwardRef<HTMLElement, SketchButtonProps>(function 
           ? null
           : box({
               fill: "none",
-              stroke: variant === "secondary" && disabled ? colors.border : colors.fg,
+              stroke: colors.fg,
               // Secondary is the default button: a heavier line, so it reads as a firm ink
               // border in light and dark.
               strokeWidth: variant === "secondary" ? strokes.bold : strokes.interactive,

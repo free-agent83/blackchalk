@@ -225,6 +225,13 @@ label:hover > .sketch-toggle-track.sketch-interactive {
   cursor: text;
 }
 
+/* Placeholders in the muted ink, at full strength: the browser's default grey is fainter still. */
+.sketch-field input::placeholder,
+.sketch-field textarea::placeholder {
+  color: var(--sketch-muted);
+  opacity: 1;
+}
+
 /* A tab's label reserves its bold width: a hidden bold copy of the text sizes the box, so the
  * active tab turning bold shifts nothing. */
 .sketch-tab-label[data-text]::after {
