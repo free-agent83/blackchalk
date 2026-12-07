@@ -146,6 +146,10 @@ A change is done when all of the above pass; CI runs them on every push.
   attributes. `SketchButton` is the worked example.
 - A new component needs a story, a row in `CATALOG.md`, a head comment, a behaviour test
   (`*.test.tsx`) and a clean a11y scan.
+- Only real components are hand-drawn. A story's chrome (captions naming a size or state,
+  section headings, frames that show a stage, the light and dark panels) is plain: Inter, straight
+  quiet lines, theme colours. Use the parts in `src/_stories/chrome.tsx`, never `SketchText`, a drawn
+  outline or the hand font, so nothing in a story is mistaken for the library.
 - A story file's first story is the component's primary one (Storybook's convention: the docs page
   and the all-components page show it). Put the fullest typical use first, with single states and
   edge cases after it, and keep it closed: nothing modal open on load.

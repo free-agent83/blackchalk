@@ -28,7 +28,8 @@ function walk(dir, out = []) {
   for (const name of readdirSync(dir)) {
     const p = join(dir, name);
     if (statSync(p).isDirectory()) {
-      if (name === "_sweep" || name === "_responsive") continue;
+      // Story harnesses and story chrome: plain by rule (AGENTS.md), not components.
+      if (name === "_sweep" || name === "_responsive" || name === "_stories") continue;
       walk(p, out);
     } else if (/\.tsx?$/.test(name) && !/\.(stories|test)\.tsx?$/.test(name) && !name.endsWith(".d.ts")) {
       out.push(p);

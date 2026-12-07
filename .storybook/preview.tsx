@@ -3,6 +3,11 @@ import type { Preview, Decorator } from "@storybook/react-vite";
 import "../src/styles/sketch.css";
 // Opt into the bundled default face (Caveat) so stories show the intended look.
 import "../src/styles/fonts.css";
+// Inter for story chrome (labels, frames, headings): see src/_stories/chrome.tsx. A dev
+// dependency, bundled into Storybook only; never part of the package.
+import "@fontsource/inter/400.css";
+import "@fontsource/inter/500.css";
+import "@fontsource/inter/600.css";
 
 const withSketchPaper: Decorator = (Story, ctx) => {
   const dark = ctx.globals.theme === "dark";
