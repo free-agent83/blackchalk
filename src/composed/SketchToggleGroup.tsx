@@ -13,9 +13,8 @@
  * Not for switching panels of content (SketchTabs), a form choice that needs to be submitted
  * (SketchRadioGroup or SketchIconRadioGroup) or a single on/off setting (SketchToggle).
  */
-import { createContext, forwardRef, useContext, useMemo, type ComponentPropsWithoutRef } from "react";
+import { createContext, forwardRef, useContext, useMemo, useRef, type ComponentPropsWithoutRef } from "react";
 import { ToggleGroup } from "../_behaviour";
-import { BoxDivider } from "../_forms/BoxDivider";
 import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
 import { useSketchBox, mergeRefs } from "../_rough/useSketchBox";
 import { useControllable } from "../_util/useControllable";
@@ -80,16 +79,35 @@ export const SketchToggleGroup = forwardRef<HTMLDivElement, SketchToggleGroupPro
     defaultValue ?? (type === "multiple" ? [] : ""),
     onValueChange,
   );
+  const nodeRef = useRef<HTMLDivElement | null>(null);
   const { boxRef, svgProps } = useSketchBox<HTMLDivElement>(
-    (rc, { w, h }) =>
-      rc.rectangle(2, 2, w - 4, h - 4, {
-        roughness: roughness.interactive,
-        stroke: disabled ? colors.border : colors.fg,
-        strokeWidth: strokes.interactive,
-      }),
-    [disabled],
+    (rc, { w, h }) => {
+      const out: SVGElement[] = [
+        rc.rectangle(2, 2, w - 4, h - 4, {
+          roughness: roughness.interactive,
+          stroke: disabled ? colors.muted : colors.fg,
+          strokeWidth: strokes.interactive,
+        }),
+      ];
+      // The dividers are the group's own: one drawn line at each seam, running the full height
+      // from line to line. A seam beside the chosen item is left out, so it never doubles up
+      // with that item's fill.
+      const items = Array.from(nodeRef.current?.querySelectorAll<HTMLElement>("button") ?? []);
+      items.forEach((item, i) => {
+        if (i === 0 || item.dataset.state === "on" || items[i - 1].dataset.state === "on") return;
+        out.push(
+          rc.line(item.offsetLeft, 2, item.offsetLeft, h - 2, {
+            roughness: roughness.line,
+            stroke: disabled ? colors.muted : colors.fg,
+            strokeWidth: strokes.surface,
+          }),
+        );
+      });
+      return out;
+    },
+    [disabled, JSON.stringify(value)],
   );
-  const setRef = useMemo(() => mergeRefs(boxRef, ref), [boxRef, ref]);
+  const setRef = useMemo(() => mergeRefs(boxRef, ref, nodeRef), [boxRef, ref]);
 
   const shared = {
     ...rest,
@@ -175,7 +193,7 @@ const Segment = /* @__PURE__ */ forwardRef<HTMLButtonElement, SegmentProps>(func
       on
         ? rc.rectangle(3, 3, w - 6, h - 6, {
             roughness: roughness.interactive,
-            fill: disabled ? fills.light : fills.strong,
+            fill: disabled ? fills.mid : fills.strong,
             fillStyle: "solid",
             stroke: "none",
           })
@@ -204,9 +222,6 @@ const Segment = /* @__PURE__ */ forwardRef<HTMLButtonElement, SegmentProps>(func
         ...style,
       }}
     >
-      <span className="sketch-segment-divider" aria-hidden="true">
-        <BoxDivider edge="left" />
-      </span>
       <svg {...svgProps} />
       {/* Far enough out to clear the group's own line. */}
       {!disabled && <SketchFocusHalo overhang={6} />}
@@ -216,7 +231,7 @@ const Segment = /* @__PURE__ */ forwardRef<HTMLButtonElement, SegmentProps>(func
           display: "inline-flex",
           alignItems: "center",
           gap: space[2],
-          opacity: disabled ? 0.45 : 1,
+          opacity: disabled ? 0.6 : 1,
         }}
       >
         {children}

@@ -50,7 +50,7 @@ export interface SketchTooltipProps extends Omit<ComponentPropsWithoutRef<"div">
   side?: "top" | "right" | "bottom" | "left";
   /** Alignment against the trigger. Default "center". */
   align?: "start" | "center" | "end";
-  /** Gap between trigger and tooltip, in px. Default 8. */
+  /** Gap between trigger and tooltip, in px. Default 12, clear of the drawn outlines on both. */
   sideOffset?: number;
   /** Hover delay in ms. Default 400, or the provider's. */
   delayDuration?: number;
@@ -108,7 +108,7 @@ export const SketchTooltip = forwardRef<HTMLDivElement, SketchTooltipProps>(func
     children,
     side = "top",
     align = "center",
-    sideOffset = 8,
+    sideOffset = 12,
     delayDuration,
     open,
     defaultOpen,

@@ -75,17 +75,36 @@ const CORNER = 18;
 function DrawerSurface({ side, children }: { side: SketchDrawerSide; children: ReactNode }) {
   const { boxRef, svgProps } = useSketchBox<HTMLDivElement>(
     (rc, { w, h }) => {
-      const line = { roughness: roughness.surface, stroke: colors.fg, strokeWidth: strokes.interactive, fill: "none", disableMultiStroke: true };
+      // Two passes and the surface wobble, like every other drawn surface: no straight edges.
+      const line = { roughness: roughness.surface, stroke: colors.fg, strokeWidth: strokes.interactive, fill: "none" };
       if (side === "bottom") {
+        // Top corners are short jointed strokes, not a smooth curve: each corner is a quarter turn
+        // in three segments, so the sheet reads as hand-drawn like every other surface.
         const r = CORNER;
-        const top = `M 2 ${h + BLEED} L 2 ${r + 2} Q 2 2 ${r + 2} 2 L ${w - r - 2} 2 Q ${w - 2} 2 ${w - 2} ${r + 2} L ${w - 2} ${h + BLEED}`;
-        return [rc.path(`${top} Z`, fillUnder(colors.bg, 0)), rc.path(top, line)];
+        const corner = (cx: number, cy: number, from: number) =>
+          [0, 1, 2, 3].map((i) => {
+            const t = from + (Math.PI / 2) * (i / 3);
+            return [cx + r * Math.cos(t), cy + r * Math.sin(t)] as [number, number];
+          });
+        const pts: [number, number][] = [
+          [2, h + BLEED],
+          ...corner(2 + r, 2 + r, Math.PI),
+          ...corner(w - 2 - r, 2 + r, Math.PI * 1.5),
+          [w - 2, h + BLEED],
+        ];
+        return [rc.polygon(pts, fillUnder(colors.bg, roughness.surface)), rc.linearPath(pts, line)];
       }
       const edge = side === "left" ? w - 2 : 2;
+      const stops = Math.max(1, Math.round(h / 80));
       const far = side === "left" ? -BLEED : w + BLEED;
       return [
         rc.path(`M ${far} ${-BLEED} L ${edge} ${-BLEED} L ${edge} ${h + BLEED} L ${far} ${h + BLEED} Z`, fillUnder(colors.bg, 0)),
-        rc.line(edge, 0, edge, h, line),
+        // One long stroke with a gentle drift down the edge, so a tall line wanders like a
+        // hand-drawn one instead of running dead straight.
+        rc.curve(
+          Array.from({ length: stops + 1 }, (_, i) => [edge + (i % 2 ? 1.5 : -1.5) * (i === 0 || i === stops ? 0 : 1), (h * i) / stops] as [number, number]),
+          line,
+        ),
       ];
     },
     [side],
@@ -93,7 +112,7 @@ function DrawerSurface({ side, children }: { side: SketchDrawerSide; children: R
   return (
     <div
       ref={boxRef}
-      style={{ position: "relative", width: "100%", height: "100%", boxSizing: "border-box", color: colors.fg, fontFamily: typography.fontFamily }}
+      style={{ position: "relative", width: "100%", height: "100%", boxSizing: "border-box", color: colors.fg, fontFamily: typography.fontFamily, fontSize: typography.size.md }}
     >
       <svg {...svgProps} />
       <div

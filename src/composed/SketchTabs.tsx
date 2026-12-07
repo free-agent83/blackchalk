@@ -107,7 +107,7 @@ export const SketchTabs = forwardRef<HTMLDivElement, SketchTabsProps>(function S
         data-orientation={orientation}
         className={className}
         {...rest}
-        style={{ fontFamily: "inherit", display: vertical ? "flex" : undefined, alignItems: vertical ? "flex-start" : undefined, gap: vertical ? space[4] : undefined, ...style }}
+        style={{ fontFamily: "inherit", display: vertical ? "flex" : undefined, alignItems: vertical ? "flex-start" : undefined, gap: vertical ? space[8] : undefined, ...style }}
       >
         {tabs ? (
           <>
@@ -118,7 +118,6 @@ export const SketchTabs = forwardRef<HTMLDivElement, SketchTabsProps>(function S
                 </SketchTab>
               ))}
             </SketchTabsList>
-            {!vertical && <SketchDivider />}
             <div
               role="tabpanel"
               id={current !== undefined ? tabDomId(baseId, "panel", current) : undefined}
@@ -126,7 +125,7 @@ export const SketchTabs = forwardRef<HTMLDivElement, SketchTabsProps>(function S
               data-state="active"
               data-orientation={orientation}
               tabIndex={0}
-              style={{ padding: vertical ? `${space[1.5]} 0 ${space[4]}` : `${space[4]} 0`, overflow: "hidden", outline: "none", flex: vertical ? 1 : undefined, minWidth: 0 }}
+              style={{ padding: vertical ? `${space[1.5]} 0 ${space[4]} ${space[2]}` : `${space[4]} 0`, overflow: "hidden", outline: "none", flex: vertical ? 1 : undefined, minWidth: 0 }}
             >
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div
@@ -163,6 +162,7 @@ export const SketchTabsList = forwardRef<HTMLDivElement, SketchTabsListProps>(fu
   return (
     // overflow-x:auto forces overflow-y to clip, so the strip is padded to give the keyboard-focus
     // halo room on all sides (8px sideways = SketchTab's halo overhangX).
+    <>
     <div
       style={{
         overflowX: vertical ? undefined : "auto",
@@ -193,6 +193,9 @@ export const SketchTabsList = forwardRef<HTMLDivElement, SketchTabsListProps>(fu
         {children}
       </div>
     </div>
+    {/* The strip's own underside, so the data form and the parts form read the same. */}
+    {!vertical && <SketchDivider />}
+    </>
   );
 });
 
@@ -224,7 +227,7 @@ export const SketchTabsContent = forwardRef<HTMLDivElement, SketchTabsContentPro
       tabIndex={0}
       className={className}
       {...rest}
-      style={{ padding: ctx?.orientation === "vertical" ? `${space[1.5]} 0 ${space[4]}` : `${space[4]} 0`, outline: "none", flex: ctx?.orientation === "vertical" ? 1 : undefined, minWidth: 0, ...style }}
+      style={{ padding: ctx?.orientation === "vertical" ? `${space[1.5]} 0 ${space[4]} ${space[2]}` : `${space[4]} 0`, outline: "none", flex: ctx?.orientation === "vertical" ? 1 : undefined, minWidth: 0, ...style }}
     >
       {children}
     </div>

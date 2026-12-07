@@ -69,14 +69,17 @@ export const SketchScrollArea = forwardRef<HTMLDivElement, SketchScrollAreaProps
         position: "relative",
         display: "flex",
         flexDirection: "column",
-        // A gutter for each scrollbar, so content is clipped before it and never runs under it.
-        paddingRight: vertical && dir !== "rtl" ? space[4] : undefined,
-        paddingLeft: vertical && dir === "rtl" ? space[4] : undefined,
-        paddingBottom: horizontal ? space[4] : undefined,
+        // Inside the drawn frame, with a gutter for each scrollbar, so content is clipped before
+        // the bar and never runs under it.
+        paddingTop: space[2],
+        paddingRight: vertical && dir !== "rtl" ? `calc(${space[2]} + ${BAR + BAR_INSET}px)` : space[2],
+        paddingLeft: vertical && dir === "rtl" ? `calc(${space[2]} + ${BAR + BAR_INSET}px)` : space[2],
+        paddingBottom: horizontal ? `calc(${space[2]} + ${BAR + BAR_INSET}px)` : space[2],
         boxSizing: "border-box",
         ...style,
       }}
     >
+      <FrameDrawing />
       <SketchFocusHalo overhang={4} visible={keyboardFocus} />
       <ScrollArea.Viewport
         {...rest}
@@ -113,22 +116,47 @@ export const SketchScrollArea = forwardRef<HTMLDivElement, SketchScrollAreaProps
         {/* A block when only scrolling down, so text wraps; as wide as its content otherwise. */}
         <ScrollArea.Content style={{ padding: space[2], ...(horizontal ? {} : { display: "block" }) }}>{children}</ScrollArea.Content>
       </ScrollArea.Viewport>
-      {vertical && <Scrollbar orientation="vertical" />}
-      {horizontal && <Scrollbar orientation="horizontal" />}
-      {orientation === "both" && <ScrollArea.Corner />}
+      {vertical && <Scrollbar orientation="vertical" both={orientation === "both"} rtl={dir === "rtl"} />}
+      {horizontal && <Scrollbar orientation="horizontal" both={orientation === "both"} rtl={dir === "rtl"} />}
     </ScrollArea.Root>
   );
 });
 
-function Scrollbar({ orientation }: { orientation: "vertical" | "horizontal" }) {
+/** Width of a scrollbar's own gutter, in px. */
+const BAR = 16;
+/** How far the bar sits in from the frame line, so it is never on it. */
+const BAR_INSET = 6;
+/** Where the bar's ends stop short of the frame's corners. */
+const BAR_END = 10;
+
+/** The frame: one drawn outline round the viewport and both gutters. */
+function FrameDrawing() {
+  const { boxRef, svgProps } = useSketchBox<HTMLSpanElement>(
+    (rc, { w, h }) =>
+      drawnRect(rc, w, h, { line: { stroke: colors.fg, strokeWidth: strokes.surface, roughness: roughness.surface } }),
+    [],
+  );
+  return (
+    <span ref={boxRef} aria-hidden="true" style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
+      <svg {...svgProps} />
+    </span>
+  );
+}
+
+function Scrollbar({ orientation, both, rtl }: { orientation: "vertical" | "horizontal"; both: boolean; rtl: boolean }) {
   const vertical = orientation === "vertical";
+  // The bars sit in their own gutter inside the frame; with both, each stops short of the other.
+  const placement = vertical
+    ? { top: BAR_END, bottom: BAR_END + (both ? BAR : 0), ...(rtl ? { left: BAR_INSET, right: "auto" } : { right: BAR_INSET }) }
+    : { left: rtl && both ? BAR_END + BAR : BAR_END, right: rtl ? BAR_END : BAR_END + (both ? BAR : 0), bottom: BAR_INSET };
   return (
     <ScrollArea.Scrollbar
       orientation={orientation}
       style={{
         display: "flex",
         flexDirection: vertical ? "row" : "column",
-        [vertical ? "width" : "height"]: 16,
+        [vertical ? "width" : "height"]: BAR,
+        ...placement,
         touchAction: "none",
         userSelect: "none",
       }}

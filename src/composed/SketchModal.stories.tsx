@@ -68,6 +68,11 @@ export const NoTitle: Story = {
           <SketchButton onClick={() => setOpen(true)}>Open modal</SketchButton>
           <SketchModal open={open} onClose={() => setOpen(false)}>
             <p style={{ margin: 0 }}>Your changes were saved. You can close this window.</p>
+            <div style={{ display: "flex", justifyContent: "flex-end", marginTop: space[4] }}>
+              <SketchModalClose>
+                <SketchButton variant="primary">Done</SketchButton>
+              </SketchModalClose>
+            </div>
           </SketchModal>
         </div>
       );

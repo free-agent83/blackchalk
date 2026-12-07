@@ -7,9 +7,10 @@
  * Forwards its ref to the root element and passes native props through.
  * Not for a pick of one value among many words, use SketchRadioGroup.
  */
-import { forwardRef, useEffect, useMemo, useState, type ComponentPropsWithoutRef, type KeyboardEvent, type MouseEvent } from "react";
+import { forwardRef, useEffect, useId, useMemo, useState, type ComponentPropsWithoutRef, type KeyboardEvent, type MouseEvent } from "react";
 import { mergeRefs, useSketchBox } from "../_rough/useSketchBox";
 import { colors, fills, strokes, roughness } from "../tokens";
+import { fillUnder } from "../_rough/drawnSurface";
 import { useKeyboardFocus } from "../_focus/useKeyboardFocus";
 import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
 import { warnOnce } from "../_util/warnOnce";
@@ -65,24 +66,45 @@ export const SketchRating = forwardRef<HTMLSpanElement, SketchRatingProps>(funct
   const totalWidth = size * 5 + GAP * 4;
   const height = size + 4;
 
+  const clipBase = useId().replace(/:/g, "");
+
   const { boxRef, svgProps } = useSketchBox<HTMLSpanElement>(
     (rc) => {
       const outerR = size / 2;
       const innerR = outerR * 0.4;
       const cy = size / 2 + 2;
-      return Array.from({ length: 5 }, (_, i) => {
-        const isFilled = i < Math.floor(shown);
-        const isPartial = !isFilled && i < shown;
-        return rc.polygon(starPoints(outerR + i * (size + GAP), cy, outerR, innerR), {
-          stroke: colors.fg,
-          strokeWidth: strokes.interactive,
-          roughness: roughness.surface,
-          fill: isFilled ? fills.strong : isPartial ? fills.mid : "none",
-          fillStyle: "solid",
-        });
-      });
+      const NS = "http://www.w3.org/2000/svg";
+      const out: SVGElement[] = [];
+      for (let i = 0; i < 5; i++) {
+        const pts = starPoints(outerR + i * (size + GAP), cy, outerR, innerR);
+        // Full star: a strong fill. Partial: the same fill, cut off at the fraction. Empty: line only.
+        const fraction = Math.min(1, Math.max(0, shown - i));
+        if (fraction > 0) {
+          const wash = rc.polygon(pts, fillUnder(fills.strong, roughness.surface));
+          if (fraction >= 1) out.push(wash);
+          else {
+            const left = i * (size + GAP);
+            const clip = document.createElementNS(NS, "clipPath");
+            clip.setAttribute("id", `${clipBase}-${i}`);
+            const rect = document.createElementNS(NS, "rect");
+            rect.setAttribute("x", String(left - 2));
+            rect.setAttribute("y", "0");
+            rect.setAttribute("width", String(2 + size * fraction));
+            rect.setAttribute("height", String(size + 4));
+            clip.appendChild(rect);
+            const g = document.createElementNS(NS, "g");
+            g.setAttribute("clip-path", `url(#${clipBase}-${i})`);
+            g.appendChild(wash);
+            out.push(clip, g);
+          }
+        }
+        out.push(
+          rc.polygon(pts, { stroke: colors.fg, strokeWidth: strokes.interactive, roughness: roughness.surface, fill: "none" }),
+        );
+      }
+      return out;
     },
-    [shown, size],
+    [shown, size, clipBase],
   );
   const setRef = useMemo(() => mergeRefs(boxRef, ref), [boxRef, ref]);
 

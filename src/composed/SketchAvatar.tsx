@@ -67,11 +67,12 @@ export const SketchAvatar = forwardRef<HTMLSpanElement, SketchAvatarProps>(funct
   const { boxRef, svgProps } = useSketchBox<HTMLSpanElement>(
     (rc, { w, h }) => [
       backed && rc.circle(w / 2, h / 2, Math.min(w, h) - 4, fillUnder(colors.bg, roughness.interactive)),
+      rc.circle(w / 2, h / 2, Math.min(w, h) - 4, fillUnder(fills.faint, roughness.interactive)),
+      // A clear ink line, like the other controls, not the faint border colour.
       rc.circle(w / 2, h / 2, Math.min(w, h) - 4, {
-        stroke: colors.border,
+        stroke: colors.fg,
         strokeWidth: strokes.surface,
-        fill: fills.faint,
-        fillStyle: "solid",
+        fill: "none",
         roughness: roughness.interactive,
       }),
     ],

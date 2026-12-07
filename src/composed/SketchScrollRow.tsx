@@ -1,6 +1,6 @@
 /**
- * A horizontally scrollable strip with fade and chevron edge cues (or `fullBleed` for a raw
- * both-edge spill). The scroll area is one keyboard stop: arrows, Page Up/Down, Home and End
+ * A horizontally scrollable strip with a paging chevron in a gutter on each side (or `fullBleed`
+ * for a raw both-edge spill). The scroll area is one keyboard stop: arrows, Page Up/Down, Home and End
  * scroll it. The ref, native props (`id`, `aria-*`, `onScroll`, `onKeyDown`…) and `data-*`
  * reach that scroll area; `className` and `style` go on the outer wrapper that carries the cues.
  * Not for paging through items one at a time.
@@ -29,23 +29,19 @@ export interface SketchScrollRowProps extends ComponentPropsWithoutRef<"div"> {
   /**
    * Full-bleed carousel mode. Renders content edge-to-edge with items spilling off
    * BOTH edges (leading peek = more ahead, trailing peek = where you scrolled from)
-   * instead of the contained fade-to-bg edge masks — the raw spill IS the
+   * instead of the contained paging buttons — the raw spill IS the
    * affordance, and it doesn't assume the row sits on the page background. The
    * component never forces side padding in either mode; breaking the row out to the
    * viewport width (negative margins / `100vw`) stays the consumer's job. Default
-   * `false` (contained mode with the fade + chevron edge cues).
+   * `false` (contained mode, with a paging chevron in a gutter at each end).
    */
   fullBleed?: boolean;
   /** @deprecated Use `ref`. */
   scrollRef?: MutableRefObject<HTMLDivElement | null> | RefCallback<HTMLDivElement | null>;
 }
 
-/** A mask that fades the row's content to nothing under a paging button on each side that has one. */
-const edgeMask = (left: boolean, right: boolean) =>
-  `linear-gradient(to right, ${left ? "transparent 24px, #000 76px" : "#000 0"}, ${right ? "#000 calc(100% - 76px), transparent calc(100% - 24px)" : "#000 100%"})`;
-
 /** The paging button at an edge: a drawn round backing in paper colour, so the arrow never overprints a label. */
-function EdgeButton({ label, icon, onClick }: { label: string; icon: "chevron-left" | "chevron-right"; onClick: () => void }) {
+function EdgeButton({ label, icon, hidden, onClick }: { label: string; icon: "chevron-left" | "chevron-right"; hidden: boolean; onClick: () => void }) {
   const { boxRef, svgProps } = useSketchBox<HTMLButtonElement>(
     (rc, { w, h }) =>
       rc.circle(w / 2, h / 2, Math.min(w, h) - 4, {
@@ -64,10 +60,11 @@ function EdgeButton({ label, icon, onClick }: { label: string; icon: "chevron-le
       type="button"
       tabIndex={-1}
       aria-label={label}
+      aria-hidden={hidden || undefined}
       onClick={onClick}
       style={{
         position: "relative",
-        pointerEvents: "auto",
+        visibility: hidden ? "hidden" : undefined,
         cursor: "pointer",
         display: "flex",
         alignItems: "center",
@@ -140,6 +137,9 @@ export const SketchScrollRow = forwardRef<HTMLDivElement, SketchScrollRowProps>(
     };
   }, [children, checkOverflow]);
 
+  // Contained mode shows the paging buttons once there is something to page to.
+  const showEdges = !fullBleed && (canScrollLeft || canScrollRight);
+
   const handleClick = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
     onClick?.(e);
     const container = scrollRef.current;
@@ -208,8 +208,15 @@ export const SketchScrollRow = forwardRef<HTMLDivElement, SketchScrollRowProps>(
     // `.sketch-kb-focus` reveals the hand-drawn halo on this wrapper via
     // `:has(:focus-visible)` when the (focusable) scroll container is keyboard-
     // focused — the wrapper doesn't clip, so the halo can overhang the row.
-    <div className={["sketch-kb-focus", className].filter(Boolean).join(" ")} data-orientation="horizontal" style={{ position: "relative", ...style }}>
+    <div
+      className={["sketch-kb-focus", className].filter(Boolean).join(" ")}
+      data-orientation="horizontal"
+      style={{ position: "relative", display: "flex", alignItems: "center", gap: space[1], ...style }}
+    >
       <SketchFocusHalo overhang={4} />
+      {/* Paging buttons live in their own gutters beside the row, never over a card. The gutters
+          appear once the row overflows, and the button for a side with nothing more is hidden. */}
+      {showEdges && <EdgeButton label="Scroll left" icon="chevron-left" hidden={!canScrollLeft} onClick={() => pageBy(-1)} />}
       <div
         ref={setRef}
         onClick={handleClick}
@@ -231,13 +238,8 @@ export const SketchScrollRow = forwardRef<HTMLDivElement, SketchScrollRowProps>(
           msOverflowStyle: "none",
           paddingBottom: space[1.5],
           outline: "none",
-          // Content fades out under each paging button instead of running beneath its arrow.
-          ...(fullBleed || (!canScrollLeft && !canScrollRight)
-            ? {}
-            : {
-                WebkitMaskImage: edgeMask(!fullBleed && canScrollLeft, !fullBleed && canScrollRight),
-                maskImage: edgeMask(!fullBleed && canScrollLeft, !fullBleed && canScrollRight),
-              }),
+          flex: "1 1 0",
+          minWidth: 0,
         } as React.CSSProperties}
       >
         <div style={{ display: "flex", flexWrap: "nowrap", width: "max-content" }}>
@@ -245,50 +247,7 @@ export const SketchScrollRow = forwardRef<HTMLDivElement, SketchScrollRowProps>(
         </div>
       </div>
 
-      {/* Contained-mode edge cues: a fade-to-bg mask + chevron on each scrollable
-          side. Suppressed in full-bleed mode, where the raw both-edge spill is the
-          affordance and there may be no page-bg to fade into. */}
-      {!fullBleed && canScrollLeft && (
-        <div
-          style={{
-            position: "absolute",
-            left: 0,
-            top: 0,
-            bottom: 0,
-            width: 64,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "flex-start",
-            paddingLeft: space[1],
-            pointerEvents: "none",
-            zIndex: 2,
-          }}
-        >
-          {/* Pages the row. Out of the tab order: the focused row already pages with the keys. */}
-<EdgeButton label="Scroll left" icon="chevron-left" onClick={() => pageBy(-1)} />
-        </div>
-      )}
-
-      {!fullBleed && canScrollRight && (
-        <div
-          style={{
-            position: "absolute",
-            right: 0,
-            top: 0,
-            bottom: 0,
-            width: 64,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "flex-end",
-            paddingRight: space[1],
-            pointerEvents: "none",
-            zIndex: 2,
-          }}
-        >
-          {/* Pages the row. Out of the tab order: the focused row already pages with the keys. */}
-<EdgeButton label="Scroll right" icon="chevron-right" onClick={() => pageBy(1)} />
-        </div>
-      )}
+      {showEdges && <EdgeButton label="Scroll right" icon="chevron-right" hidden={!canScrollRight} onClick={() => pageBy(1)} />}
     </div>
   );
 });

@@ -24,7 +24,7 @@ const Sidebar = () => (
 );
 
 const TopBar = () => (
-  <SketchCard style={{ padding: `${space[3]} ${space[6]}`, marginBottom: space[2] }}>
+  <SketchCard style={{ padding: `${space[3]} ${space[6]}`, marginBottom: space[4] }}>
     <strong>Acme Studio</strong>
   </SketchCard>
 );
@@ -59,7 +59,7 @@ const navItems = [
 ];
 
 const Header = () => (
-  <SketchCard style={{ padding: `${space[3]} ${space[6]}`, marginBottom: space[2] }}>
+  <SketchCard style={{ padding: `${space[3]} ${space[6]}`, marginBottom: space[4] }}>
     <strong>Acme Studio</strong>
   </SketchCard>
 );

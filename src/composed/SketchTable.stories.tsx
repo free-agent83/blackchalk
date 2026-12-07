@@ -121,7 +121,7 @@ export const Empty: Story = {
     <SketchTable<Member>
       columns={memberColumns}
       data={[]}
-      empty={<SketchEmptyState title="No members yet" description="Invite someone to get started." action={<SketchButton variant="primary">Invite</SketchButton>} />}
+      empty={<SketchEmptyState style={{ padding: `${space[5]} ${space[6]}` }} title="No members yet" description="Invite someone to get started." action={<SketchButton variant="primary">Invite</SketchButton>} />}
     />
   ),
 };
