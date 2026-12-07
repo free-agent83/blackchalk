@@ -35,7 +35,7 @@ export const Controlled: Story = {
     return (
       <div style={{ width: 320 }}>
         <SketchSlider value={value} onValueChange={setValue} aria-label="Volume" />
-        <p style={{ fontFamily: "inherit", marginTop: space[2] }}>Value: {value}</p>
+        <p style={{ fontFamily: "inherit", marginTop: space[2] }}>Volume: {value}%</p>
       </div>
     );
   },

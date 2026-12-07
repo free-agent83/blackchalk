@@ -33,7 +33,7 @@ export const Controlled: Story = {
           onValueChange={setValue}
           onComplete={setDone}
         />
-        <SketchText variant="caption">{done ? `Complete: ${done}` : "Not complete yet"}</SketchText>
+        <SketchText variant="caption">{done ? `Code entered: ${done}` : "Enter the 4-character backup code"}</SketchText>
       </div>
     );
   },

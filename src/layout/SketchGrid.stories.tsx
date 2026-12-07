@@ -11,10 +11,12 @@ export default meta;
 
 type Story = StoryObj<typeof SketchGrid>;
 
+const PROJECTS = ["Onboarding", "Billing", "Mobile app", "Help centre", "Pricing page", "Q3 launch", "Design system", "Analytics"];
+
 const cells = (n: number) =>
-  Array.from({ length: n }, (_, i) => (
-    <SketchCard key={i} style={{ padding: space[6], textAlign: "center" }}>
-      Item {i + 1}
+  PROJECTS.slice(0, n).map((name) => (
+    <SketchCard key={name} style={{ padding: space[6], textAlign: "center" }}>
+      {name}
     </SketchCard>
   ));
 

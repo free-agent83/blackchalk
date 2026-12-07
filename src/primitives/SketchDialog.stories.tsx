@@ -14,8 +14,8 @@ type Story = StoryObj<typeof SketchDialog>;
 
 const DialogBody = ({ onClose }: { onClose: () => void }) => (
   <div style={{ padding: space[6], width: 320, fontFamily: "inherit" }}>
-    <h3 style={{ marginTop: 0 }}>Delete item?</h3>
-    <p>This action cannot be undone.</p>
+    <h3 style={{ marginTop: 0 }}>Delete this project?</h3>
+    <p>Its boards and comments go too. This cannot be undone.</p>
     <div style={{ display: "flex", gap: space[3], justifyContent: "flex-end", marginTop: space[4] }}>
       <SketchButton variant="tertiary" onClick={onClose}>
         Cancel
@@ -33,7 +33,7 @@ function Demo({ initiallyOpen, modal }: { initiallyOpen?: boolean; modal?: boole
   return (
     <>
       <SketchButton onClick={() => setOpen(true)}>Open dialog</SketchButton>
-      <SketchDialog open={open} onOpenChange={setOpen} modal={modal} aria-label="Delete item">
+      <SketchDialog open={open} onOpenChange={setOpen} modal={modal} aria-label="Delete this project">
         <DialogBody onClose={() => setOpen(false)} />
       </SketchDialog>
     </>

@@ -27,7 +27,7 @@ export const Large: Story = {
 
 /** Tab to a bar, or hover it, for its value. The chart is named and summarised for screen readers. */
 export const WithTooltip: Story = {
-  render: () => <SketchBarChart data={data} aria-label="Visits per month" formatValue={(n) => `${n}k`} />,
+  render: () => <SketchBarChart data={data} aria-label="Visits per month" formatValue={(n) => (n === 0 ? "0" : `${n}k`)} />,
 };
 
 export const NoTooltip: Story = {

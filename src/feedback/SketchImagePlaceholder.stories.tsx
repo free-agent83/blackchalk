@@ -22,7 +22,7 @@ export const WithLabel: Story = {
 export const Fluid: Story = {
   render: () => (
     <div style={{ width: 480 }}>
-      <SketchImagePlaceholder height={220} label="Fills its parent" />
+      <SketchImagePlaceholder height={220} label="Cover image" />
     </div>
   ),
 };

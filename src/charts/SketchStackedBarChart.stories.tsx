@@ -16,7 +16,7 @@ const data = [
 ];
 
 export const Default: Story = {
-  render: () => <SketchStackedBarChart data={data} />,
+  render: () => <SketchStackedBarChart data={data} series={["New", "Expansion", "Renewals"]} aria-label="Revenue by quarter" />,
 };
 
 export const WithLegend: Story = {
@@ -33,8 +33,8 @@ export const ReadAgainstTheAxis: Story = {
         { label: "Wed", segments: [10, 10, 10] },
         { label: "Thu", segments: [60, 20, 20] },
       ]}
-      series={["Web", "App", "Store"]}
-      aria-label="Orders by channel"
+      series={["Web", "Mobile", "API"]}
+      aria-label="Sign-ups by channel"
     />
   ),
 };
@@ -45,6 +45,7 @@ export const Narrow: Story = {
     <div style={{ width: 300 }}>
       <SketchStackedBarChart
         data={["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug"].map((label, i) => ({ label, segments: [5 + i, 8, 3 + (i % 3)] }))}
+        series={["New", "Expansion", "Renewals"]}
         aria-label="Revenue by month"
       />
     </div>

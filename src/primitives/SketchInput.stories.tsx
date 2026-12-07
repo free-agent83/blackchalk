@@ -13,15 +13,15 @@ export default meta;
 type Story = StoryObj<typeof SketchInput>;
 
 export const Default: Story = {
-  args: { placeholder: "Type something…" },
+  args: { placeholder: "Project name", "aria-label": "Project name" },
 };
 
 export const WithValue: Story = {
-  args: { defaultValue: "Hello world", "aria-label": "Greeting" },
+  args: { defaultValue: "Q3 launch plan", "aria-label": "Project name" },
 };
 
 export const Disabled: Story = {
-  args: { defaultValue: "Can't touch this", disabled: true, "aria-label": "Locked field" },
+  args: { defaultValue: "acme-workspace", disabled: true, "aria-label": "Workspace URL" },
 };
 
 export const Controlled: Story = {

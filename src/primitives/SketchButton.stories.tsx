@@ -11,14 +11,14 @@ const meta: Meta<typeof SketchButton> = {
     variant: { control: "inline-radio", options: ["primary", "secondary", "tertiary"] },
     disabled: { control: "boolean" },
   },
-  args: { children: "Click me", variant: "secondary" },
+  args: { children: "Save changes", variant: "secondary" },
 };
 export default meta;
 
 type Story = StoryObj<typeof SketchButton>;
 
 export const Secondary: Story = {};
-export const Primary: Story = { args: { variant: "primary" } };
+export const Primary: Story = { args: { variant: "primary", children: "Create project" } };
 /** Tertiary is the quiet one: text with no box. Shown beside a secondary, it reads as a button style. */
 export const Tertiary: Story = {
   render: () => (
@@ -28,13 +28,13 @@ export const Tertiary: Story = {
     </div>
   ),
 };
-export const Disabled: Story = { args: { disabled: true } };
+export const Disabled: Story = { args: { disabled: true, children: "Publish" } };
 export const AllVariants: Story = {
   render: () => (
     <div style={{ display: "flex", gap: space[4], alignItems: "center" }}>
-      <SketchButton variant="primary">Primary</SketchButton>
-      <SketchButton variant="secondary">Secondary</SketchButton>
-      <SketchButton variant="tertiary">Tertiary</SketchButton>
+      <SketchButton variant="primary">Publish</SketchButton>
+      <SketchButton variant="secondary">Save draft</SketchButton>
+      <SketchButton variant="tertiary">Discard</SketchButton>
     </div>
   ),
 };
@@ -97,7 +97,7 @@ export const Compact: Story = {
     <div data-density="compact" style={row}>
       <SketchButton variant="primary">Save</SketchButton>
       <SketchButton>Cancel</SketchButton>
-      <SketchButton size="sm">Small</SketchButton>
+      <SketchButton size="sm">Edit</SketchButton>
     </div>
   ),
 };

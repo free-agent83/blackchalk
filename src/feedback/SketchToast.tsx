@@ -72,14 +72,16 @@ export const SketchToast = forwardRef<HTMLDivElement, SketchToastProps>(function
       <SketchCard
         surface
         style={{
-          padding: `${space[3.5]} ${space[10]} ${space[3.5]} ${space[5]}`,
+          // The right padding clears the close button with room to spare, so a message never runs into it.
+          padding: `${space[3.5]} calc(${space[10]} + ${space[3]}) ${space[3.5]} ${space[5]}`,
           fontFamily: "inherit",
           fontSize: typography.size.md,
         }}
       >
         <span>{message}</span>
         {onClose && (
-          <div style={{ position: "absolute", top: space[1.5], right: space[1.5] }}>
+          // Centred on the card's height, so it sits level with a one-line message.
+          <div style={{ position: "absolute", top: "50%", right: space[1.5], transform: "translateY(-50%)" }}>
             <SketchButton
               variant="tertiary"
               onClick={onClose}
@@ -258,7 +260,7 @@ function ToastView({ entry, duration }: { entry: ToastEntry; duration: number })
       <SketchCard
         surface
         block
-        style={{ padding: `${space[3]} ${space[10]} ${space[3]} ${space[4]}`, fontFamily: "inherit", fontSize: typography.size.md }}
+        style={{ padding: `${space[3]} calc(${space[10]} + ${space[3]}) ${space[3]} ${space[4]}`, fontFamily: "inherit", fontSize: typography.size.md }}
       >
         <div style={{ display: "flex", gap: space[3], alignItems: "flex-start" }}>
           {icon && <SketchIcon name={icon} size={20} style={{ flexShrink: 0, marginTop: space[0.5] }} aria-label={entry.variant} />}
@@ -280,7 +282,8 @@ function ToastView({ entry, duration }: { entry: ToastEntry; duration: number })
             )}
           </div>
         </div>
-        <div style={{ position: "absolute", top: space[1.5], right: space[1.5] }}>
+        {/* Level with the first line of the message. */}
+        <div style={{ position: "absolute", top: space[2], right: space[1.5] }}>
           <SketchButton
             variant="tertiary"
             size="sm"

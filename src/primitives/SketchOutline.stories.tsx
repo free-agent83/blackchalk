@@ -24,7 +24,7 @@ export const Rounded: Story = {
   args: {
     shape: "rounded",
     style: { padding: space[6], width: 280 },
-    children: <SketchText>Anything can sit inside the line.</SketchText>,
+    children: <SketchText>Tip: press / to search your boards.</SketchText>,
   },
 };
 

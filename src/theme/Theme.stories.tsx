@@ -19,12 +19,12 @@ const Demo = ({ name }: { name: string }) => (
   <div style={{ display: "grid", gap: space[3], width: "100%", maxWidth: 280 }}>
     <SketchText variant="label">{name}</SketchText>
     <SketchCard block>
-      <SketchText variant="heading" as="p">Card</SketchText>
-      <SketchText variant="caption">Themed content.</SketchText>
+      <SketchText variant="heading" as="p">Team plan</SketchText>
+      <SketchText variant="caption">12 seats, billed monthly.</SketchText>
     </SketchCard>
     <div style={{ display: "flex", gap: space[3], flexWrap: "wrap" }}>
-      <SketchButton variant="primary">Primary</SketchButton>
-      <SketchButton>Secondary</SketchButton>
+      <SketchButton variant="primary">Upgrade</SketchButton>
+      <SketchButton>Compare</SketchButton>
     </div>
     <SketchFilterBar filters={[{ label: "All", active: true }, { label: "Open" }, { label: "Done" }]} />
   </div>

@@ -16,9 +16,9 @@ export default meta;
 type Story = StoryObj<typeof SketchPageLayout>;
 
 const STATS = [
-  { label: "Open orders", value: "24" },
-  { label: "Shipped today", value: "11" },
-  { label: "Returns", value: "3" },
+  { label: "Open issues", value: "24" },
+  { label: "Closed today", value: "11" },
+  { label: "Blocked", value: "3" },
 ];
 
 function Stats() {
@@ -43,15 +43,15 @@ export const Default: Story = {
       header={
         <div>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: space[4] }}>
-            <SketchText variant="title" as="h1">Orders</SketchText>
-            <SketchButton>New order</SketchButton>
+            <SketchText variant="title" as="h1">Issues</SketchText>
+            <SketchButton>New issue</SketchButton>
           </div>
           <InkRule />
         </div>
       }
     >
       <div style={{ padding: space[4], display: "flex", flexDirection: "column", gap: space[4] }}>
-        <SketchText variant="body">Everything placed this week, newest first.</SketchText>
+        <SketchText variant="body">Everything opened this week, newest first.</SketchText>
         <Stats />
       </div>
     </SketchPageLayout>
@@ -63,7 +63,7 @@ export const WithoutHeader: Story = {
     <SketchPageLayout style={{ maxWidth: 720 }}>
       <div style={{ padding: space[4], display: "flex", flexDirection: "column", gap: space[4] }}>
         <SketchText variant="title" as="h1">This week</SketchText>
-        <SketchText variant="body">A quiet week so far: orders are steady and nothing is waiting on you.</SketchText>
+        <SketchText variant="body">A quiet week so far: issues are steady and nothing is waiting on you.</SketchText>
         <Stats />
       </div>
     </SketchPageLayout>

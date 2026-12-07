@@ -13,7 +13,7 @@ export const Default: Story = {
   render: () => (
     <SketchPanel title="Account details">
       <p style={{ margin: 0 }}>
-        A panel is a titled card for grouping related content on a page.
+        Ada Lovelace, ada@example.com. Admin since March 2024.
       </p>
     </SketchPanel>
   ),
@@ -22,7 +22,7 @@ export const Default: Story = {
 export const WithoutTitle: Story = {
   render: () => (
     <SketchPanel>
-      <p style={{ margin: 0 }}>A panel without a title — just padded content.</p>
+      <p style={{ margin: 0 }}>Your trial ends in 12 days. Add a card to keep your projects.</p>
     </SketchPanel>
   ),
 };

@@ -16,11 +16,11 @@ export const Default: Story = {
 };
 
 export const WithValue: Story = {
-  args: { defaultValue: "The quick brown fox jumps over the lazy dog.", rows: 4, "aria-label": "Message" },
+  args: { defaultValue: "Thanks for the quick turnaround. Could we move the review to Thursday?", rows: 4, "aria-label": "Message" },
 };
 
 export const Disabled: Story = {
-  args: { defaultValue: "Read only content", disabled: true, "aria-label": "Read only field" },
+  args: { defaultValue: "Comments are closed on archived projects.", disabled: true, "aria-label": "Comment" },
 };
 
 export const Controlled: Story = {

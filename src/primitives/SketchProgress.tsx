@@ -81,6 +81,9 @@ export const SketchProgress = forwardRef<HTMLDivElement, SketchProgressProps>(fu
   );
 
   const displayLabel = percentage ? `${pct}%` : `${value}`;
+  // The widest label this bar can show. It sits invisibly under the real one, so the label slot
+  // keeps one width and the track does not shrink as the value grows ("0%" to "100%").
+  const widestLabel = percentage ? "100%" : [String(min), String(max)].sort((a, b) => b.length - a.length)[0];
 
   return (
     <div
@@ -103,16 +106,17 @@ export const SketchProgress = forwardRef<HTMLDivElement, SketchProgressProps>(fu
         <span
           aria-hidden="true"
           style={{
+            display: "inline-grid",
             flexShrink: 0,
-            minWidth: "3ch",
-            textAlign: "right",
+            justifyItems: "end",
             fontFamily: typography.fontFamily,
             fontSize: typography.size.sm,
             color: colors.fg,
             whiteSpace: "nowrap",
           }}
         >
-          {displayLabel}
+          <span data-progress-sizer="" style={{ gridArea: "1 / 1", visibility: "hidden" }}>{widestLabel}</span>
+          <span data-progress-value="" style={{ gridArea: "1 / 1" }}>{displayLabel}</span>
         </span>
       )}
     </div>

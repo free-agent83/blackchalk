@@ -5,6 +5,7 @@ import { SketchModal } from "../composed/SketchModal";
 import { SketchButton } from "../primitives";
 import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
 import { applyTheme, darkTheme, defaultTheme } from "../theme";
+import { colors, typography } from "../tokens";
 // The shadow-DOM-ready CSS twin, as text — adopted into the shadow root below.
 // Generated (gitignored) by scripts/gen-host-css.mjs; present after the prestorybook
 // / prebuild-storybook hook runs.
@@ -55,7 +56,12 @@ function useShadowStage(dark: boolean) {
   // Theme the HOST element: applyTheme sets --sketch-* inline (they inherit across the
   // boundary and win over the :host defaults) + toggles data-theme on the host.
   useLayoutEffect(() => {
-    if (hostRef.current) applyTheme(dark ? darkTheme : defaultTheme, hostRef.current);
+    const host = hostRef.current;
+    if (!host) return;
+    applyTheme(dark ? darkTheme : defaultTheme, host);
+    // As docs/embedding.md says: the face is registered in the document (fonts.css), and the
+    // embed names it on the host, or the shadow root falls back to the generic `cursive`.
+    host.style.setProperty("--sketch-font", "Caveat, cursive");
   }, [dark]);
 
   return { hostRef, stage };
@@ -80,9 +86,16 @@ function RootNodeAssertion({ shadow }: { shadow: ShadowRoot }) {
     return () => cancelAnimationFrame(raf);
   }, [shadow]);
   return (
-    <p data-testid="rootnode-assertion" style={{ margin: "0 0 16px", color: "var(--sketch-fg)" }}>
-      overlay.getRootNode() === shadowRoot:{" "}
-      {result === "pass" ? "✓ pass" : result === "fail" ? "✗ FAIL" : "…"}
+    <p
+      data-testid="rootnode-assertion"
+      data-result={result}
+      style={{ margin: "0 0 16px", color: colors.muted, fontSize: typography.size.sm }}
+    >
+      {result === "pass"
+        ? "The dialog opened inside this embed."
+        : result === "fail"
+          ? "The dialog opened outside this embed."
+          : "Opening the dialog…"}
     </p>
   );
 }
@@ -111,11 +124,11 @@ export const FocusHaloInShadowRoot: Story = {
         <div style={{ display: "flex", gap: 24, alignItems: "center" }}>
           <span style={{ position: "relative", display: "inline-flex" }}>
             <SketchFocusHalo visible overhang={4} />
-            <SketchButton>Always-haloed</SketchButton>
+            <SketchButton>Share board</SketchButton>
           </span>
           <span className="sketch-kb-focus" style={{ position: "relative", display: "inline-flex" }}>
             <SketchFocusHalo overhang={4} />
-            <SketchButton>Focus me (Tab)</SketchButton>
+            <SketchButton>Copy link</SketchButton>
           </span>
         </div>
       )}
@@ -132,19 +145,19 @@ function ShadowModalDemo({ shadow }: { shadow: ShadowRoot }) {
   return (
     <>
       <RootNodeAssertion shadow={shadow} />
-      <SketchButton onClick={() => setOpen(true)}>Open modal</SketchButton>
+      <SketchButton onClick={() => setOpen(true)}>Share board</SketchButton>
       <SketchModal
         open={open}
         onOpenChange={setOpen}
         container={shadow as unknown as Element}
-        title="In-scope modal"
+        title="Share this board"
       >
         <p style={{ marginTop: 0 }}>
-          This modal is portalled into the shadow root, not document.body.
+          Anyone with the link can view and comment.
         </p>
         <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
           <SketchButton variant="primary" onClick={() => setOpen(false)}>
-            OK
+            Copy link
           </SketchButton>
         </div>
       </SketchModal>

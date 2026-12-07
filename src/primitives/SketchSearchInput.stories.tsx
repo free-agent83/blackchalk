@@ -30,7 +30,7 @@ export const WithValue: Story = {
 };
 
 export const Disabled: Story = {
-  args: { defaultValue: "disabled search", disabled: true },
+  args: { defaultValue: "archived projects", disabled: true },
   render: (args) => (
     <div style={{ width: 280 }}>
       <SketchSearchInput {...args} />

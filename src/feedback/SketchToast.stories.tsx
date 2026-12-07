@@ -111,7 +111,7 @@ function ToasterDemo() {
       >
         <SketchToaster />
         <SketchButton onClick={() => toast("Changes saved")}>
-          Default
+          Save
         </SketchButton>
         <SketchButton
           onClick={() =>
@@ -120,7 +120,7 @@ function ToasterDemo() {
             })
           }
         >
-          Success
+          Send invoice
         </SketchButton>
         <SketchButton
           onClick={() =>
@@ -129,10 +129,10 @@ function ToasterDemo() {
             })
           }
         >
-          Error
+          Charge card
         </SketchButton>
         <SketchButton onClick={() => toast.info("New version available")}>
-          Info
+          Check for updates
         </SketchButton>
         <SketchButton
           onClick={() => {
@@ -146,9 +146,9 @@ function ToasterDemo() {
             void id;
           }}
         >
-          With action
+          Delete message
         </SketchButton>
-        <SketchButton onClick={() => toast.dismiss()}>Dismiss all</SketchButton>
+        <SketchButton onClick={() => toast.dismiss()}>Clear all</SketchButton>
       </div>
     </Stage>
   );
@@ -158,15 +158,15 @@ export const Toaster: Story = { render: () => <ToasterDemo /> };
 
 function TopCenterDemo() {
   useEffect(() => {
-    const id = toast.info("Centred at the top", { duration: 600000 });
+    const id = toast.info("Your export is ready", { duration: 600000 });
     return () => void toast.dismiss(id);
   }, []);
   return (
     <Stage>
       <div style={{ padding: space[6], paddingTop: 120 }}>
         <SketchToaster position="top-center" />
-        <SketchButton onClick={() => toast.info("Centred at the top")}>
-          Show
+        <SketchButton onClick={() => toast.info("Your export is ready")}>
+          Export data
         </SketchButton>
       </div>
     </Stage>

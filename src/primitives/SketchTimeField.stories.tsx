@@ -25,7 +25,7 @@ export const TwelveHour: Story = {
     return (
       <div style={col}>
         <SketchTimeField aria-label="Reminder" hourCycle={12} minuteStep={5} value={value} onValueChange={setValue} />
-        <SketchText variant="caption">Value: {value ?? "none"}</SketchText>
+        <SketchText variant="caption">{value ? `Reminder set for ${value}` : "No reminder set"}</SketchText>
       </div>
     );
   },

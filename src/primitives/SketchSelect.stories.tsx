@@ -20,10 +20,10 @@ export default meta;
 type Story = StoryObj<typeof SketchSelect>;
 
 const options = [
-  { value: "apple", label: "Apple" },
-  { value: "banana", label: "Banana" },
-  { value: "cherry", label: "Cherry", disabled: true },
-  { value: "date", label: "Date" },
+  { value: "admin", label: "Admin" },
+  { value: "editor", label: "Editor" },
+  { value: "owner", label: "Owner", disabled: true },
+  { value: "viewer", label: "Viewer" },
 ];
 
 const col = { display: "flex", flexDirection: "column", gap: space[4], width: 280 } as const;
@@ -31,7 +31,7 @@ const col = { display: "flex", flexDirection: "column", gap: space[4], width: 28
 export const Default: Story = {
   render: () => (
     <div style={{ width: 240 }}>
-      <SketchSelect options={options} defaultValue="apple" aria-label="Fruit" />
+      <SketchSelect options={options} defaultValue="editor" aria-label="Role" />
     </div>
   ),
 };
@@ -39,7 +39,7 @@ export const Default: Story = {
 export const Placeholder: Story = {
   render: () => (
     <div style={{ width: 240 }}>
-      <SketchSelect options={options} placeholder="Pick a fruit" aria-label="Fruit" />
+      <SketchSelect options={options} placeholder="Choose a role" aria-label="Role" />
     </div>
   ),
 };
@@ -47,17 +47,17 @@ export const Placeholder: Story = {
 export const Disabled: Story = {
   render: () => (
     <div style={{ width: 240 }}>
-      <SketchSelect options={options} defaultValue="banana" disabled aria-label="Fruit" />
+      <SketchSelect options={options} defaultValue="viewer" disabled aria-label="Role" />
     </div>
   ),
 };
 
 export const Controlled: Story = {
   render: () => {
-    const [value, setValue] = useState("cherry-pick");
+    const [value, setValue] = useState("billing");
     return (
       <div style={{ width: 240 }}>
-        <SketchSelect options={[...options, { value: "cherry-pick", label: "Cherry-pick" }]} value={value} onValueChange={setValue} aria-label="Fruit" />
+        <SketchSelect options={[...options, { value: "billing", label: "Billing admin" }]} value={value} onValueChange={setValue} aria-label="Role" />
       </div>
     );
   },
@@ -66,9 +66,9 @@ export const Controlled: Story = {
 export const Sizes: Story = {
   render: () => (
     <div style={col}>
-      <SketchSelect size="sm" options={options} defaultValue="apple" aria-label="Small" />
-      <SketchSelect size="md" options={options} defaultValue="apple" aria-label="Medium" />
-      <SketchSelect size="lg" options={options} defaultValue="apple" aria-label="Large" />
+      <SketchSelect size="sm" options={options} defaultValue="editor" aria-label="Small" />
+      <SketchSelect size="md" options={options} defaultValue="editor" aria-label="Medium" />
+      <SketchSelect size="lg" options={options} defaultValue="editor" aria-label="Large" />
     </div>
   ),
 };
@@ -76,7 +76,7 @@ export const Sizes: Story = {
 export const Invalid: Story = {
   render: () => (
     <div style={col}>
-      <SketchSelect invalid options={options} placeholder="Pick a fruit" aria-label="Fruit" />
+      <SketchSelect invalid options={options} placeholder="Choose a role" aria-label="Role" />
     </div>
   ),
 };
@@ -84,8 +84,8 @@ export const Invalid: Story = {
 export const Compact: Story = {
   render: () => (
     <div data-density="compact" style={col}>
-      <SketchSelect options={options} defaultValue="apple" aria-label="Fruit" />
-      <SketchSelect options={options} placeholder="Pick a fruit" aria-label="Fruit again" />
+      <SketchSelect options={options} defaultValue="editor" aria-label="Role" />
+      <SketchSelect options={options} placeholder="Choose a role" aria-label="Role again" />
     </div>
   ),
 };
@@ -94,7 +94,7 @@ export const Compact: Story = {
 export const Open: Story = {
   render: () => (
     <div style={{ width: 280, minHeight: 260 }}>
-      <SketchSelect options={options} defaultValue="banana" defaultOpen aria-label="Fruit" />
+      <SketchSelect options={options} defaultValue="viewer" defaultOpen aria-label="Role" />
     </div>
   ),
 };
@@ -103,20 +103,20 @@ export const Open: Story = {
 export const Parts: Story = {
   render: () => (
     <div style={{ width: 280, minHeight: 340 }}>
-      <SketchSelect defaultValue="fig" defaultOpen name="fruit">
-        <SketchSelectTrigger aria-label="Fruit" />
+      <SketchSelect defaultValue="weekly" defaultOpen name="digest">
+        <SketchSelectTrigger aria-label="Notifications" />
         <SketchSelectContent>
           <SketchSelectGroup>
-            <SketchSelectLabel>Orchard</SketchSelectLabel>
-            <SketchSelectItem value="apple">Apple</SketchSelectItem>
-            <SketchSelectItem value="pear">Pear</SketchSelectItem>
+            <SketchSelectLabel>Email</SketchSelectLabel>
+            <SketchSelectItem value="daily">Daily digest</SketchSelectItem>
+            <SketchSelectItem value="weekly">Weekly digest</SketchSelectItem>
           </SketchSelectGroup>
           <SketchSelectSeparator />
           <SketchSelectGroup>
-            <SketchSelectLabel>Tree</SketchSelectLabel>
-            <SketchSelectItem value="fig">Fig</SketchSelectItem>
-            <SketchSelectItem value="date" disabled>
-              Date
+            <SketchSelectLabel>In the app</SketchSelectLabel>
+            <SketchSelectItem value="instant">Every update</SketchSelectItem>
+            <SketchSelectItem value="mentions" disabled>
+              Mentions only
             </SketchSelectItem>
           </SketchSelectGroup>
         </SketchSelectContent>
@@ -130,7 +130,7 @@ export const AtTheEdge: Story = {
   parameters: { layout: "fullscreen" },
   render: () => (
     <div style={{ position: "fixed", right: space[2], bottom: space[2], width: 200 }}>
-      <SketchSelect options={options} defaultValue="apple" defaultOpen aria-label="Fruit" />
+      <SketchSelect options={options} defaultValue="editor" defaultOpen aria-label="Role" />
     </div>
   ),
 };

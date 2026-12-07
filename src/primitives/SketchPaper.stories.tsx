@@ -25,9 +25,9 @@ export const Default: Story = {
     <SketchOutline style={{ width: 480, height: 320, padding: space[1] }}>
       <SketchPaper style={{ ...dots, padding: space[6], boxSizing: "border-box" }}>
         <SketchText variant="heading" as="h3">
-          Dotted-grid paper
+          Untitled board
         </SketchText>
-        <SketchText>Content sits on top of the hand-drawn paper texture.</SketchText>
+        <SketchText>Drop a screen here, or start sketching from a blank page.</SketchText>
       </SketchPaper>
     </SketchOutline>
   ),

@@ -149,12 +149,21 @@ describe("SketchProgress", () => {
     expect(screen.getByRole("progressbar").dataset.state).toBe("complete");
   });
   it("writes its value after the bar: a percentage, or the raw value", () => {
+    const label = () => screen.getByRole("progressbar").querySelector("[data-progress-value]")?.textContent ?? "";
     const { rerender } = render(<SketchProgress value={42} percentage aria-label="Upload" />);
-    expect(screen.getByRole("progressbar").textContent).toBe("42%");
+    expect(label()).toBe("42%");
     rerender(<SketchProgress value={42} aria-label="Upload" />);
-    expect(screen.getByRole("progressbar").textContent).toBe("42");
+    expect(label()).toBe("42");
     rerender(<SketchProgress value={null} aria-label="Upload" />);
     expect(screen.getByRole("progressbar").textContent).toBe("");
+  });
+  it("keeps the label slot as wide as its widest value, so the track never changes width", () => {
+    const sizer = () => screen.getByRole("progressbar").querySelector("[data-progress-sizer]");
+    const { rerender } = render(<SketchProgress value={0} percentage aria-label="Upload" />);
+    expect(sizer()?.textContent).toBe("100%");
+    expect((sizer() as HTMLElement).style.visibility).toBe("hidden");
+    rerender(<SketchProgress value={3} max={250} aria-label="Upload" />);
+    expect(sizer()?.textContent).toBe("250");
   });
 });
 

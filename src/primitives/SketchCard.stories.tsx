@@ -5,7 +5,7 @@ import { SketchCardHeader, SketchCardTitle, SketchCardDescription, SketchCardCon
 import { SketchButton } from "./SketchButton";
 
 const meta: Meta<typeof SketchCard> = {
-  title: "Primitives/SketchCard (de-wire target)",
+  title: "Primitives/SketchCard",
   component: SketchCard,
 };
 export default meta;
@@ -15,8 +15,8 @@ type Story = StoryObj<typeof SketchCard>;
 export const Basic: Story = {
   render: () => (
     <SketchCard style={{ maxWidth: 320 }}>
-      <h3 style={{ margin: `0 0 ${space[2]}` }}>Card title</h3>
-      <p style={{ margin: 0 }}>A hand-drawn card. The border + paper grid should show through.</p>
+      <h3 style={{ margin: `0 0 ${space[2]}` }}>Weekly report</h3>
+      <p style={{ margin: 0 }}>Sign-ups are up 12% on last week, and churn held steady.</p>
     </SketchCard>
   ),
 };
@@ -24,7 +24,7 @@ export const Basic: Story = {
 export const Grid: Story = {
   render: () => (
     <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: space[4] }}>
-      {["One", "Two", "Three"].map((t) => (
+      {["Projects", "Members", "Integrations"].map((t) => (
         <SketchCard key={t}>
           <strong>{t}</strong>
         </SketchCard>
@@ -40,12 +40,12 @@ export const Inverted: Story = {
   render: () => (
     <div style={{ display: "flex", gap: space[4] }}>
       <SketchCard inverted block style={{ flex: 1, padding: space[5] }}>
-        <div style={{ fontSize: typography.size["3xl"], fontWeight: 900, color: colors.fg }}>4.1 kWh</div>
-        <div style={{ fontSize: typography.size.sm, color: colors.muted, marginTop: space[1] }}>Energy Usage</div>
+        <div style={{ fontSize: typography.size["3xl"], fontWeight: 900, color: colors.fg }}>£12.4k</div>
+        <div style={{ fontSize: typography.size.sm, color: colors.muted, marginTop: space[1] }}>Monthly revenue</div>
       </SketchCard>
       <SketchCard block style={{ flex: 1, padding: space[5] }}>
-        <div style={{ fontSize: typography.size["3xl"], fontWeight: 900, color: colors.fg }}>71 °F</div>
-        <div style={{ fontSize: typography.size.sm, color: colors.muted, marginTop: space[1] }}>Avg Temp</div>
+        <div style={{ fontSize: typography.size["3xl"], fontWeight: 900, color: colors.fg }}>1,284</div>
+        <div style={{ fontSize: typography.size.sm, color: colors.muted, marginTop: space[1] }}>Active users</div>
       </SketchCard>
     </div>
   ),
@@ -72,7 +72,7 @@ export const Parts: Story = {
 export const AsSection: Story = {
   render: () => (
     <SketchCard as="section" aria-label="Notes" style={{ width: 280 }}>
-      Rendered as a section.
+      Kick-off moved to Thursday at 10am.
     </SketchCard>
   ),
 };
