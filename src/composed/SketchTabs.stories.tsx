@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
+import { SketchText } from "../primitives/SketchText";
+import { space } from "../tokens";
 import { SketchTab } from "../primitives/SketchTab";
 import { SketchTabs, SketchTabsList, SketchTabsContent } from "./SketchTabs";
 
@@ -11,10 +13,13 @@ export default meta;
 
 type Story = StoryObj<typeof SketchTabs>;
 
+/** Panel copy as body text, with no browser paragraph margin pushing it away from the tabs. */
+const P = ({ children }: { children: ReactNode }) => <SketchText variant="body">{children}</SketchText>;
+
 const tabs = [
-  { label: "Overview", content: <p>This is the overview panel.</p> },
-  { label: "Details", content: <p>Here are all the details.</p> },
-  { label: "Settings", content: <p>Adjust your settings here.</p> },
+  { label: "Overview", content: <P>Three projects are due this week, and one is waiting on review.</P> },
+  { label: "Details", content: <P>Created 4 March by Maya Chen. Last edited two hours ago.</P> },
+  { label: "Settings", content: <P>Notifications, access and the default view for this project.</P> },
 ];
 
 export const Default: Story = {
@@ -39,10 +44,10 @@ export const ShortLabels: Story = {
     <SketchTabs
       aria-label="Issues"
       tabs={[
-        { label: "Open", content: <p>12 open issues.</p> },
-        { label: "Closed", content: <p>48 closed issues.</p> },
-        { label: "Mine", content: <p>3 assigned to you.</p> },
-        { label: "Archived", content: <p>Nothing archived yet.</p> },
+        { label: "Open", content: <P>12 open issues.</P> },
+        { label: "Closed", content: <P>48 closed issues.</P> },
+        { label: "Mine", content: <P>3 assigned to you.</P> },
+        { label: "Archived", content: <P>Nothing archived yet.</P> },
       ]}
     />
   ),
@@ -55,9 +60,9 @@ export const MultiWordLabels: Story = {
     <SketchTabs
       aria-label="Workspace"
       tabs={[
-        { label: "Team members", content: <p>Everyone with access to this workspace.</p> },
-        { label: "Billing", content: <p>Plan, invoices and usage.</p> },
-        { label: "Access tokens", content: <p>Keys for the API and integrations.</p> },
+        { label: "Team members", content: <P>Everyone with access to this workspace.</P> },
+        { label: "Billing", content: <P>Plan, invoices and usage.</P> },
+        { label: "Access tokens", content: <P>Keys for the API and integrations.</P> },
       ]}
     />
   ),
@@ -74,15 +79,15 @@ export const PartsForm: Story = {
         <SketchTab value="account">Account</SketchTab>
         <SketchTab value="billing">Billing</SketchTab>
       </SketchTabsList>
-      <SketchTabsContent value="account">Account settings.</SketchTabsContent>
-      <SketchTabsContent value="billing">Billing settings.</SketchTabsContent>
+      <SketchTabsContent value="account"><P>Your name, email address and password.</P></SketchTabsContent>
+      <SketchTabsContent value="billing"><P>Your plan, payment method and past invoices.</P></SketchTabsContent>
     </SketchTabs>
   ),
 };
 
 export const TwoSetsOnOnePage: Story = {
   render: () => (
-    <div style={{ display: "grid", gap: 24 }}>
+    <div style={{ display: "grid", gap: space[6] }}>
       <SketchTabs aria-label="First" tabs={tabs} />
       <SketchTabs aria-label="Second" tabs={tabs} defaultValue="2" />
     </div>

@@ -12,14 +12,14 @@ export default meta;
 type Story = StoryObj<typeof SketchNavBar>;
 
 export const Default: Story = {
-  render: () => <SketchNavBar title="Blackchalk" />,
+  render: () => <SketchNavBar title="Acme Studio" />,
 };
 
 export const WithActions: Story = {
   render: () => (
     <>
       <SketchToaster />
-      <SketchNavBar title="Blackchalk">
+      <SketchNavBar title="Acme Studio">
         <SketchButton onClick={() => toast("Log in")}>Log in</SketchButton>
         <SketchButton variant="primary" onClick={() => toast("Create an account")}>Sign up</SketchButton>
       </SketchNavBar>

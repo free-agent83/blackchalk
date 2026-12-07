@@ -27,7 +27,7 @@ export const Default: Story = {
 export const WithUnit: Story = {
   render: () => (
     <div style={{ width: 320 }}>
-      <SketchRangeInput defaultValue={["10", "50"]} unit="kg" aria-label="Weight" />
+      <SketchRangeInput defaultValue={["10", "50"]} unit="GB" aria-label="Storage" />
     </div>
   ),
 };
@@ -35,7 +35,7 @@ export const WithUnit: Story = {
 export const Disabled: Story = {
   render: () => (
     <div style={{ width: 320 }}>
-      <SketchRangeInput defaultValue={["10", "50"]} disabled aria-label="Weight" />
+      <SketchRangeInput defaultValue={["10", "50"]} disabled aria-label="Storage" />
     </div>
   ),
 };
@@ -61,7 +61,7 @@ export const Invalid: Story = {
 export const Compact: Story = {
   render: () => (
     <div data-density="compact" style={col}>
-      <SketchRangeInput defaultValue={["10", "50"]} unit="kg" aria-label="Weight" />
+      <SketchRangeInput defaultValue={["10", "50"]} unit="GB" aria-label="Storage" />
     </div>
   ),
 };

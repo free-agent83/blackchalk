@@ -10,7 +10,7 @@ export default meta;
 
 type Story = StoryObj<typeof SketchFilterBar>;
 
-const labels = ["All", "New", "Popular", "Archived"];
+const labels = ["All", "Active", "Draft", "Archived"];
 
 /** The active chip follows the clicks. */
 export const Default: Story = {

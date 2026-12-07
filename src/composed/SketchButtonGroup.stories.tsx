@@ -29,9 +29,9 @@ export const Capped: Story = {
     <>
       <SketchToaster />
       <SketchButtonGroup maxWidth={280} gap={space[3]}>
-        <SketchButton onClick={() => toast("One")}>One</SketchButton>
-        <SketchButton onClick={() => toast("Two")}>Two</SketchButton>
-        <SketchButton onClick={() => toast("Three")}>Three</SketchButton>
+        <SketchButton onClick={() => toast("Draft saved")}>Save draft</SketchButton>
+        <SketchButton onClick={() => toast("Preview opened")}>Preview</SketchButton>
+        <SketchButton variant="primary" onClick={() => toast("Published")}>Publish</SketchButton>
       </SketchButtonGroup>
     </>
   ),

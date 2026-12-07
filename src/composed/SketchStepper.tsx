@@ -27,7 +27,9 @@ export interface SketchStepperProps extends ComponentPropsWithoutRef<"div"> {
 }
 
 const NODE_R = 14;
-const ROW_HEIGHT = 56;
+// A vertical step's row: tall enough that the joint between two nodes reads as a line, not a
+// notch, and each node sits level with the middle of its label block.
+const ROW_HEIGHT = 72;
 const HORIZONTAL_HEIGHT = 56;
 
 const stateOf = (i: number, current: number) => (i < current ? "complete" : i === current ? "active" : "inactive");
@@ -87,7 +89,7 @@ export const SketchStepper = forwardRef<HTMLDivElement, SketchStepperProps>(func
       if (vertical) {
         const cx = NODE_R + 4;
         steps.forEach((_, i) => {
-          const cy = i * ROW_HEIGHT + NODE_R + 8;
+          const cy = i * ROW_HEIGHT + ROW_HEIGHT / 2;
           if (i < steps.length - 1) {
             els.push(connector(rc, cx, cy + NODE_R + 1, cx, cy + ROW_HEIGHT - NODE_R - 1, i < currentStep));
           }

@@ -438,13 +438,15 @@ export type SketchMenuSubContentProps = Omit<SketchMenuContentProps, "side" | "a
 
 /* @__PURE__ */
 export const MenuSubContent = forwardRef<HTMLDivElement, SketchMenuSubContentProps>(
-  function MenuSubContent({ sideOffset = 4, loop, container, style, children, ...rest }, ref) {
+  // The sub-trigger sits inside the parent panel's padding, so the offset clears that padding
+  // plus the usual 8px gap; the align offset lines the submenu's first row up with the trigger.
+  function MenuSubContent({ sideOffset = 12, loop, container, style, children, ...rest }, ref) {
     const kit = useMenuKit();
     const target = useResolvedPortalContainer(container);
     return (
       <kit.Portal container={target as HTMLElement | null}>
         <PortalThemeScope>
-          <kit.SubContent asChild sideOffset={sideOffset} collisionPadding={8} loop={loop}>
+          <kit.SubContent asChild sideOffset={sideOffset} alignOffset={-4} collisionPadding={8} loop={loop}>
             <SketchFloatingPanel ref={ref} padding={space[1]} style={{ ...panelStyle, ...style }} {...rest}>
               {children}
             </SketchFloatingPanel>

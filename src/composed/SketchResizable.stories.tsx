@@ -75,11 +75,11 @@ export const DisabledHandle: Story = {
     <SketchOutline style={{ maxWidth: 560, padding: space[1] }}>
       <SketchResizable style={{ height: 200 }}>
         <SketchResizablePanel defaultSize={50}>
-          <Pane title="Fixed" />
+          <Pane title="Navigation" />
         </SketchResizablePanel>
         <SketchResizableHandle disabled aria-label="Resize fixed panel" />
         <SketchResizablePanel>
-          <Pane title="Fixed too" />
+          <Pane title="Content" />
         </SketchResizablePanel>
       </SketchResizable>
     </SketchOutline>

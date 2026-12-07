@@ -46,9 +46,9 @@ export const Sizes: Story = {
 export const Disabled: Story = {
   render: () => (
     <div style={{ display: "grid", gap: space[4], justifyItems: "start" }}>
-      <SketchToggleGroup type="single" defaultValue="on" disabled aria-label="All disabled">
-        <SketchToggleGroupItem value="on">On</SketchToggleGroupItem>
-        <SketchToggleGroupItem value="off">Off</SketchToggleGroupItem>
+      <SketchToggleGroup type="single" defaultValue="email" disabled aria-label="Notify by">
+        <SketchToggleGroupItem value="email">Email</SketchToggleGroupItem>
+        <SketchToggleGroupItem value="sms">SMS</SketchToggleGroupItem>
       </SketchToggleGroup>
       <SketchToggleGroup type="single" defaultValue="monthly" aria-label="Billing">
         <SketchToggleGroupItem value="monthly">Monthly</SketchToggleGroupItem>

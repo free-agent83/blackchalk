@@ -150,7 +150,7 @@ export const SketchAvatarGroup = forwardRef<HTMLDivElement, SketchAvatarGroupPro
   const all = Children.toArray(children).filter(isValidElement) as ReactElement<SketchAvatarProps>[];
   const shown = max !== undefined && all.length > max ? all.slice(0, Math.max(0, max)) : all;
   const hidden = all.length - shown.length;
-  const overlap = -Math.round(px(size) * 0.25);
+  const overlap = -Math.round(px(size) * 0.15);
 
   const wrap = (node: ReactNode, key: string | number, first: boolean) => (
     <span key={key} style={{ display: "inline-flex", marginLeft: first ? 0 : overlap }}>

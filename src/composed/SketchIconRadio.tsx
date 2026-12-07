@@ -40,6 +40,9 @@ interface GroupContextValue {
 }
 const GroupContext = createContext<GroupContextValue | null>(null);
 
+// Each size steps the tile up, so sm, md and lg read as three sizes and not one minimum width.
+const MIN_WIDTH = { sm: 64, md: 80, lg: 96 } as const;
+
 export interface SketchIconRadioProps
   extends Omit<ComponentPropsWithoutRef<"input">, "type" | "size" | "value" | "onChange" | "checked" | "defaultChecked" | "children"> {
   icon?: ReactNode;
@@ -101,7 +104,9 @@ export const SketchIconRadio = forwardRef<HTMLInputElement, SketchIconRadioProps
         roughness: roughness.interactive,
         fill: checked ? fills.light : fills.ghost,
         fillStyle: "solid",
-        stroke: disabled ? colors.border : colors.fg,
+        // Full ink even when disabled: the tile's opacity already quiets it, and a pale line
+        // on top of that left a disabled group nearly invisible on paper.
+        stroke: colors.fg,
         strokeWidth: invalid ? INVALID_STROKE : checked ? strokes.interactive + 0.5 : strokes.surface,
         ...(invalid ? { strokeLineDash: INVALID_DASH } : {}),
       }),
@@ -123,7 +128,7 @@ export const SketchIconRadio = forwardRef<HTMLInputElement, SketchIconRadioProps
         flexDirection: "column",
         alignItems: "center",
         gap: space[1.5],
-        minWidth: 80,
+        minWidth: MIN_WIDTH[size],
         padding: `${sizing.paddingY} ${sizing.paddingX}`,
         boxSizing: "border-box",
         fontFamily: "inherit",

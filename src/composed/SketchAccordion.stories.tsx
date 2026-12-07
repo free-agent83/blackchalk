@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { SketchAccordion } from "./SketchAccordion";
+import { space } from "../tokens";
 
 const meta: Meta<typeof SketchAccordion> = {
   title: "Composed/SketchAccordion",
@@ -9,9 +10,9 @@ export default meta;
 type Story = StoryObj<typeof SketchAccordion>;
 
 const items = [
-  { title: "What is Blackchalk?", content: "A hand-drawn, monochrome React UI kit built on rough.js." },
-  { title: "Is it responsive?", content: "Yes — components collapse and reflow on small screens." },
-  { title: "Can I theme it?", content: "Light and dark, derived from a single ink token." },
+  { title: "Can I change my plan later?", content: "Yes. Upgrades apply straight away; downgrades at the end of the billing period." },
+  { title: "How do I invite my team?", content: "Open Settings, then Members, and send an invite by email. Invites last seven days." },
+  { title: "Where is my data stored?", content: "In the region you chose when you created the workspace." },
 ];
 
 export const Default: Story = {
@@ -32,9 +33,9 @@ export const Multiple: Story = {
 
 export const Sizes: Story = {
   render: () => (
-    <div style={{ maxWidth: 420, display: "grid", gap: 16, paddingBottom: 24 }}>
+    <div style={{ maxWidth: 420, display: "grid", gap: space[8], paddingBottom: space[6] }}>
       {(["sm", "md", "lg"] as const).map((size) => (
-        <SketchAccordion key={size} size={size} items={items.slice(0, 2).map((it) => ({ ...it, title: `${it.title} (${size})` }))} defaultValue="0" />
+        <SketchAccordion key={size} size={size} items={items.slice(0, 2)} defaultValue="0" />
       ))}
     </div>
   ),

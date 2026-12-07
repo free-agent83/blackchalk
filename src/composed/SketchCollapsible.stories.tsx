@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { SketchFormField } from "./SketchFormField";
 import { useState } from "react";
 import { SketchCollapsible, SketchCollapsibleTrigger, SketchCollapsibleContent } from "./SketchCollapsible";
 import { SketchButton } from "../primitives/SketchButton";
@@ -24,8 +25,10 @@ const Demo = ({ defaultOpen = false, disabled = false }: { defaultOpen?: boolean
         </SketchButton>
       </SketchCollapsibleTrigger>
       <SketchCollapsibleContent style={{ display: "grid", gap: space[3], paddingTop: space[3] }}>
-        <SketchText variant="body">These rarely need changing.</SketchText>
-        <SketchInput aria-label="Request timeout in seconds" defaultValue="30" />
+        <SketchText variant="body">Most workspaces never need to change these.</SketchText>
+        <SketchFormField label="Request timeout (seconds)">
+          <SketchInput defaultValue="30" />
+        </SketchFormField>
       </SketchCollapsibleContent>
     </SketchCollapsible>
   );
