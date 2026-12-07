@@ -23,8 +23,8 @@ const Demo = ({ name }: { name: string }) => (
       <SketchText variant="caption">12 seats, billed monthly.</SketchText>
     </SketchCard>
     <div style={{ display: "flex", gap: space[3], flexWrap: "wrap" }}>
-      <SketchButton variant="primary">Upgrade</SketchButton>
-      <SketchButton>Compare</SketchButton>
+      <SketchButton variant="primary" size="sm">Upgrade</SketchButton>
+      <SketchButton size="sm">Compare</SketchButton>
     </div>
     <SketchFilterBar filters={[{ label: "All", active: true }, { label: "Open" }, { label: "Done" }]} />
   </div>
