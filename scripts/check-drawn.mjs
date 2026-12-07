@@ -14,7 +14,6 @@ const src = join(root, "src");
 const ALLOWED = {
   // A full-viewport scrim: its edges are the window's.
   "src/_behaviour/SketchDialogLayer.tsx": ["backgroundColor: colors.overlay"],
-  // Fades at the ends of a scroll row: soft gradients, no edge.
   // Pulls a caller's background out of the style so it is never applied.
   "src/primitives/SketchCard.tsx": ["_bgShorthand", "_bgColor"],
   // The token definitions themselves.
