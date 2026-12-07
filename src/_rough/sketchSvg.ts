@@ -51,6 +51,28 @@ function edgePoints(x: number, y: number, w: number, h: number): [number, number
 }
 
 /**
+ * Longest line, in px, that keeps rough.js's own bow. rough.js bows a line by an amount that
+ * grows with its length, so the side of a very tall card (a page-long column, say) swings
+ * hundreds of pixels inward and draws across its content. Past this length the bow is scaled
+ * down, so it never exceeds what a line this long gets.
+ */
+const BOW_LENGTH = 800;
+
+/** `opts` with rough.js's bowing scaled down for a shape whose longest side is `extent`. */
+function bowFor(extent: number, opts: Options): Options {
+  if (!(extent > BOW_LENGTH)) return opts;
+  return { ...opts, bowing: (opts.bowing ?? 1) * (BOW_LENGTH / extent) };
+}
+
+/** The larger side of the box around `points`. */
+function extentOf(points: [number, number][]): number {
+  if (!points.length) return 0;
+  const xs = points.map((p) => p[0]);
+  const ys = points.map((p) => p[1]);
+  return Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
+}
+
+/**
  * A rough.js surface for `svg`. Pass `seed` (from `useSketchSeed`) so every shape keeps
  * its wobble across redraws: unseeded, rough.js draws a fresh random line each time and a
  * component re-scribbles itself on every resize. Each call gets its own seed, offset from
@@ -71,15 +93,15 @@ export function sketchSvg(svg: SVGSVGElement, seed?: number): RoughSVG {
     ...(seed !== undefined && opts?.seed === undefined ? { seed: seed + n++ * 7919 } : {}),
   });
   const scaled: Partial<RoughSVG> = {
-    line: (x1, y1, x2, y2, opts) => rc.line(x1, y1, x2, y2, o(opts)),
+    line: (x1, y1, x2, y2, opts) => rc.line(x1, y1, x2, y2, bowFor(Math.hypot(x2 - x1, y2 - y1), o(opts))),
     rectangle: (x, y, w, h, opts) =>
       isBareFill(opts)
         ? rc.polygon(edgePoints(x, y, w, h), o({ ...opts, roughness: BARE_FILL_WOBBLE }))
-        : rc.rectangle(x, y, w, h, o(opts)),
+        : rc.rectangle(x, y, w, h, bowFor(Math.max(Math.abs(w), Math.abs(h)), o(opts))),
     ellipse: (x, y, w, h, opts) => rc.ellipse(x, y, w, h, o(opts)),
     circle: (x, y, d, opts) => rc.circle(x, y, d, o(opts)),
-    linearPath: (points, opts) => rc.linearPath(points, o(opts)),
-    polygon: (points, opts) => rc.polygon(points, o(opts)),
+    linearPath: (points, opts) => rc.linearPath(points, bowFor(extentOf(points), o(opts))),
+    polygon: (points, opts) => rc.polygon(points, bowFor(extentOf(points), o(opts))),
     arc: (x, y, w, h, start, stop, closed, opts) => rc.arc(x, y, w, h, start, stop, closed, o(opts)),
     curve: (points, opts) => rc.curve(points, o(opts)),
     path: (d, opts) => rc.path(d, o(opts)),

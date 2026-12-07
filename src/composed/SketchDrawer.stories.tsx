@@ -10,8 +10,8 @@ import { space, typography } from "../tokens";
 const meta: Meta<typeof SketchDrawer> = {
   title: "Composed/SketchDrawer",
   component: SketchDrawer,
-  // The open drawer fills the box it is placed in: give it a stage in the all-components sweep.
-  parameters: { sweep: { width: 560, height: 520 } },
+  // The open drawer fills the box it is placed in: give it a taller stage in the all-components page.
+  parameters: { sweep: { minHeight: 520 } },
 };
 export default meta;
 type Story = StoryObj<typeof SketchDrawer>;
@@ -49,8 +49,10 @@ const FilterList = () => (
   </div>
 );
 
+// Starts closed: an open drawer is modal (it locks the page's scroll), which a page holding
+// many stories must not start in. The Open… stories below show it open.
 const Demo = ({ side }: { side?: "left" | "right" | "bottom" }) => {
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(false);
   return (
     <div style={{ padding: space[6] }}>
       <SketchButton onClick={() => setOpen(true)}>Open {side ?? "right"} drawer</SketchButton>
