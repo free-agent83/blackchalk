@@ -118,11 +118,12 @@ function StoryHost({ mod, name }: { mod: Record<string, any>; name: string }) {
 // A cell keeps its story's overlays: portals render inside it, and the transform makes it the
 // box that fixed-position layers (popovers, sheets, a modal's scrim) are placed against. So an
 // open list can't float over the rest of the page, and a modal that locks scrolling stays in
-// view where it can be closed.
+// view where it can be closed. A story whose overlay fills its box (a drawer) sets
+// parameters.sweep to the stage size it needs.
 function Cell({ mod, name }: { mod: Record<string, any>; name: string }) {
   const [el, setEl] = React.useState<HTMLDivElement | null>(null);
   return (
-    <div ref={setEl} style={{ position: "relative", transform: "translateZ(0)" }}>
+    <div ref={setEl} style={{ position: "relative", transform: "translateZ(0)", ...(mod[name]?.parameters?.sweep ?? mod.default?.parameters?.sweep) }}>
       {el && (
         <SketchPortalProvider container={el}>
           <StoryHost mod={mod} name={name} />
@@ -138,7 +139,11 @@ function Gallery() {
       {MODULES.map((mod, mi) => {
         const meta = mod.default;
         const title = meta?.title ?? \`Module \${mi}\`;
-        const stories = Object.keys(mod).filter((k) => k !== "default");
+        // The file's first story (Storybook records the source order; a module's own keys are
+        // alphabetical), skipping full-screen ones: they pin themselves to the viewport and
+        // would land on the card's title.
+        const order: string[] = mod.__namedExportsOrder ?? Object.keys(mod).filter((k) => k !== "default" && !k.startsWith("__"));
+        const stories = order.filter((k) => mod[k] && mod[k].parameters?.layout !== "fullscreen");
         return (
           <div key={mi}>
             <div style={{ fontSize: 18, fontWeight: 700, opacity: 0.85, marginBottom: 10 }}>{title.split("/").pop()}<span style={{ fontSize: 13, fontWeight: 400, opacity: 0.6, marginLeft: 8 }}>{title.split("/").slice(0, -1).join(" / ")}</span></div>

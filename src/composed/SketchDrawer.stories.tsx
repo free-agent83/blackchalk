@@ -10,6 +10,8 @@ import { space, typography } from "../tokens";
 const meta: Meta<typeof SketchDrawer> = {
   title: "Composed/SketchDrawer",
   component: SketchDrawer,
+  // The open drawer fills the box it is placed in: give it a stage in the all-components sweep.
+  parameters: { sweep: { width: 560, height: 520 } },
 };
 export default meta;
 type Story = StoryObj<typeof SketchDrawer>;

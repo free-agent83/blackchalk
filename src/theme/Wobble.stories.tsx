@@ -1,17 +1,14 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { SketchThemeProvider, darkTheme, defaultTheme, type SketchTheme } from ".";
+import type { CSSProperties } from "react";
 import { SketchButton, SketchCard, SketchInput, SketchOutline, SketchText } from "../primitives";
 import { SketchProgress } from "../primitives/SketchProgress";
 import { space } from "../tokens";
 
-// One theme value scales every drawn line in its subtree. The roughness tokens still set
-// each line's wobble relative to the others; this only turns the whole system up or down.
-// The base follows the toolbar theme, so the comparison reads in light and dark alike.
-const at = (roughness: number, dark: boolean): SketchTheme => ({
-  ...(dark ? darkTheme : defaultTheme),
-  id: `wobble-${roughness}${dark ? "-dark" : ""}`,
-  roughness,
-});
+// One value scales every drawn line in its subtree: `roughness` on the theme, or
+// `--sketch-roughness` on any element, as here. The roughness tokens still set each line's
+// wobble relative to the others; this only turns the whole system up or down. The columns
+// paint nothing of their own, so they sit on the page's paper in light and dark alike.
+const wobble = (roughness: number) => ({ "--sketch-roughness": roughness }) as CSSProperties;
 
 const Sample = ({ label }: { label: string }) => (
   <div style={{ display: "grid", gap: space[3], width: 220 }}>
@@ -36,12 +33,12 @@ type Story = StoryObj;
 
 /** Calm (0.5), as designed (1) and scrappy (1.5), side by side. */
 export const Comparison: Story = {
-  render: (_args, { globals }) => (
-    <div style={{ display: "flex", flexWrap: "wrap", gap: space[4] }}>
+  render: () => (
+    <div style={{ display: "flex", flexWrap: "wrap", gap: space[6] }}>
       {[0.5, 1, 1.5].map((r) => (
-        <SketchThemeProvider key={r} theme={at(r, globals.theme === "dark")} style={{ padding: space[3] }}>
+        <div key={r} style={wobble(r)}>
           <Sample label={`roughness ${r}`} />
-        </SketchThemeProvider>
+        </div>
       ))}
     </div>
   ),
