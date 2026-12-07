@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { SketchDropdown } from "./SketchDropdown";
 import { SketchDropdownMenuItem } from "./SketchDropdownMenu";
 import { SketchButton } from "../primitives";
+import { SketchToaster, toast } from "../feedback";
 import { space } from "../tokens";
 
 const meta: Meta<typeof SketchDropdown> = {
@@ -15,10 +16,11 @@ type Story = StoryObj<typeof SketchDropdown>;
 export const Default: Story = {
   render: () => (
     <div style={{ padding: space[6] }}>
+      <SketchToaster />
       <SketchDropdown aria-label="Options" trigger={<SketchButton>Options</SketchButton>}>
-        <SketchDropdownMenuItem onSelect={() => alert("Edit")}>Edit</SketchDropdownMenuItem>
-        <SketchDropdownMenuItem onSelect={() => alert("Duplicate")}>Duplicate</SketchDropdownMenuItem>
-        <SketchDropdownMenuItem onSelect={() => alert("Delete")}>Delete</SketchDropdownMenuItem>
+        <SketchDropdownMenuItem onSelect={() => toast("Edit")}>Edit</SketchDropdownMenuItem>
+        <SketchDropdownMenuItem onSelect={() => toast("Duplicate")}>Duplicate</SketchDropdownMenuItem>
+        <SketchDropdownMenuItem onSelect={() => toast("Delete")}>Delete</SketchDropdownMenuItem>
       </SketchDropdown>
     </div>
   ),

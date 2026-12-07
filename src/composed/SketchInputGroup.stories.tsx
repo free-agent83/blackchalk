@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { SketchInputGroup, SketchInputGroupAddon, SketchInputGroupButton } from "./SketchInputGroup";
 import { SketchFormField } from "./SketchFormField";
 import { SketchInput, SketchIcon } from "../primitives";
+import { SketchToaster, toast } from "../feedback";
 import { space } from "../tokens";
 
 const meta: Meta<typeof SketchInputGroup> = {
@@ -35,16 +36,17 @@ export const PrefixAndSuffix: Story = {
 export const WithButtons: Story = {
   render: () => (
     <div style={col}>
+      <SketchToaster />
       <SketchInputGroup>
         <SketchInput aria-label="API key" readOnly defaultValue="sk-9f2c-41aa" />
-        <SketchInputGroupButton>Copy</SketchInputGroupButton>
+        <SketchInputGroupButton onClick={() => toast("Copied to clipboard")}>Copy</SketchInputGroupButton>
       </SketchInputGroup>
       <SketchInputGroup>
-        <SketchInputGroupButton side="start" aria-label="Search">
+        <SketchInputGroupButton side="start" aria-label="Search" onClick={() => toast("Searching…")}>
           <SketchIcon name="search" size={16} />
         </SketchInputGroupButton>
         <SketchInput aria-label="Invite code" placeholder="Invite code" />
-        <SketchInputGroupButton>Apply</SketchInputGroupButton>
+        <SketchInputGroupButton onClick={() => toast("Code applied")}>Apply</SketchInputGroupButton>
       </SketchInputGroup>
     </div>
   ),
@@ -53,11 +55,12 @@ export const WithButtons: Story = {
 export const Sizes: Story = {
   render: () => (
     <div style={col}>
+      <SketchToaster />
       {(["sm", "md", "lg"] as const).map((size) => (
         <SketchInputGroup key={size} size={size}>
           <SketchInputGroupAddon>@</SketchInputGroupAddon>
           <SketchInput aria-label={`Handle, ${size}`} placeholder="handle" />
-          <SketchInputGroupButton>Check</SketchInputGroupButton>
+          <SketchInputGroupButton onClick={() => toast("That handle is free")}>Check</SketchInputGroupButton>
         </SketchInputGroup>
       ))}
     </div>

@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { SketchListItem } from "./SketchListItem";
+import { SketchToaster, toast } from "../feedback";
 
 const meta: Meta<typeof SketchListItem> = {
   title: "Composed/SketchListItem",
@@ -19,6 +20,9 @@ export const Active: Story = {
 
 export const Clickable: Story = {
   render: () => (
-    <SketchListItem onClick={() => {}}>Open the onboarding checklist</SketchListItem>
+    <>
+      <SketchToaster />
+      <SketchListItem onClick={() => toast("Opened the onboarding checklist")}>Open the onboarding checklist</SketchListItem>
+    </>
   ),
 };

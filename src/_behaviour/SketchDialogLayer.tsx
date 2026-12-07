@@ -159,9 +159,15 @@ export const SketchDialogSurface = forwardRef<HTMLDivElement, SketchDialogSurfac
           <AnimatePresence>
             {isOpen && (
               <PortalThemeScope key="layer">
-                {modal && backdrop && lockScroll && (
+                {modal && lockScroll && (
+                  // The overlay is what carries Radix's scroll lock, so it renders without a
+                  // backdrop too, as an invisible, click-through layer.
                   <kit.Overlay asChild forceMount>
-                    <motion.div {...fade} data-backdrop="" style={overlayStyle} />
+                    {backdrop ? (
+                      <motion.div {...fade} data-backdrop="" style={overlayStyle} />
+                    ) : (
+                      <div data-scroll-lock="" style={{ position: "fixed", inset: 0, zIndex, pointerEvents: "none" }} />
+                    )}
                   </kit.Overlay>
                 )}
                 {modal && backdrop && !lockScroll && <motion.div {...fade} data-backdrop="" style={overlayStyle} />}

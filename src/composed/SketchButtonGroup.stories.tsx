@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { SketchButtonGroup } from "./SketchButtonGroup";
 import { SketchButton } from "../primitives";
+import { SketchToaster, toast } from "../feedback";
 import { space } from "../tokens";
 
 const meta: Meta<typeof SketchButtonGroup> = {
@@ -14,9 +15,10 @@ type Story = StoryObj<typeof SketchButtonGroup>;
 export const Default: Story = {
   render: () => (
     <div style={{ width: 360 }}>
+      <SketchToaster />
       <SketchButtonGroup>
-        <SketchButton>Cancel</SketchButton>
-        <SketchButton variant="primary">Save</SketchButton>
+        <SketchButton onClick={() => toast("Changes discarded")}>Cancel</SketchButton>
+        <SketchButton variant="primary" onClick={() => toast("Saved")}>Save</SketchButton>
       </SketchButtonGroup>
     </div>
   ),
@@ -24,10 +26,13 @@ export const Default: Story = {
 
 export const Capped: Story = {
   render: () => (
-    <SketchButtonGroup maxWidth={280} gap={space[3]}>
-      <SketchButton>One</SketchButton>
-      <SketchButton>Two</SketchButton>
-      <SketchButton>Three</SketchButton>
-    </SketchButtonGroup>
+    <>
+      <SketchToaster />
+      <SketchButtonGroup maxWidth={280} gap={space[3]}>
+        <SketchButton onClick={() => toast("One")}>One</SketchButton>
+        <SketchButton onClick={() => toast("Two")}>Two</SketchButton>
+        <SketchButton onClick={() => toast("Three")}>Three</SketchButton>
+      </SketchButtonGroup>
+    </>
   ),
 };

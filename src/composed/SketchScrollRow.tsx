@@ -28,9 +28,9 @@ export interface SketchScrollRowProps extends ComponentPropsWithoutRef<"div"> {
   children: ReactNode;
   /**
    * Full-bleed carousel mode. Renders content edge-to-edge with items spilling off
-   * BOTH edges (leading peek = more ahead, trailing peek = where you scrolled from)
-   * instead of the contained paging buttons — the raw spill IS the
-   * affordance, and it doesn't assume the row sits on the page background. The
+   * BOTH edges (leading peek = more ahead, trailing peek = where you scrolled from). The
+   * paging chevrons float over the row's two ends instead of sitting in gutters, so a mouse
+   * can still page it. The
    * component never forces side padding in either mode; breaking the row out to the
    * viewport width (negative margins / `100vw`) stays the consumer's job. Default
    * `false` (contained mode, with a paging chevron in a gutter at each end).
@@ -41,7 +41,7 @@ export interface SketchScrollRowProps extends ComponentPropsWithoutRef<"div"> {
 }
 
 /** The paging button at an edge: a drawn round backing in paper colour, so the arrow never overprints a label. */
-function EdgeButton({ label, icon, hidden, onClick }: { label: string; icon: "chevron-left" | "chevron-right"; hidden: boolean; onClick: () => void }) {
+function EdgeButton({ label, icon, hidden, onClick, float }: { label: string; icon: "chevron-left" | "chevron-right"; hidden: boolean; onClick: () => void; float?: boolean }) {
   const { boxRef, svgProps } = useSketchBox<HTMLButtonElement>(
     (rc, { w, h }) =>
       rc.circle(w / 2, h / 2, Math.min(w, h) - 4, {
@@ -62,8 +62,10 @@ function EdgeButton({ label, icon, hidden, onClick }: { label: string; icon: "ch
       aria-label={label}
       aria-hidden={hidden || undefined}
       onClick={onClick}
+      className="sketch-interactive"
       style={{
-        position: "relative",
+        position: float ? "absolute" : "relative",
+        ...(float ? { top: "50%", marginTop: -18, zIndex: 2, [icon === "chevron-left" ? "left" : "right"]: space[1] } : {}),
         visibility: hidden ? "hidden" : undefined,
         cursor: "pointer",
         display: "flex",
@@ -137,8 +139,9 @@ export const SketchScrollRow = forwardRef<HTMLDivElement, SketchScrollRowProps>(
     };
   }, [children, checkOverflow]);
 
-  // Contained mode shows the paging buttons once there is something to page to.
-  const showEdges = !fullBleed && (canScrollLeft || canScrollRight);
+  // The paging buttons show once there is something to page to: in gutters when contained,
+  // floating over the ends when full-bleed.
+  const showEdges = canScrollLeft || canScrollRight;
 
   const handleClick = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
     onClick?.(e);
@@ -216,7 +219,7 @@ export const SketchScrollRow = forwardRef<HTMLDivElement, SketchScrollRowProps>(
       <SketchFocusHalo overhang={4} />
       {/* Paging buttons live in their own gutters beside the row, never over a card. The gutters
           appear once the row overflows, and the button for a side with nothing more is hidden. */}
-      {showEdges && <EdgeButton label="Scroll left" icon="chevron-left" hidden={!canScrollLeft} onClick={() => pageBy(-1)} />}
+      {showEdges && <EdgeButton label="Scroll left" icon="chevron-left" hidden={!canScrollLeft} onClick={() => pageBy(-1)} float={fullBleed} />}
       <div
         ref={setRef}
         onClick={handleClick}
@@ -247,7 +250,7 @@ export const SketchScrollRow = forwardRef<HTMLDivElement, SketchScrollRowProps>(
         </div>
       </div>
 
-      {showEdges && <EdgeButton label="Scroll right" icon="chevron-right" hidden={!canScrollRight} onClick={() => pageBy(1)} />}
+      {showEdges && <EdgeButton label="Scroll right" icon="chevron-right" hidden={!canScrollRight} onClick={() => pageBy(1)} float={fullBleed} />}
     </div>
   );
 });

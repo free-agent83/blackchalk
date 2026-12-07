@@ -36,8 +36,8 @@ describe("SketchAppShell", () => {
     await userEvent.click(toggle);
     expect(root.dataset.sidebarState).toBe("collapsed");
     expect(screen.getByRole("button", { name: "Expand sidebar" })).toBeTruthy();
-    // Collapsed, the sidebar's rows keep their names (title), the labels are not shown as text.
-    expect(screen.getByRole("button", { name: "Reports" }).getAttribute("title")).toBe("Reports");
+    // Collapsed, the sidebar's rows keep their names; the labels show as tooltips, not native titles.
+    expect(screen.getByRole("button", { name: "Reports" }).getAttribute("title")).toBeNull();
   });
 
   it("is controllable with `collapsed` and reports changes", async () => {

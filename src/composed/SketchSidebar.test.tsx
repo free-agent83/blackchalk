@@ -66,7 +66,7 @@ describe("SketchSidebar", () => {
     const nav = screen.getByTestId("nav");
     expect(nav.style.width).toBe("60px");
     expect(nav.getAttribute("data-state")).toBe("collapsed");
-    expect(screen.getByRole("link", { name: "Home" }).getAttribute("title")).toBe("Home");
+    expect(screen.getByRole("link", { name: "Home" }).getAttribute("title")).toBeNull();
   });
 
   it("forwards its ref to the nav and passes native props", () => {
@@ -83,5 +83,11 @@ describe("SketchSidebar", () => {
     render(<SketchSidebar items={[{ label: "Go", onClick }]} />);
     await userEvent.click(screen.getByRole("button", { name: "Go" }));
     expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows a collapsed item's label as a tooltip on keyboard focus", async () => {
+    render(<SketchSidebar items={items} collapsed />);
+    await userEvent.tab();
+    expect((await screen.findByRole("tooltip")).textContent).toContain("Home");
   });
 });

@@ -155,4 +155,26 @@ describe("SketchDialog", () => {
     await userEvent.keyboard("{Escape}");
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
+
+  it("locks the page's scroll while a modal dialog is open, backdrop or not", async () => {
+    const { rerender } = render(
+      <SketchDialog open modal aria-label="Without backdrop">
+        <p>Body</p>
+      </SketchDialog>,
+    );
+    await waitFor(() => expect(document.body.hasAttribute("data-scroll-locked")).toBe(true));
+    rerender(
+      <SketchDialog open={false} modal aria-label="Without backdrop">
+        <p>Body</p>
+      </SketchDialog>,
+    );
+    await waitFor(() => expect(document.body.hasAttribute("data-scroll-locked")).toBe(false));
+    rerender(
+      <SketchDialog open modal lockScroll={false} aria-label="Free scroll">
+        <p>Body</p>
+      </SketchDialog>,
+    );
+    await screen.findByRole("dialog");
+    expect(document.body.hasAttribute("data-scroll-locked")).toBe(false);
+  });
 });

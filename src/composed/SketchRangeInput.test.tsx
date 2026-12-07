@@ -90,4 +90,15 @@ describe("SketchRangeInput", () => {
     expect(onMinChange).toHaveBeenCalledWith("42");
     warn.mockRestore();
   });
+
+  it("puts a backwards pair in order when focus leaves it, not while moving between the fields", async () => {
+    const onValueChange = vi.fn();
+    render(<SketchRangeInput defaultValue={["5", "1"]} onValueChange={onValueChange} />);
+    await userEvent.click(min());
+    await userEvent.tab();
+    expect([min().value, max().value]).toEqual(["5", "1"]);
+    await userEvent.tab();
+    expect([min().value, max().value]).toEqual(["1", "5"]);
+    expect(onValueChange).toHaveBeenLastCalledWith(["1", "5"]);
+  });
 });

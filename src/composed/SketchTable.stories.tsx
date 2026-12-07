@@ -14,6 +14,7 @@ import { SketchIcon } from "../primitives/SketchIcon";
 import { SketchText } from "../primitives/SketchText";
 import { SketchEmptyState } from "../feedback/SketchEmptyState";
 import { SketchButton } from "../primitives/SketchButton";
+import { SketchToaster, toast } from "../feedback";
 import { space } from "../tokens";
 
 const meta: Meta<typeof SketchTable> = {
@@ -43,11 +44,10 @@ export const Default: Story = {
 
 export const Clickable: Story = {
   render: () => (
-    <SketchTable
-      columns={columns}
-      data={data}
-      onRowClick={(row) => alert(`Clicked ${row.name}`)}
-    />
+    <>
+      <SketchToaster />
+      <SketchTable columns={columns} data={data} onRowClick={(row) => toast(`Clicked ${row.name}`)} />
+    </>
   ),
 };
 
@@ -99,19 +99,28 @@ const memberColumns: SketchTableColumn<Member>[] = [
     width: "140px",
     render: (m) => <SketchBadge variant={m.status === "Active" ? "default" : "muted"}>{m.status}</SketchBadge>,
   },
-  { key: "actions", label: "", width: "100px", align: "end", render: () => <SketchButton size="sm" variant="tertiary">Edit</SketchButton> },
+  { key: "actions", label: "", width: "100px", align: "end", render: (m) => (
+      // The row opens the member; Edit is its own action and must not also open the row.
+      <SketchButton size="sm" variant="tertiary" onClick={(e) => { e.stopPropagation(); toast(`Edit ${m.name}`); }}>
+        Edit
+      </SketchButton>
+    ),
+  },
 ];
 
 /** Typed rows, `render` cells, `getRowId` and a caption. */
 export const RenderedCells: Story = {
   render: () => (
-    <SketchTable<Member>
-      caption="Team members"
-      columns={memberColumns}
-      data={members}
-      getRowId={(m) => m.id}
-      onRowClick={(m) => alert(`Open ${m.name}`)}
-    />
+    <>
+      <SketchToaster />
+      <SketchTable<Member>
+        caption="Team members"
+        columns={memberColumns}
+        data={members}
+        getRowId={(m) => m.id}
+        onRowClick={(m) => toast(`Open ${m.name}`)}
+      />
+    </>
   ),
 };
 
@@ -129,13 +138,16 @@ export const Empty: Story = {
 /** A tall table scrolls inside `maxHeight`; the header stays in view. */
 export const StickyHeader: Story = {
   render: () => (
-    <SketchTable<Member>
-      stickyHeader
-      maxHeight={220}
-      columns={memberColumns}
-      data={Array.from({ length: 5 }, () => members).flat().map((m, i) => ({ ...m, id: i }))}
-      getRowId={(m) => m.id}
-    />
+    <>
+      <SketchToaster />
+      <SketchTable<Member>
+        stickyHeader
+        maxHeight={220}
+        columns={memberColumns}
+        data={Array.from({ length: 5 }, () => members).flat().map((m, i) => ({ ...m, id: i }))}
+        getRowId={(m) => m.id}
+      />
+    </>
   ),
 };
 

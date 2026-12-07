@@ -132,6 +132,7 @@ function Chip({ label, onRemove, disabled }: { label: string; onRemove: () => vo
           aria-label={`Remove ${label}`}
           onMouseDown={(e) => e.preventDefault()}
           onClick={onRemove}
+          className="sketch-interactive"
           style={{ position: "relative", display: "inline-flex", padding: 0, border: "none", background: "none", color: "inherit", cursor: "pointer" }}
         >
           <SketchIcon name="close" size={18} />

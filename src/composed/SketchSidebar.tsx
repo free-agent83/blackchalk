@@ -14,6 +14,7 @@ import { SketchIcon } from "../primitives";
 import type { IconName } from "../primitives/icon-paths";
 import { SketchFocusHalo } from "../_focus/SketchFocusHalo";
 import { useControllable } from "../_util/useControllable";
+import { SketchTooltip } from "./SketchTooltip";
 import { linkProps, linkTag, type SketchLinkable } from "../_util/link";
 
 export interface SketchSidebarItem extends SketchLinkable {
@@ -39,7 +40,7 @@ export interface SketchSidebarProps extends Omit<ComponentPropsWithoutRef<"nav">
   width?: number;
   /** Width in px when `collapsed`. Default 64. */
   collapsedWidth?: number;
-  /** Icons only; each label stays as the item's accessible name and tooltip. */
+  /** Icons only; each label stays as the item's accessible name and shows as a tooltip. */
   collapsed?: boolean;
   /** Default "md". */
   size?: SketchSidebarSize;
@@ -112,8 +113,7 @@ function SidebarRow({ item, depth, size, collapsed, isActive, select }: RowProps
     else select(item);
   };
 
-  return (
-    <li style={{ listStyle: "none" }} data-state={group ? (open ? "open" : "closed") : active ? "active" : "inactive"}>
+  const row = (
       <Tag
         ref={setRef}
         {...(interactive ? linkProps(item, Tag) : {})}
@@ -122,7 +122,6 @@ function SidebarRow({ item, depth, size, collapsed, isActive, select }: RowProps
         onClick={interactive ? onClick : undefined}
         aria-current={active && !group ? "page" : undefined}
         aria-expanded={group ? open : undefined}
-        title={collapsed ? item.label : undefined}
         data-state={active ? "active" : "inactive"}
         data-disabled={item.disabled ? "" : undefined}
         className={interactive ? "sketch-interactive sketch-kb-focus" : undefined}
@@ -168,6 +167,18 @@ function SidebarRow({ item, depth, size, collapsed, isActive, select }: RowProps
           </span>
         )}
       </Tag>
+  );
+
+  return (
+    <li style={{ listStyle: "none" }} data-state={group ? (open ? "open" : "closed") : active ? "active" : "inactive"}>
+      {/* Collapsed, the label is the tooltip (hover and keyboard focus), not a native title. */}
+      {collapsed ? (
+        <SketchTooltip content={item.label} side="right">
+          {row}
+        </SketchTooltip>
+      ) : (
+        row
+      )}
       {group && open && (
         <ul style={{ margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: space[0.5], paddingTop: space[0.5] }}>
           {item.children!.map((child, i) => (

@@ -84,6 +84,7 @@ export const SketchRangeInput = forwardRef<HTMLInputElement, SketchRangeInputPro
     onMinChange,
     onMaxChange,
     style,
+    onBlur,
     ...rest
   },
   ref,
@@ -104,6 +105,23 @@ export const SketchRangeInput = forwardRef<HTMLInputElement, SketchRangeInputPro
     const next: SketchRangeInputValue = which === 0 ? [e.target.value, pair[1]] : [pair[0], e.target.value];
     setPair(next);
     (which === 0 ? onMinChange : onMaxChange)?.(e.target.value);
+  };
+
+  // Leaving the pair with the minimum above the maximum puts them in order (swapped), so the
+  // range never stays backwards. Moving from one field to the other waits.
+  const settle = (e: React.FocusEvent<HTMLDivElement>) => {
+    onBlur?.(e);
+    if (e.currentTarget.contains(e.relatedTarget as Node | null)) return;
+    const [lo, hi] = pair;
+    if (lo.trim() === "" || hi.trim() === "") return;
+    const a = Number(lo);
+    const b = Number(hi);
+    if (Number.isFinite(a) && Number.isFinite(b) && a > b) {
+      const next: SketchRangeInputValue = [hi, lo];
+      setPair(next);
+      onMinChange?.(hi);
+      onMaxChange?.(lo);
+    }
   };
 
   const cell = (which: 0 | 1) => {
@@ -164,6 +182,7 @@ export const SketchRangeInput = forwardRef<HTMLInputElement, SketchRangeInputPro
     <div
       role="group"
       {...rest}
+      onBlur={settle}
       data-size={size}
       data-invalid={invalid ? "" : undefined}
       data-disabled={disabled ? "" : undefined}
