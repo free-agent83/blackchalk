@@ -25,8 +25,6 @@ export const UnknownFallback: Story = {
 
 export const Gallery: Story = {
   name: `Gallery (all ${ICON_NAMES.length})`,
-  // Seven whole rows fit a laptop-height canvas; the rest scroll, and each scroll stops on a row
-  // so no glyph is ever cut through the middle.
   render: () => (
     <div
       style={{
@@ -34,13 +32,10 @@ export const Gallery: Story = {
         gridTemplateColumns: "repeat(auto-fill, minmax(112px, 1fr))",
         gridAutoRows: 72,
         gap: space[2],
-        height: 72 * 7 + 8 * 6,
-        overflowY: "auto",
-        scrollSnapType: "y mandatory",
       }}
     >
       {ICON_NAMES.map((name) => (
-        <div key={name} style={{ textAlign: "center", fontFamily: "inherit", fontSize: typography.size.xs, scrollSnapAlign: "start" }}>
+        <div key={name} style={{ textAlign: "center", fontFamily: "inherit", fontSize: typography.size.xs }}>
           <SketchIcon name={name} size={24} />
           <div style={{ marginTop: space[1], opacity: 0.7, whiteSpace: "nowrap" }}>{name}</div>
         </div>

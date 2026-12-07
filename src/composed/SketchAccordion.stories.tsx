@@ -34,8 +34,9 @@ export const Multiple: Story = {
 export const Sizes: Story = {
   render: () => (
     <div style={{ maxWidth: 420, display: "grid", gap: space[8], paddingBottom: space[6] }}>
-      {(["sm", "md", "lg"] as const).map((size) => (
-        <SketchAccordion key={size} size={size} items={items.slice(0, 2)} defaultValue="0" />
+      {/* Each opens a different question, so no two open panels share a name. */}
+      {(["sm", "md", "lg"] as const).map((size, i) => (
+        <SketchAccordion key={size} size={size} items={items} defaultValue={String(i)} />
       ))}
     </div>
   ),
